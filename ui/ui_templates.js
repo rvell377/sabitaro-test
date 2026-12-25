@@ -1,0 +1,769 @@
+/**
+ * 超次元・錆び落とし職人・錆太郎 - ui_templates.js
+ * Extracted HTML Template generation logic for Milestone, Autobuyer, and Achievement UIs.
+ */
+
+(function(window) {
+    let lastAutobuyerHash = "";
+    let lastAchievementHash = "";
+
+    const UITemplates = {
+        updateMilestoneUI: function() {
+            if (!this.elements.milestoneList) return;
+            
+            // 状態を明示的に取得して描画
+            const goalInfo = gameLogic.getNextGoalInfo();
+            const accent = goalInfo ? goalInfo.themeColor : 'var(--color-prestige)';
+            
+            // 1. 最優先目標（タブのトップに強調表示）
+            let topHtml = "";
+            if (goalInfo) {
+                topHtml = `
+                    <div class="upgrade-card" style="background: linear-gradient(135deg, ${accent}22, rgba(0,0,0,0.4)); border: 2px solid ${accent}; padding: 20px; margin-bottom: 20px;">
+                        <div style="font-size: 0.8rem; color: ${accent}; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;">👑 現在の最優先目標</div>
+                        <div style="font-size: 1.3rem; font-weight: bold; margin-bottom: 12px;">${goalInfo.name} <span style="color: ${accent}; font-family: monospace;">(${goalInfo.progress.toFixed(1)}%)</span></div>
+                        <div style="width:100%; height:12px; background:rgba(255,255,255,0.05); border-radius:6px; overflow:hidden; border: 1px solid rgba(255,255,255,0.1); margin-bottom:12px;">
+                            <div style="width:${goalInfo.progress}%; height:100%; background: linear-gradient(90deg, ${accent}, #fff); box-shadow: 0 0 10px ${accent}88; transition: width 0.3s ease;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                            <span style="color: var(--text-dim);"><b style="color:${accent}">報酬:</b> ${goalInfo.rewardPreview}</span>
+                            <span style="color: #fff; font-weight: bold;">目標: <span style="color:${accent}">${goalInfo.remainingText}</span></span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 2. 結晶化マイルストーン (CM) 一覧
+            let cmHtml = "";
+            const isCrystExperienced = ((state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || (state.rawCrystallon || 0) > 0 || (state.crystalMilestones && state.crystalMilestones.length > 0));
+            if (GAME_DATA.crystalMilestones && isCrystExperienced) {
+                const cmList = GAME_DATA.crystalMilestones.map(m => {
+                    const reached = state.crystalMilestones && state.crystalMilestones.includes(m.id);
+                    let condText = "";
+                    if (m.goalCrystCount !== undefined && m.goalMass !== undefined) {
+                        condText = `結晶化 ${m.goalCrystCount}回 OR 結晶質量 ${m.goalMass.toLocaleString()}g`;
+                    } else if (m.goalCrystCount !== undefined) {
+                        condText = `結晶化 ${m.goalCrystCount}回`;
+                    } else if (m.goalMass !== undefined) {
+                        condText = `結晶質量 ${m.goalMass.toLocaleString()}g`;
+                    }
+                    if (m.trialReq !== undefined) {
+                        condText += ` ＋ CT${m.trialReq}クリア`;
+                    }
+                    return `
+                        <div class="upgrade-card ${reached ? 'bought' : ''}" style="${reached ? `border-color: #a855f7; background: rgba(168, 85, 247, 0.08); box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);` : ''}">
+                            <div class="card-title" style="color: #c084fc;">🔮 ${m.name}</div>
+                            <div class="card-desc">${m.desc}</div>
+                            <div style="font-size: 0.75rem; color: ${reached ? '#c084fc' : 'var(--text-dim)'}; margin-top: 8px; font-weight: bold;">
+                                ${reached ? '✅ 達成済み' : '条件: ' + condText}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                cmHtml = `
+                    <div style="margin: 20px 0 10px; border-bottom: 1px solid #a855f7; padding-bottom: 5px; color: #c084fc; font-size: 0.85rem; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">🔮 結晶化マイルストーン (CM)</div>
+                    <div class="upgrade-grid" style="margin-top: 0; padding-top: 0;">${cmList}</div>
+                `;
+            }
+
+            // 3. 無限マイルストーン (IM) 一覧
+            let imHtml = "";
+            if (gameLogic.isPostBC() || state.infinityCount > 0 || isCrystExperienced) {
+                const imList = GAME_DATA.infinityMilestones.map(m => {
+                    const reached = state.infinityMilestones.includes(m.id);
+                    return `
+                        <div class="upgrade-card ${reached ? 'bought' : ''}" style="${reached ? `border-color: var(--color-infinity); background: rgba(52, 152, 219, 0.05);` : ''}">
+                            <div class="card-title" style="color: var(--color-infinity)">${m.name}</div>
+                            <div class="card-desc">${m.desc}</div>
+                            <div style="font-size: 0.75rem; color: ${reached ? 'var(--color-infinity)' : 'var(--text-dim)'}; margin-top: 8px; font-weight: bold;">
+                                ${reached ? '✅ 達成済み' : '条件: BC ' + m.goal + '回'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                imHtml = `
+                    <div style="margin: 20px 0 10px; border-bottom: 1px solid var(--color-infinity); padding-bottom: 5px; color: var(--color-infinity); font-size: 0.85rem; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">♾️ 無限マイルストーン</div>
+                    <div class="upgrade-grid" style="margin-top: 0; padding-top: 0;">${imList}</div>
+                `;
+            }
+
+            // 4. 転生マイルストーン (PM) 一覧
+            const pmList = GAME_DATA.prestigeMilestones.map(m => {
+                const reached = state.prestigeMilestones.includes(m.id);
+                let condText = "";
+                if (m.goal !== undefined) condText = `${m.goal}回 転生`;
+                else if (m.goalPP !== undefined) condText = `${m.goalPP} PP`;
+                else if (m.goalRust !== undefined) condText = `e${m.goalRust} 錆`;
+
+                return `
+                    <div class="upgrade-card ${reached ? 'bought' : ''}" style="${reached ? `border-color: var(--color-secondary); background: rgba(46, 204, 113, 0.05);` : ''}">
+                        <div class="card-title">${m.name}</div>
+                        <div class="card-desc">${m.desc}</div>
+                        <div style="font-size: 0.75rem; color: ${reached ? 'var(--color-secondary)' : 'var(--text-dim)'}; margin-top: 8px; font-weight: bold;">
+                            ${reached ? '✅ 達成済み' : '条件: ' + condText}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            const pmHeader = `<div style="margin: 20px 0 10px; border-bottom: 1px solid var(--color-prestige); padding-bottom: 5px; color: var(--color-prestige); font-size: 0.85rem; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">🚩 転生マイルストーン</div>`;
+            const pmContainer = `<div class="upgrade-grid" style="margin-top: 0; padding-top: 0;">${pmList}</div>`;
+
+            this.elements.milestoneList.innerHTML = topHtml + cmHtml + imHtml + pmHeader + pmContainer;
+        },
+
+        updateAutobuyerUI: function(force = false) {
+            if (!this.elements.autobuyerList) return;
+            const currentHash = JSON.stringify(state.autobuyers) + JSON.stringify(state.challengeLevels) + state.eternalUpgrades.length;
+            if (!force && currentHash === lastAutobuyerHash) return;
+            lastAutobuyerHash = currentHash;
+
+            this.elements.autobuyerList.innerHTML = '';
+            const addBuyer = (key, label, condition, intervalText = "", extraHtml = "", headerExtraHtml = "") => {
+                if (!condition) return;
+                const active = state.autobuyers[key];
+                const div = document.createElement('div');
+                div.className = `upgrade-card ${active ? 'bought' : ''}`;
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="card-title">${label} 自動購入 ${intervalText ? `<span class="interval-badge">${intervalText}</span>` : ''}</span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            ${headerExtraHtml}
+                            <div class="toggle-btn ${active ? 'active' : ''}" id="toggle-auto-${key}">
+                                <div class="toggle-label">${active ? 'ON' : 'OFF'}</div>
+                            </div>
+                        </div>
+                    </div>
+                    ${extraHtml}
+                `;
+                this.elements.autobuyerList.appendChild(div);
+                const btn = document.getElementById(`toggle-auto-${key}`);
+                if (btn) btn.onclick = () => { 
+                    state.autobuyers[key] = !state.autobuyers[key]; 
+                    this.updateAutobuyerUI(true); 
+                };
+            };
+
+            // 次元の自動購入モード一括制御バー（いずれかの次元オートバイヤーが解禁されている場合）
+            const hasAnyDimBuyer = [1, 2, 3, 4, 5, 6, 7, 8].some(i => {
+                const chId = (i === 1) ? 4 : (i === 2 ? 3 : 9);
+                return (gameLogic.isPostBC() && state.challengeLevels && state.challengeLevels[chId] >= 1) || state.eternalUpgrades.includes('inf_echo_2');
+            });
+
+            if (hasAnyDimBuyer) {
+                const globalMode = state.autobuyers.dimBuyMode || 'max';
+                const isSingle = globalMode === 'single';
+                const modeBar = document.createElement('div');
+                modeBar.className = 'upgrade-card';
+                modeBar.style.cssText = 'padding: 10px 14px; margin-bottom: 12px; background: rgba(0, 213, 255, 0.05); border: 1px solid rgba(0, 213, 255, 0.25); display: flex; justify-content: space-between; align-items: center;';
+                modeBar.innerHTML = `
+                    <div>
+                        <span style="font-size:0.85rem; color:#00d5ff; font-weight:bold;">⚙️ 次元自動購入モード (Instant時)</span>
+                        <div style="font-size:0.72rem; color:var(--text-dim); margin-top:2px;">即時購入時の購入単位を一括設定します</div>
+                    </div>
+                    <button id="toggle-dim-buy-mode-btn" class="shop-btn" style="padding:4px 12px; font-size:0.75rem; background:${isSingle ? '#27ae60' : '#2980b9'}; color:white; border:1px solid rgba(255,255,255,0.3); border-radius:4px; cursor:pointer; font-weight:bold;">
+                        ${isSingle ? '1個ずつ購入 (Single)' : 'Max一括購入 (Max)'}
+                    </button>
+                `;
+                this.elements.autobuyerList.appendChild(modeBar);
+                const modeBtn = document.getElementById('toggle-dim-buy-mode-btn');
+                if (modeBtn) {
+                    modeBtn.onclick = () => {
+                        state.autobuyers.dimBuyMode = (state.autobuyers.dimBuyMode === 'single') ? 'max' : 'single';
+                        state.autobuyers.dimBuyModes = {};
+                        if (this.showToast) {
+                            this.showToast({
+                                name: '自動購入設定',
+                                icon: '🤖',
+                                desc: `次元自動購入モードを「${state.autobuyers.dimBuyMode === 'single' ? '1個ずつ購入' : 'Max一括購入'}」に変更しました`
+                            });
+                        }
+                        this.updateAutobuyerUI(true);
+                        if (window.saveGame) saveGame();
+                    };
+                }
+            }
+
+            // 新しいICのIDマッピングに基づいて解禁判定
+            for (let i = 1; i <= 8; i++) {
+                const chId = (i === 1) ? 4 : (i === 2 ? 3 : 9); // T1:IC4, T2:IC3, T3-8:IC9
+                const isUnlocked = (gameLogic.isPostBC() && state.challengeLevels && state.challengeLevels[chId] >= 1) || state.eternalUpgrades.includes('inf_echo_2');
+                const reward = gameLogic.getChallengeReward(chId);
+                const intervalText = (typeof reward === 'number') ? `${reward.toFixed(1)}s` : (reward === 'max' ? 'INSTANT' : '');
+                
+                const dimKey = `d${i}`;
+                const currentMode = (state.autobuyers.dimBuyModes && state.autobuyers.dimBuyModes[dimKey]) || state.autobuyers.dimBuyMode || 'max';
+                const isInstant = intervalText === 'INSTANT' || (state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_4')) || state.debugMode;
+                
+                let headerExtraHtml = "";
+                if (isInstant && isUnlocked) {
+                    const isSingle = currentMode === 'single';
+                    headerExtraHtml = `
+                        <button class="shop-btn" id="toggle-dim-mode-${dimKey}" title="クリックで購入モード個別切替 (1個 / Max)" style="padding: 2px 7px; font-size: 0.68rem; background: ${isSingle ? 'rgba(39, 174, 96, 0.85)' : 'rgba(41, 128, 185, 0.85)'}; color: white; border: 1px solid rgba(255,255,255,0.25); border-radius: 3px; cursor: pointer;">
+                            ${isSingle ? '1個' : 'Max'}
+                        </button>
+                    `;
+                }
+
+                addBuyer(dimKey, `T${i}`, isUnlocked, intervalText, "", headerExtraHtml);
+
+                if (isInstant && isUnlocked) {
+                    const modeBtn = document.getElementById(`toggle-dim-mode-${dimKey}`);
+                    if (modeBtn) {
+                        modeBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            state.autobuyers.dimBuyModes = state.autobuyers.dimBuyModes || {};
+                            state.autobuyers.dimBuyModes[dimKey] = (currentMode === 'single') ? 'max' : 'single';
+                            this.updateAutobuyerUI(true);
+                            if (window.saveGame) saveGame();
+                        };
+                    }
+                }
+            }
+            
+            // Tickの自動購入 (IC1)
+            const tickUnlocked = (gameLogic.isPostBC() && state.challengeLevels && state.challengeLevels[1] >= 1) || state.eternalUpgrades.includes('inf_echo_2');
+            const tickReward = gameLogic.getChallengeReward(1);
+            const tickIntervalText = (typeof tickReward === 'number') ? `${tickReward.toFixed(1)}s` : (tickReward === 'max' ? 'INSTANT' : '');
+            addBuyer('tick', 'Tick', tickUnlocked, tickIntervalText);
+            
+            // 自動クランチ (IC6) + 精密設定
+            const crunchReward = gameLogic.getChallengeReward(6);
+            const crunchIntervalText = (typeof crunchReward === 'number') ? `${crunchReward.toFixed(0)}s` : (crunchReward === 'precision' ? 'SMART' : '');
+            let crunchSettingsHtml = "";
+            if (crunchReward === 'precision') {
+                const s = state.autobuyers.crunchSettings || { mode: "fixed", value: "308" };
+                crunchSettingsHtml = `
+                    <div class="precision-panel" style="margin-top:10px; padding:10px; background:rgba(0,0,0,0.3); border-radius:5px; border:1px solid var(--color-infinity);">
+                        <div style="font-size:0.7rem; color:var(--color-infinity); margin-bottom:5px;">⚙️ 精密クランチ設定</div>
+                        <select onchange="state.autobuyers.crunchSettings.mode = this.value; saveGame();" style="width:100%; background:#222; color:#fff; border:1px solid #444; font-size:0.75rem; border-radius:3px; padding:2px;">
+                            <option value="fixed" ${s.mode === 'fixed' ? 'selected' : ''}>固定目標 (Log10)</option>
+                            <option value="relative" ${s.mode === 'relative' ? 'selected' : ''}>前回比 (n倍)</option>
+                            <option value="time" ${s.mode === 'time' ? 'selected' : ''}>時間指定 (秒)</option>
+                        </select>
+                        <input type="text" value="${s.value}" onchange="let v = parseFloat(this.value); if (isNaN(v) || !isFinite(v) || v < 0) { alert('無効な値です。指数表記 (例: 1e5) または数値を入力してください。'); this.value = '308'; state.autobuyers.crunchSettings.value = '308'; } else { state.autobuyers.crunchSettings.value = this.value; } saveGame();" 
+                            style="width:100%; margin-top:5px; background:#111; color:var(--color-infinity); border:1px solid #444; font-size:0.8rem; text-align:center; border-radius:3px;">
+                    </div>
+                `;
+            }
+            addBuyer('crunch', '自動クランチ', (gameLogic.isPostBC() && state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'), crunchIntervalText, crunchSettingsHtml);
+
+            // 自動転生 (IM10) + 設定
+            if (state.infinityMilestones.includes('inf_mile_10')) {
+                const s = state.autobuyers.prestigeSettings || { mode: "fixed", value: "20" };
+                const prestigeSettingsHtml = `
+                    <div class="precision-panel" style="margin-top:10px; padding:10px; background:rgba(0,0,0,0.3); border-radius:5px; border:1px solid var(--color-prestige);">
+                        <div style="font-size:0.7rem; color:var(--color-prestige); margin-bottom:5px;">⚙️ 自動転生設定</div>
+                        <select onchange="state.autobuyers.prestigeSettings.mode = this.value; saveGame();" style="width:100%; background:#222; color:#fff; border:1px solid #444; font-size:0.75rem; border-radius:3px; padding:2px;">
+                            <option value="fixed" ${s.mode === 'fixed' ? 'selected' : ''}>固定目標 (Log10)</option>
+                            <option value="relative" ${s.mode === 'relative' ? 'selected' : ''}>前回比 (n倍)</option>
+                            <option value="time" ${s.mode === 'time' ? 'selected' : ''}>時間指定 (秒)</option>
+                        </select>
+                        <input type="text" value="${s.value}" onchange="let v = parseFloat(this.value); if (isNaN(v) || !isFinite(v) || v < 0) { alert('無効な値です。指数表記 (例: 1e5) または数値を入力してください。'); this.value = '20'; state.autobuyers.prestigeSettings.value = '20'; } else { state.autobuyers.prestigeSettings.value = this.value; } saveGame();" 
+                            style="width:100%; margin-top:5px; background:#111; color:var(--color-prestige); border:1px solid #444; font-size:0.8rem; text-align:center; border-radius:3px;">
+                    </div>
+                `;
+                addBuyer('prestige', '自動転生', true, 'SMART', prestigeSettingsHtml);
+            }
+
+            // 自動次元供犠 (IC8)
+            const sacrificeUnlocked = (gameLogic.getChallengeReward(8) === 'auto');
+            addBuyer('sacrifice', '次元供犠', sacrificeUnlocked, sacrificeUnlocked ? "SMART" : "");
+        },
+
+        updateAchievementUI: function(force = false) {
+            if (!this.elements.achievementList) return;
+            const currentHash = state.achievements.length;
+            if (!force && currentHash === lastAchievementHash) return;
+            lastAchievementHash = currentHash;
+
+            this.elements.achievementList.innerHTML = '';
+            GAME_DATA.achievements.forEach(a => {
+                const unlocked = state.achievements.includes(a.id); 
+                const shouldShow = a.visibilityCheck ? a.visibilityCheck(state) : true;
+                if (!shouldShow && !unlocked) return;
+
+                let extraInfo = '';
+                if (unlocked) {
+                    const timestamp = state.achievementDates ? state.achievementDates[a.id] : null;
+                    let dateStr = '';
+                    if (timestamp) {
+                        const date = new Date(timestamp);
+                        const y = date.getFullYear();
+                        const m = String(date.getMonth() + 1).padStart(2, '0');
+                        const d = String(date.getDate()).padStart(2, '0');
+                        const hh = String(date.getHours()).padStart(2, '0');
+                        const mm = String(date.getMinutes()).padStart(2, '0');
+                        dateStr = `獲得日: ${y}/${m}/${d} ${hh}:${mm}`;
+                    }
+                    const dateHtml = dateStr ? `<div style="font-size:0.65rem; color:#aaa; margin-top:2px;">${dateStr}</div>` : '';
+                    extraInfo = `<div style="font-size:0.7rem; color:var(--color-primary)">効果: ${a.effect}</div>${dateHtml}`;
+                } else {
+                    extraInfo = `<div style="font-size:0.7rem; color:#e74c3c; margin-top:2px;">ヒント: ${a.hint || '条件不明'}</div>`;
+                }
+
+                const div = document.createElement('div'); 
+                div.className = `achievement-card ${unlocked ? 'unlocked' : ''}`;
+                div.innerHTML = `<div style="font-size: 2rem;">${a.icon}</div><div><div class="card-title">${a.name}</div><div class="card-desc">${unlocked ? a.desc : '???'}</div>${extraInfo}</div>`;
+                this.elements.achievementList.appendChild(div);
+            });
+        },
+
+        updateUIHeader: function(notation) {
+            // 1. 常時更新（ヘッダー部分 - フォーカスレイヤーに基づく）
+            let displayLog = state.pointsLog;
+            let unit = "錆";
+            let perSecLog = new Decimal(-Infinity);
+            let perSecLabel = "毎秒(RPS): ";
+            let nextGainLabel = "";
+
+            if (state.uiFocusLayer === 1) { // Infinity (IP)
+                displayLog = state.infinityPointsLog;
+                unit = "∞錆";
+                perSecLog = gameLogic.getIPPerSecLog ? gameLogic.getIPPerSecLog() : new Decimal(-Infinity);
+                perSecLabel = "IP/sec: ";
+                const iGL = gameLogic.getInfGainLog();
+                if (decGt(iGL, -Infinity)) nextGainLabel = ` | 次回: +${formatLog(iGL, notation)}`;
+            } else if (state.uiFocusLayer === 2) { // Crystallization (CP)
+                const cpCount = state.crystalPoints || 0;
+                displayLog = cpCount > 0 ? Math.log10(cpCount) : new Decimal(-Infinity);
+                unit = "CP";
+                perSecLabel = "粗結晶: ";
+                const rawCryst = (state.rawCrystallon || 0);
+                perSecLog = rawCryst > 0 ? Math.log10(rawCryst) : new Decimal(-Infinity);
+                const cpGain = (window.Calc && Calc.getCPGain) ? Calc.getCPGain() : 0;
+                nextGainLabel = ` | 次回: +${cpGain} CP`;
+            } else { // Rust (Default)
+                displayLog = state.pointsLog;
+                unit = "錆";
+                perSecLog = (state.dimensions[0]) ? (decGt(state.dimensions[0].countLog, -Infinity) ? Decimal.add(state.dimensions[0].countLog, Math.log10(state.dimensions[0].baseProduction)).add(gameLogic.getDimMultLog(0)) : new Decimal(-Infinity)) : new Decimal(-Infinity);
+                perSecLabel = "毎秒(RPS): ";
+                const pGL = gameLogic.getPrestigeGainLog();
+                if (decGt(pGL, -Infinity)) nextGainLabel = ` | 次回: +${formatLog(pGL, notation)} 記憶`;
+            }
+
+            if (state.uiFocusLayer === 2) {
+                this.elements.pointDisplay.textContent = (state.crystalPoints || 0).toLocaleString();
+            } else {
+                this.elements.pointDisplay.textContent = formatLog(displayLog, notation);
+            }
+            if (this.elements.resourceUnit) this.elements.resourceUnit.textContent = unit;
+            if (window.debugSpeed === 0) {
+                perSecLog = new Decimal(-Infinity);
+            }
+            if (this.elements.dynamicStatusLine) {
+                if (state.uiFocusLayer === 2) {
+                    this.elements.dynamicStatusLine.textContent = `${perSecLabel}${(state.rawCrystallon || 0).toLocaleString()}${nextGainLabel}`;
+                } else {
+                    let autoClickSuffix = "";
+                    if (state.uiFocusLayer !== 1 && window.debugSpeed !== 0 && window.Calc && typeof Calc.getAutoClickRate === 'function') {
+                        const autoClickRate = Calc.getAutoClickRate();
+                        if (autoClickRate > 0 && typeof Calc.getAutoClickRPSLog === 'function') {
+                            const autoClickRpsLog = Calc.getAutoClickRPSLog();
+                            autoClickSuffix = ` (+クリック: ${formatLog(autoClickRpsLog, notation)}/s)`;
+                        }
+                    }
+                    this.elements.dynamicStatusLine.textContent = `${perSecLabel}${formatLog(perSecLog, notation)}${autoClickSuffix}${nextGainLabel}`;
+                }
+            }
+
+            // フォーカスに応じた小さな表示の更新
+            if (this.elements.rustPointsTiny) {
+                if (state.uiFocusLayer !== 0 && decGt(state.pointsLog, -Infinity)) {
+                    this.elements.rustPointsTiny.style.display = 'inline-block';
+                    this.elements.rustPointsTiny.textContent = `錆: ${formatLog(state.pointsLog, notation)}`;
+                } else {
+                    this.elements.rustPointsTiny.style.display = 'none';
+                }
+            }
+            if (this.elements.prestigePointsTiny) {
+                this.elements.prestigePointsTiny.textContent = decGt(state.prestigePointsLog, -Infinity) ? `記憶: ${formatLog(state.prestigePointsLog, notation)}` : '';
+            }
+            if (this.elements.infinityPointsTiny) {
+                const isInfUnlocked = (state.infinityCount > 0 || decGt(state.infinityPointsLog, -Infinity) || (state.crystallizationCount || 0) > 0);
+                if (state.uiFocusLayer !== 1 && isInfUnlocked) {
+                    this.elements.infinityPointsTiny.style.display = 'inline-block';
+                    const totalIPSLog = gameLogic.getTotalIPPerSecLog();
+                    if (decGte(totalIPSLog, -100)) {
+                        this.elements.infinityPointsTiny.textContent = `IP: ${formatLog(state.infinityPointsLog, notation)} (+${formatLog(totalIPSLog, notation)}/s)`;
+                    } else {
+                        this.elements.infinityPointsTiny.textContent = `IP: ${formatLog(state.infinityPointsLog, notation)}`;
+                    }
+                } else {
+                    this.elements.infinityPointsTiny.style.display = 'none';
+                }
+            }
+            if (this.elements.crystalPointsTiny) {
+                const isCrystUnlocked = ((state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || decGte(state.pointsLog, 924.75));
+                if (state.uiFocusLayer !== 2 && isCrystUnlocked) {
+                    this.elements.crystalPointsTiny.style.display = 'inline-block';
+                    this.elements.crystalPointsTiny.textContent = `CP: ${(state.crystalPoints || 0).toLocaleString()}`;
+                } else {
+                    this.elements.crystalPointsTiny.style.display = 'none';
+                }
+            }
+            if (this.elements.eternityPointsTiny) {
+                if (decGt(state.eternityPointsLog, -Infinity)) {
+                    this.elements.eternityPointsTiny.style.display = 'inline-block';
+                    this.elements.eternityPointsTiny.textContent = `永: ${formatLog(state.eternityPointsLog, notation)}`;
+                } else {
+                    this.elements.eternityPointsTiny.style.display = 'none';
+                }
+            }
+            
+            // 貯蔵時間の表示更新
+            if (this.elements.storedTimeTiny) {
+                const stored = state.storedOfflineTime || 0;
+                if (stored > 0) {
+                    this.elements.storedTimeTiny.style.display = 'block';
+                    this.elements.storedTimeTiny.textContent = stored < 60 ? `⌛ ${stored.toFixed(1)}s` : `⌛ ${Math.floor(stored / 60)}m`;
+                    this.elements.storedTimeTiny.style.opacity = (state.isProcessingOfflineTime && Math.floor(Date.now() / 250) % 2 === 0) ? '0.6' : '1.0';
+                    this.elements.storedTimeTiny.style.background = state.isProcessingOfflineTime ? 'var(--color-primary)' : 'var(--color-infinity)';
+                } else {
+                    this.elements.storedTimeTiny.style.display = 'none';
+                }
+            }
+
+            // RPS display
+            let rpsLog = (window.debugSpeed === 0) ? new Decimal(-Infinity) : ((state.dimensions[0]) ? (decGt(state.dimensions[0].countLog, -Infinity) ? Decimal.add(state.dimensions[0].countLog, Math.log10(state.dimensions[0].baseProduction)).add(gameLogic.getDimMultLog(0)) : new Decimal(-Infinity)) : new Decimal(-Infinity));
+            if (this.elements.rpsDisplay) this.elements.rpsDisplay.textContent = formatLog(rpsLog, notation);
+
+            const emerBtn = document.getElementById('emergency-prestige-btn');
+            if (emerBtn) {
+                const isStuck = (decLte(rpsLog, -Infinity) && decLt(state.pointsLog, 20) && state.prestigeCount > 0);
+                emerBtn.style.display = isStuck ? 'block' : 'none';
+            }
+        },
+
+        updateUISettingsPanel: function() {
+            if (this.elements.toggleBgSimBtn) {
+                this.elements.toggleBgSimBtn.textContent = state.offlineSimOnBlur ? 'ON' : 'OFF';
+                this.elements.toggleBgSimBtn.classList.toggle('active', state.offlineSimOnBlur);
+            }
+            if (this.elements.toggleSidePanelBtn) {
+                this.elements.toggleSidePanelBtn.textContent = state.showSidePanel ? 'ON' : 'OFF';
+                this.elements.toggleSidePanelBtn.classList.toggle('active', state.showSidePanel);
+            }
+            const bgmOn = !!(state.settings && state.settings.bgmEnabled);
+            if (this.elements.toggleBgmBtn) {
+                this.elements.toggleBgmBtn.textContent = bgmOn ? 'ON' : 'OFF';
+                this.elements.toggleBgmBtn.classList.toggle('active', bgmOn);
+            }
+            if (this.elements.bgmVolumeSlider && state.settings) {
+                this.elements.bgmVolumeSlider.disabled = !bgmOn;
+                this.elements.bgmVolumeSlider.value = state.settings.bgmVolumePercent;
+            }
+            if (this.elements.bgmVolumeValue && state.settings) {
+                this.elements.bgmVolumeValue.textContent = state.settings.bgmVolumePercent + "%";
+            }
+
+            const soundOn = !!(state.settings && state.settings.soundEnabled);
+            if (this.elements.toggleSoundBtn) {
+                this.elements.toggleSoundBtn.textContent = soundOn ? 'ON' : 'OFF';
+                this.elements.toggleSoundBtn.classList.toggle('active', soundOn);
+            }
+            if (this.elements.seVolumeSlider && state.settings) {
+                this.elements.seVolumeSlider.disabled = !soundOn;
+                this.elements.seVolumeSlider.value = state.settings.seVolumePercent;
+            }
+            if (this.elements.seVolumeValue && state.settings) {
+                this.elements.seVolumeValue.textContent = state.settings.seVolumePercent + "%";
+            }
+
+            if (this.elements.toggleAutoSoundBtn) {
+                const autoSoundOn = !!(state.settings && state.settings.autoSoundEnabled);
+                this.elements.toggleAutoSoundBtn.textContent = autoSoundOn ? 'ON' : 'OFF';
+                this.elements.toggleAutoSoundBtn.classList.toggle('active', autoSoundOn);
+            }
+
+            const shouldShowSound = true;
+            if (this.elements.soundSettingsRow) {
+                this.elements.soundSettingsRow.style.display = shouldShowSound ? 'flex' : 'none';
+            }
+            if (this.elements.seVolumeRow) {
+                this.elements.seVolumeRow.style.display = shouldShowSound ? 'flex' : 'none';
+            }
+            if (this.elements.autoSoundSettingsRow) {
+                const shouldShowAutoSound = true;
+                this.elements.autoSoundSettingsRow.style.display = shouldShowAutoSound ? 'flex' : 'none';
+            }
+
+            if (this.elements.debugSpeedStatus) {
+                const speed = window.debugSpeed || 1;
+                this.elements.debugSpeedStatus.textContent = speed !== 1 ? `⚠️ 加速中: x${speed.toFixed(1)}` : `速度: x${speed.toFixed(1)}`;
+                this.elements.debugSpeedStatus.style.color = speed !== 1 ? '#f1c40f' : 'var(--text-dim)';
+            }
+        },
+
+        updateUIDimensionTab: function(notation) {
+            if (this.elements.tickBtn) {
+                const n = gameLogic.getTickAffordable(this.buyQuantity);
+                const buyN = (this.buyQuantity === 'max' ? n : (this.buyQuantity === '10' ? 10 : 1));
+                const displayN = n <= 0 ? (this.buyQuantity === 'max' ? 1 : buyN) : Math.min(n, buyN);
+                const cL = gameLogic.getTickBuyCostLog(displayN); 
+                this.elements.tickBtn.disabled = n <= 0 || decLt(state.pointsLog, Decimal.sub(cL, 1e-12));
+                const costDisp = document.getElementById('tick-cost-display'); 
+                if (costDisp) costDisp.textContent = `コスト: ${formatLog(cL, notation)} (${n <= 0 ? 0 : Math.min(n, buyN)})`;
+            }
+
+            if (currentTab === 'dimensions') {
+                state.dimensions.forEach(d => {
+                    const visible = (d.id === 0 || (state.dimensions[d.id-1] && state.dimensions[d.id-1].bought > 0) || d.bought > 0 || decGt(state.infinityCount, 0) || (d.id === 7 && decGt(state.sacrificeMultiplierLog, 0)));
+                    const row = document.getElementById(`dim-row-${d.id}`); 
+                    if (row) row.style.display = visible ? 'table-row' : 'none';
+                    
+                    const aff = gameLogic.getAffordable(d.id, this.buyQuantity); 
+                    const buyN = (this.buyQuantity === 'max' ? aff : (this.buyQuantity === '10' ? 10 : 1));
+                    const cL = gameLogic.getBuyCostLog(d.id, buyN); 
+                    const bBtn = document.getElementById(`buy-dim-${d.id}`);
+                    if (bBtn) { 
+                        bBtn.disabled = decLt(state.pointsLog, Decimal.sub(cL, 1e-12)) || (this.buyQuantity === 'max' && aff <= 0); 
+                        bBtn.innerHTML = `購入(${buyN})<br><span>${formatLog(cL, notation)}</span>`; 
+                    }
+                    const countEl = document.getElementById(`dim-count-${d.id}`); 
+                    if (countEl) countEl.textContent = formatLog(d.countLog, notation) + " (" + d.bought + ")";
+                    const multEl = document.getElementById(`dim-mult-${d.id}`); 
+                    if (multEl) multEl.textContent = formatLog(gameLogic.getDimMultLog(d.id), notation);
+                    
+                    const bar = document.getElementById(`progress-bar-${d.id}`); 
+                    if (bar && visible && decGt(d.countLog, -Infinity)) { 
+                        let speedLog = Decimal.add(d.countLog, gameLogic.getDimMultLog(d.id)).sub(1); 
+                        let speed = Decimal.pow(10, speedLog).max(0.1).min(100).toNumber(); 
+                        bar.style.width = (Date.now() * speed % 1000) / 10 + "%"; 
+                    }
+                });
+            }
+        },
+
+        updateUIResetButtons: function(notation) {
+            const pointsLogNum = (typeof state.pointsLog.toNumber === 'function') ? state.pointsLog.toNumber() : Number(state.pointsLog);
+            const gL = gameLogic.getPrestigeGainLog();
+            const iGL = gameLogic.getInfGainLog();
+            const canCrunch = decGt(iGL, -Infinity);
+            const showInfinityAlways = state.infinityCount >= 8 || state.infinityMilestones.includes('inf_mile_10');
+
+            if (this.elements.infinityBtn) {
+                this.elements.infinityBtn.style.display = (canCrunch || showInfinityAlways) ? 'flex' : 'none';
+                this.elements.infinityBtn.disabled = !canCrunch;
+                
+                if (this.elements.infinityLabel) {
+                    this.elements.infinityLabel.textContent = canCrunch ? "BIG CRUNCH (Infinity)" : "Need e308 錆";
+                }
+                if (this.elements.infinityGainArea) {
+                    this.elements.infinityGainArea.style.display = canCrunch ? 'inline' : 'none';
+                    if (canCrunch && this.elements.infinityGain) {
+                        this.elements.infinityGain.textContent = formatLog(iGL, notation);
+                    }
+                }
+                if (this.elements.infinityIps) {
+                    if (canCrunch) {
+                        this.elements.infinityIps.style.display = 'inline';
+                        const ipsLog = gameLogic.getCurrentIPSLog();
+                        if (ipsLog.toString() === "-Infinity" || decLt(ipsLog, -100)) {
+                            this.elements.infinityIps.textContent = " (現在: 0 IP/s)";
+                        } else {
+                            this.elements.infinityIps.textContent = ` (現在: ${formatLog(ipsLog, notation)} IP/s)`;
+                        }
+                    } else {
+                        this.elements.infinityIps.style.display = 'none';
+                    }
+                }
+            }
+
+            if (this.elements.prestigeBtn) {
+                const canPrestige = decGt(gL, -Infinity);
+                const showPrestigeAlways = state.infinityCount > 0 || state.totalPrestigeCount >= 8 || state.infinityMilestones.includes('inf_mile_10');
+                this.elements.prestigeBtn.style.display = (canPrestige || showPrestigeAlways) ? 'flex' : 'none';
+                this.elements.prestigeBtn.disabled = !canPrestige;
+                
+                if (this.elements.prestigeLabel) {
+                    this.elements.prestigeLabel.textContent = canPrestige ? "錆転生 (Prestige)" : "Need e20 錆";
+                }
+                if (this.elements.prestigeGainArea) {
+                    this.elements.prestigeGainArea.style.display = canPrestige ? 'inline' : 'none';
+                    if (canPrestige && this.elements.prestigeGain) {
+                        this.elements.prestigeGain.textContent = formatLog(gL, notation);
+                    }
+                }
+                const isPrestigeRecommended = decGt(state.pointsLog, 23) && state.prestigeCount === 0;
+                this.elements.prestigeBtn.classList.toggle('prestige-pulse', isPrestigeRecommended);
+            }
+
+            const isCrystExperienced = ((state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || (state.rawCrystallon || 0) > 0);
+
+            if (this.elements.prestigeArea) this.elements.prestigeArea.style.display = (decGt(state.prestigePointsLog, -Infinity) || isCrystExperienced) ? 'block' : 'none';
+            if (this.elements.prestigePoints) this.elements.prestigePoints.textContent = formatLog(state.prestigePointsLog, notation);
+            if (this.elements.prestigeMult) this.elements.prestigeMult.textContent = formatLog(gameLogic.getPrestigeMultLog(), notation);
+
+            if (this.elements.infinityArea) this.elements.infinityArea.style.display = (decGt(state.infinityPointsLog, -Infinity) || state.infinityCount > 0 || isCrystExperienced) ? 'block' : 'none';
+            if (this.elements.infinityPoints) this.elements.infinityPoints.textContent = formatLog(state.infinityPointsLog, notation);
+            if (this.elements.infinityPointsIps) {
+                const totalIPSLog = gameLogic.getTotalIPPerSecLog();
+                if (decGte(totalIPSLog, -100)) {
+                    this.elements.infinityPointsIps.textContent = ` (効率: ${formatLog(totalIPSLog, notation)} IP/s)`;
+                } else {
+                    this.elements.infinityPointsIps.textContent = '';
+                }
+            }
+            
+            if (this.elements.tabBtnInfinity) this.elements.tabBtnInfinity.style.display = (state.infinityCount > 0 || decGt(state.infinityPointsLog, -Infinity) || isCrystExperienced) ? 'inline-block' : 'none';
+            if (this.elements.tabBtnEternal) this.elements.tabBtnEternal.style.display = (state.eternalCount > 0 || decGt(state.eternityPointsLog, -Infinity)) ? 'inline-block' : 'none';
+            // 自動化タブ (Clean Separation: hasUnlockedAutomation)
+            if (state.hasUnlockedAutomation === undefined) {
+                const hasICClear = state.challengeLevels && Object.values(state.challengeLevels).some(lvl => lvl > 0);
+                const hasBC = (state.infinityCount > 0) || (state.totalInfinityCount > 0);
+                const hasCryst = (state.crystallizationCount > 0) || (state.totalCrystallizationCount > 0);
+                state.hasUnlockedAutomation = Boolean(hasICClear || hasBC || hasCryst);
+            } else if (!state.hasUnlockedAutomation) {
+                const hasICClear = state.challengeLevels && Object.values(state.challengeLevels).some(lvl => lvl > 0);
+                const hasBC = (state.infinityCount > 0) || (state.totalInfinityCount > 0);
+                const hasCryst = (state.crystallizationCount > 0) || (state.totalCrystallizationCount > 0);
+                if (hasICClear || hasBC || hasCryst) {
+                    state.hasUnlockedAutomation = true;
+                }
+            }
+            const showAutomation = Boolean(state.hasUnlockedAutomation);
+            if (this.elements.tabGroupAutomation) this.elements.tabGroupAutomation.style.display = showAutomation ? '' : 'none';
+            if (this.elements.mobileNavBtnAutomation) this.elements.mobileNavBtnAutomation.style.display = showAutomation ? 'flex' : 'none';
+            if (this.elements.tabBtnAutomation) this.elements.tabBtnAutomation.style.display = showAutomation ? 'inline-block' : 'none';
+            if (this.elements.tabBtnChallenges) this.elements.tabBtnChallenges.style.display = (state.infinityCount > 0 || isCrystExperienced) ? 'inline-block' : 'none';
+            if (this.elements.tabBtnMilestones) this.elements.tabBtnMilestones.style.display = (state.totalPrestigeCount > 0 || gameLogic.isPostBC() || isCrystExperienced) ? 'inline-block' : 'none';
+            if (this.elements.tabGroupCrystallization) this.elements.tabGroupCrystallization.style.display = (decGte(state.pointsLog, 924.75) || isCrystExperienced) ? '' : 'none';
+            if (this.elements.mobileNavBtnCrystallization) this.elements.mobileNavBtnCrystallization.style.display = (decGte(state.pointsLog, 924.75) || isCrystExperienced) ? 'flex' : 'none';
+            
+            const latticeBtn = document.getElementById('cryst-subtab-btn-lattice');
+            const trialsBtn = document.getElementById('cryst-subtab-btn-trials');
+            const isCrystUnlocked = (state.crystallizationCount || 0) > 0 || pointsLogNum >= 924.75;
+            if (latticeBtn) {
+                latticeBtn.classList.toggle('locked', !isCrystUnlocked);
+            }
+            if (trialsBtn) {
+                trialsBtn.classList.toggle('locked', !isCrystUnlocked);
+            }
+            
+            if (this.elements.breakInfinityBtn) { 
+                this.elements.breakInfinityBtn.style.display = (decGte(state.infinityPointsLog, 6) || state.isInfinityBroken) ? 'block' : 'none'; 
+                this.elements.breakInfinityBtn.textContent = state.isInfinityBroken ? "🌌 限界は突破された" : "限界突破を実行 (1.00e6 ∞錆)"; 
+                this.elements.breakInfinityBtn.disabled = state.isInfinityBroken || decLt(state.infinityPointsLog, 6); 
+            }
+            
+            if (this.elements.breakEternityBtn) {
+                this.elements.breakEternityBtn.style.display = (decGte(state.eternityPointsLog, 1) || state.isEternityBroken) ? 'block' : 'none';
+                this.elements.breakEternityBtn.textContent = state.isEternityBroken ? "💎 永久の理を書き換えた" : "永久限界突破を実行 (10 永錆)";
+                this.elements.breakEternityBtn.disabled = state.isEternityBroken || decLt(state.eternityPointsLog, 1);
+            }
+
+            if (this.elements.sacrificeContainer) {
+                const hasT8 = state.dimensions[7] && state.dimensions[7].bought > 0;
+                const everSacrificed = decGt(state.sacrificeMultiplierLog, 0);
+                const showSacrificeAlways = state.infinityCount > 0 || state.totalPrestigeCount >= 8 || state.infinityMilestones.includes('inf_mile_10');
+                
+                const visible = hasT8 || everSacrificed || showSacrificeAlways;
+                this.elements.sacrificeContainer.style.display = visible ? 'block' : 'none';
+
+                if (visible) { 
+                    const currentSac = state.sacrificeMultiplierLog; 
+                    const nextSac = (decGt(state.dimensions[0].countLog, -Infinity)) ? Decimal.max(0, Decimal.mul(state.dimensions[0].countLog, 0.2)) : new Decimal(0); 
+                    
+                    if (this.elements.sacrificeLabel) {
+                        this.elements.sacrificeLabel.textContent = (hasT8 || everSacrificed) ? "次元供犠 (Sacrifice)" : "Need T8";
+                    }
+
+                    if (this.elements.sacrificeMultArea) {
+                        this.elements.sacrificeMultArea.style.display = (hasT8 || everSacrificed) ? 'inline' : 'block';
+                        if (this.elements.sacrificeMult) {
+                            let multText = formatLog(currentSac, notation);
+                            if (hasT8) {
+                                multText = `${formatLog(currentSac, notation)} -> x${formatLog(nextSac, notation)}`;
+                            } else if (!everSacrificed) {
+                                multText = "T8購入で解禁";
+                            }
+                            this.elements.sacrificeMult.textContent = multText;
+                        }
+                    }
+
+                    if (this.elements.sacrificeBtn) {
+                        this.elements.sacrificeBtn.disabled = !hasT8 || decLte(nextSac, currentSac);
+                    }
+                }
+            }
+
+            const eGL = gameLogic.getEternalGainLog();
+            if (this.elements.eternityGain) this.elements.eternityGain.textContent = formatLog(eGL, notation);
+            if (this.elements.eternityBtn) this.elements.eternityBtn.style.display = (decGt(eGL, -Infinity) || state.eternalCount > 0) ? 'flex' : 'none';
+            if (this.elements.eternityArea) this.elements.eternityArea.style.display = (decGt(state.eternityPointsLog, -Infinity) || state.eternalCount > 0) ? 'block' : 'none';
+            if (this.elements.eternityPoints) this.elements.eternityPoints.textContent = formatLog(state.eternityPointsLog, notation);
+
+            const canCrystallize = pointsLogNum >= 924.75;
+
+            if (this.elements.crystResetBtn) {
+                if (this.elements.crystResetAreaBtn) {
+                    // 結晶化できないときは1回目以降であっても非表示にする
+                    this.elements.crystResetAreaBtn.style.display = canCrystallize ? 'block' : 'none';
+                }
+                this.elements.crystResetBtn.disabled = !canCrystallize;
+                
+                if (canCrystallize) {
+                    if (this.elements.crystResetCpGain) {
+                        this.elements.crystResetCpGain.textContent = gameLogic.getCPGain();
+                    }
+                    if (this.elements.crystResetCrystallonGain) {
+                        this.elements.crystResetCrystallonGain.textContent = formatDecimal(gameLogic.getCrystallonGain(), notation);
+                    }
+                }
+            }
+
+            if (this.elements.challengeInfo) {
+                if (state.activeChallenge) {
+                    this.elements.challengeInfo.style.display = 'block';
+                    if (this.elements.challengeName) {
+                        const ch = GAME_DATA.challenges.find(c => c.id === state.activeChallenge);
+                        this.elements.challengeName.textContent = `挑戦中: ${ch ? ch.name : '挑戦 #' + state.activeChallenge}`;
+                    }
+                } else {
+                    this.elements.challengeInfo.style.display = 'none';
+                }
+            }
+        },
+
+        updateUIUpgradeTabs: function(notation) {
+            if (currentTab === 'upgrades') {
+                GAME_DATA.upgrades.forEach(u => {
+                    const card = document.getElementById(`upg-card-${u.id}`);
+                    const b = document.getElementById(`upg-buy-${u.id}`) || (u.id === 'click1' ? document.getElementById('upgrade-btn-0') : null);
+                    if (card && b) {
+                        const isBI = u.id.startsWith('bi_rust_upg_');
+                        const show = !isBI || (state.isInfinityBroken === true && decGte(state.pointsLog, 308.25));
+                        card.style.display = show ? '' : 'none';
+                        
+                        if (show) {
+                            const bought = state.upgrades.includes(u.id);
+                            const costLog = gameLogic.getUpgradeCostLog(u, 'upg');
+                            b.disabled = bought || decLt(state.pointsLog, costLog);
+                            b.textContent = bought ? '済' : `購入: ${formatLog(costLog, notation)}`;
+                        }
+                    }
+                });
+            }
+            if (currentTab === 'infinity-tab') {
+                GAME_DATA.infinityUpgrades.forEach(u => { 
+                    const b = document.getElementById(`inf-buy-${u.id}`); 
+                    if (b) { 
+                        const bought = state.infinityUpgrades.includes(u.id); 
+                        const costLog = gameLogic.getUpgradeCostLog(u, 'inf');
+                        b.disabled = bought || decLt(state.infinityPointsLog, costLog); 
+                        b.textContent = bought ? '済' : `購入: ${formatLog(costLog, notation)} IP`; 
+                    } 
+                });
+            }
+            if (currentTab === 'eternal-tab') {
+                GAME_DATA.eternityUpgrades.forEach(u => { const b = document.getElementById(`et-buy-${u.id}`); if (b) { const bought = state.eternalUpgrades.includes(u.id); const costLog = gameLogic.getUpgradeCostLog(u, 'et'); b.disabled = bought || decLt(state.eternityPointsLog, costLog); b.textContent = bought ? '済' : `購入: ${formatLog(costLog, notation)} EP`; } });
+            }
+        }
+    };
+
+    const uiManager = window.uiManager || {};
+    Object.assign(uiManager, UITemplates);
+    window.uiManager = uiManager;
+    window.UITemplates = UITemplates;
+})(window);

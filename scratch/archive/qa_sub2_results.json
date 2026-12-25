@@ -1,0 +1,95 @@
+{
+  "trialRps": {
+    "preTrialRps": 59.3806897563971,
+    "preTrialD0Mult": 57.3806897563971,
+    "immediatePostTrialRps": null,
+    "postTrialRpsWithD1": -82.61922338904918,
+    "postTrialD0Mult": -84.61922338904918,
+    "dimMultDrop": 141.99991314544627,
+    "isZeroOrNegInf": false
+  },
+  "highPointsClick": {
+    "initialPointsLog": 40000,
+    "d0Bought": 42511,
+    "d0Count": 4.62850132113682,
+    "initialClickPower": 7.545967910784484,
+    "finalPointsLog": 39998.353402393084,
+    "finalClickPower": 19.4854651676263,
+    "jumpScale": -1.6465976069157477,
+    "clickHistory": [
+      {
+        "click": 1,
+        "pointsLog": "39998.35",
+        "clickPower": "18.19"
+      },
+      {
+        "click": 2,
+        "pointsLog": "39998.35",
+        "clickPower": "18.58"
+      },
+      {
+        "click": 3,
+        "pointsLog": "39998.35",
+        "clickPower": "18.81"
+      },
+      {
+        "click": 4,
+        "pointsLog": "39998.35",
+        "clickPower": "18.97"
+      },
+      {
+        "click": 5,
+        "pointsLog": "39998.35",
+        "clickPower": "19.10"
+      },
+      {
+        "click": 6,
+        "pointsLog": "39998.35",
+        "clickPower": "19.20"
+      },
+      {
+        "click": 7,
+        "pointsLog": "39998.35",
+        "clickPower": "19.29"
+      },
+      {
+        "click": 8,
+        "pointsLog": "39998.35",
+        "clickPower": "19.36"
+      },
+      {
+        "click": 9,
+        "pointsLog": "39998.35",
+        "clickPower": "19.43"
+      },
+      {
+        "click": 10,
+        "pointsLog": "39998.35",
+        "clickPower": "19.49"
+      }
+    ]
+  },
+  "sculptureEquip": {
+    "error": "Action.equipSculpture not found"
+  },
+  "sculptureExhibitActual": {
+    "exhibitResult": true,
+    "exhibitionSlots": [
+      "sc_scraper"
+    ],
+    "unlockedSculptures": [
+      "sc_scraper"
+    ]
+  },
+  "latticeStudy2": {
+    "error": "Action.buyLatticeStudy not found"
+  },
+  "buyStudy2Actual": {
+    "success": true,
+    "unlockedStudies": [
+      1,
+      2
+    ],
+    "remainingCP": 9
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "timestamp": "2026-09-07T14:09:06.473Z",
+  "totalTests": 52,
+  "passedTests": 52,
+  "failedTests": 0,
+  "successRate": "100.0%",
+  "overallVerdict": "PASSED",
+  "results": [
+    {
+      "category": "セーブデータ安全性",
+      "title": "createInitialState() は challengeCooldowns を空オブジェクトとして初期化する",
+      "status": "PASS",
+      "details": "type=object, keys=0"
+    },
+    {
+      "category": "セーブデータ安全性",
+      "title": "challengeCooldowns未定義の古いセーブデータを loadGame() した場合にエラーなく成功する",
+      "status": "PASS",
+      "details": "loadResult=true"
+    },
+    {
+      "category": "セーブデータ安全性",
+      "title": "ロード後の state.challengeCooldowns が安全に空オブジェクト {} として維持される",
+      "status": "PASS",
+      "details": "type=object"
+    },
+    {
+      "category": "セーブデータ安全性",
+      "title": "challengeCooldowns未定義のセーブデータを importSave() した場合に正常にロードされる",
+      "status": "PASS",
+      "details": "importResult=true"
+    },
+    {
+      "category": "セーブデータ安全性",
+      "title": "インポート後も state.challengeCooldowns が空オブジェクトとして安全に維持される",
+      "status": "PASS",
+      "details": "cooldowns keys=0"
+    },
+    {
+      "category": "セーブデータ安全性",
+      "title": "マイグレーション時、または初期化機構により challengeCooldowns の存在が構造的に保証される",
+      "status": "PASS",
+      "details": "standalone=false, fresh=true"
+    },
+    {
+      "category": "セーブデータ安全性",
+      "title": "state.challengeCooldowns が undefined でも Action の各関数が例外なく安全に動作・自己回復する",
+      "status": "PASS",
+      "details": "recoveredType=object"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "Action.startChallenge(1) で正常にチャレンジ 1 に突入できる",
+      "status": "PASS",
+      "details": "activeChallenge=1"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "Action.exitChallenge(true) 中断により activeChallenge が null にリセットされる",
+      "status": "PASS",
+      "details": "activeChallenge=null"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "中断されたチャレンジ 1 に対し、正確に 3分間 (180,000ms) のクールダウンがセットされる",
+      "status": "PASS",
+      "details": "cdExpire=1788790326449, expected ~= 1788790326449"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "Action.isChallengeOnCooldown(1) がクールダウン中 (true) を返す",
+      "status": "PASS",
+      "details": "isChallengeOnCooldown=true"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "Action.getChallengeCooldownRemaining(1) が正の残余ミリ秒 (~180,000ms) を返す",
+      "status": "PASS",
+      "details": "remainingMs=180000"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "クールダウン中の Action.startChallenge(1) は安全に false を返し突入をブロックする",
+      "status": "PASS",
+      "details": "retryBlocked=false, activeChallenge=null"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "クールダウン対象外の チャレンジ 2 には即座に突入可能（独立性の維持）",
+      "status": "PASS",
+      "details": "activeChallenge=2"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "クリア退出 (isAbort = false) ではクールダウンが付与されない",
+      "status": "PASS",
+      "details": "ch2 cooldown=undefined"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "クールダウン期限切れ後、isChallengeOnCooldown(1) は false を返す",
+      "status": "PASS",
+      "details": "isChallengeOnCooldown=false"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "期限切れ判定時に state.challengeCooldowns[1] がクリーンアップ (delete) される",
+      "status": "PASS",
+      "details": "state.challengeCooldowns[1]=undefined"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "クールダウン経過後は正常に チャレンジ 1 に再突入できる",
+      "status": "PASS",
+      "details": "activeChallenge=1"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "クールダウン情報がセーブデータに暗号化保存され、loadGame() 後も正常に復元される",
+      "status": "PASS",
+      "details": "restoredCd=1788790326450, before=1788790326450"
+    },
+    {
+      "category": "再挑戦クールダウン",
+      "title": "ロード後も復元されたクールダウンにより突入が継続してブロックされる",
+      "status": "PASS",
+      "details": "persistBlocked=false"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "Action.craftSculpture で彫刻が正常にクラフトされ unlockedSculptures に追加される",
+      "status": "PASS",
+      "details": "unlockedCount=3"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "Action.exhibitSculpture(sc1.id) で最初の空きスロット (0) に展示される",
+      "status": "PASS",
+      "details": "slot0=sc_scraper"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "既に展示中の彫刻を再度展示しようとした場合、安全に false が返り重複展示がブロックされる",
+      "status": "PASS",
+      "details": "dupExh=false, count=1"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "未所持（クラフト前）の彫刻を展示しようとした場合、安全に false が返る",
+      "status": "PASS",
+      "details": "uncraftedExh=false"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "全3スロットが満杯に埋まっていることを確認",
+      "status": "PASS",
+      "details": "slots=[sc_scraper, sc_gear, sc_tablet]"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "スロット満杯時に exhibitSculpture を呼んだ場合、安全に false が返り展示されない",
+      "status": "PASS",
+      "details": "fullBlocked=false"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "Action.removeSculpture(1) でスロット 1 が null に解除される",
+      "status": "PASS",
+      "details": "slot1=null"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "解除によって生じた空きスロット (1) に新彫刻 sc4 が正常に再展示できる",
+      "status": "PASS",
+      "details": "slot1=sc_salt_curse"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "範囲外インデックス (-1, 999) に対する removeSculpture は安全に false を返す",
+      "status": "PASS",
+      "details": "remNeg=false, remOver=false"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "Action.manualPolishClick は初回成功し、2秒以内の連続クリックを安全にブロックする (2s cooldown)",
+      "status": "PASS",
+      "details": "first=true, immediate=false"
+    },
+    {
+      "category": "彫刻ギャラリー",
+      "title": "state.exhibitionSlots が null の場合でも exhibitSculpture は例外なく安全に false を返す",
+      "status": "PASS",
+      "details": "exhOnNull=false"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "Action.buyStudy(1) で CP不足時に安全に false が返る",
+      "status": "PASS",
+      "details": "crystalPoints=0, buyNoCp=false"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "前提条件未達成（Study 1 未習得）の Study 2 購入試行時に安全に false が返る",
+      "status": "PASS",
+      "details": "buyReqNotMet=false"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "十分なCPと前提条件を満たす場合、buyStudy(1) が true を返し CPが減算される",
+      "status": "PASS",
+      "details": "unlocked=1, remainingCP=99"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "既に習得済みの Study 1 を再度購入試行した場合、安全に false が返る",
+      "status": "PASS",
+      "details": "buyDuplicate=false"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "前提条件解放後に Study 2, 3 の購入が正常に成功する",
+      "status": "PASS",
+      "details": "studies=[1, 2, 3]"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "Action.saveCrystalPreset(0) で現在の研究構成が正常にスロット 0 に保存される",
+      "status": "PASS",
+      "details": "preset0 count=3"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "未保存（空スロット 1）の loadCrystalPreset は false を返す",
+      "status": "PASS",
+      "details": "emptyLoadRes=false"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "loadCrystalPreset(0) は詳細結果オブジェクト { success, boughtCount, alreadyCount, failCount, total } を返す",
+      "status": "PASS",
+      "details": "result={\"success\":true,\"boughtCount\":3,\"alreadyCount\":0,\"failCount\":0,\"refundedCP\":0,\"respecFirst\":false,\"total\":3}"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "詳細結果の真偽値および数値カウントが正確（全3研究購入、fail 0、truthy互換）",
+      "status": "PASS",
+      "details": "boughtCount=3, failCount=0"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "全研究解放済みでの再ロード時、success: true かつ alreadyCount == total, boughtCount == 0 を返す",
+      "status": "PASS",
+      "details": "already=3, total=3"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "CP不足により一部のみ購入成功した場合、boughtCount > 0 かつ failCount > 0 で success: true を返す",
+      "status": "PASS",
+      "details": "bought=1, fail=2"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "CP 0 で1つも購入できない場合、boughtCount: 0, failCount: total, success: false を返す",
+      "status": "PASS",
+      "details": "success=false, bought=0, fail=3"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "プリセット配列に未知・無効な研究IDが含まれていても例外なく実在する研究 (Study 1) のみ購入される",
+      "status": "PASS",
+      "details": "boughtCount=1, failCount=2"
+    },
+    {
+      "category": "結晶格子ツリー",
+      "title": "範囲外のスロットインデックス (-1, 3) に対するプリセット保存・読込は安全に false を返す",
+      "status": "PASS",
+      "details": "loadNeg=false, loadOver=false, saveNeg=false, saveOver=false"
+    },
+    {
+      "category": "ゲームループシミュレーション",
+      "title": "10,000 ticks (500秒相当) の高速ゲームループシミュレーションが未捕捉エラー 0 件で完了する",
+      "status": "PASS",
+      "details": "errors=0, duration=12ms, lastError="
+    },
+    {
+      "category": "ゲームループシミュレーション",
+      "title": "全 state 内に Number 型の NaN が 1 つも存在しない",
+      "status": "PASS",
+      "details": "nanCount=0, invalidKeys=[]"
+    },
+    {
+      "category": "ゲームループシミュレーション",
+      "title": "全 state 内の Decimal オブジェクトに NaN (mag/layer) が 1 つも存在しない",
+      "status": "PASS",
+      "details": "invalidDecimalCount=0"
+    },
+    {
+      "category": "ゲームループシミュレーション",
+      "title": "シミュレーション後の pointsLog が正常に成長している",
+      "status": "PASS",
+      "details": "pointsLog=10"
+    },
+    {
+      "category": "ゲームループシミュレーション",
+      "title": "シミュレーション後の crystalResonance.harmonicEnergy が正の有限値として累積している",
+      "status": "PASS",
+      "details": "harmonicEnergy=1318.14"
+    },
+    {
+      "category": "ゲームループシミュレーション",
+      "title": "複合リセット・チャレンジ中断を含む追加 5,000 ticks 複合ライフサイクルがエラーなく完走する",
+      "status": "PASS",
+      "details": "errors=0, lastError="
+    },
+    {
+      "category": "ゲームループシミュレーション",
+      "title": "複合ライフサイクル完走後も state 全体に NaN や破損値が 1 つも混入しない",
+      "status": "PASS",
+      "details": "nanCount=0, invalidDecimalCount=0"
+    }
+  ]
+}

@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超次元・錆び落とし職人・錆太郎 v0.1.7</title>
+    <link rel="icon" href="data:image/x-icon;base64,=">
+    <link rel="shortcut icon" href="data:image/x-icon;base64,=">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="crunch-overlay"></div>
+
+    <!-- オフライン報告モーダル (v0.1.5 貯蔵システム対応) -->
+    <div id="offline-modal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background: #1a1a1a; padding: 2rem; border-radius: 12px; border: 2px solid var(--color-primary); max-width: 400px; width: 90%; text-align: center; box-shadow: 0 0 30px rgba(0,0,0,0.5);">
+            <h2 style="color: var(--color-primary); margin-top: 0;">⏳ 貯蔵された時間</h2>
+            <p id="offline-time-text" style="color: #888; font-size: 0.9rem; margin-bottom: 1.5rem;"></p>
+            <div id="offline-summary-container" style="display: none; background: rgba(0,0,0,0.4); border-radius: 8px; padding: 12px; margin-bottom: 1.5rem; text-align: left; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.1);"></div>
+            
+            <div style="display: grid; gap: 1rem;">
+                <button id="offline-speedup-btn" class="special-btn" style="background: var(--color-infinity); color: white; padding: 12px;">
+                    ⚡ 高速処理 (Speed Up)<br>
+                    <span style="font-size: 0.7rem; opacity: 0.8;">シミュレーションを加速して実行</span>
+                </button>
+                <button id="offline-skip-btn" class="special-btn" style="background: #444; color: #ccc; padding: 12px;">
+                    ⏭️ スキップ (Skip)<br>
+                    <span style="font-size: 0.7rem; opacity: 0.8;">期待獲得量を即座に付与</span>
+                </button>
+            </div>
+            
+            <p id="offline-note-text" style="font-size: 0.7rem; color: var(--text-dim); margin-top: 1.5rem;">※高速処理中はゲーム内の自動機能が正確にシミュレートされます。</p>
+        </div>
+    </div>
+
+    <header class="fixed-header">
+        <div class="news-ticker">
+            <div class="news-content" id="news-ticker-content">
+                超次元・錆太郎 v0.1.7 稼働中！ | 結晶化 (Crystallization) 正式開幕！ | 宇宙の果ての錆まで削り落とせ
+            </div>
+        </div>
+        <div class="main-stats" id="main-resource-display">
+            <div class="header-main" style="text-align: center; margin-bottom: 5px;">
+                <h1 style="margin: 0; font-size: 1.2rem;">超次元・錆太郎 <span id="header-version-display" class="version-link" style="font-size: 0.8rem; vertical-align: middle; cursor: pointer; text-decoration: underline dotted; opacity: 0.85;" title="クリックで更新履歴を表示">v0.1.7</span></h1>
+            </div>
+            <!-- リソース・フォーカス・エリア -->
+            <div class="resource-focus-group" id="resource-focus-container" style="cursor: pointer; transition: all 0.3s ease; padding: 5px; border-radius: 8px;">
+                <div class="points-display"><span id="point-count">0</span> <span id="resource-unit">錆</span></div>
+                <div class="rps-display" id="dynamic-status-line">毎秒(RPS): <span id="rps-count">0</span></div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 4px; align-items: center;">
+                <div id="rust-points-tiny" style="color: #f1c40f; font-size: 0.75rem; font-weight: bold; display: none;"></div>
+                <div id="prestige-points-tiny" style="color: var(--color-prestige); font-size: 0.75rem; font-weight: bold;"></div>
+                <div id="infinity-points-tiny" style="color: var(--color-infinity); font-size: 0.75rem; font-weight: bold;"></div>
+                <div id="crystal-points-tiny" style="color: #a26bfd; font-size: 0.75rem; font-weight: bold; display: none;"></div>
+                <div id="eternity-points-tiny" style="color: var(--color-eternal); font-size: 0.75rem; font-weight: bold;"></div>
+                <div id="stored-time-tiny" style="color: #fff; background: var(--color-infinity); padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; display: none; box-shadow: 0 0 5px var(--color-infinity);"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="clicker-section">
+        <div class="clicker-container" id="main-clicker-container">
+            <!-- 現場（Operations Center）スロット: 現場タブ以外では非表示に制御可能 -->
+            <div id="operations-center">
+                <!-- 階層エリア -->
+                <div id="hierarchy-areas">
+                    <div id="prestige-area" class="prestige-info" style="background: rgba(162, 155, 254, 0.1); border: 1px solid var(--color-prestige); color: var(--color-prestige); display: none;">
+                        錆の記憶: <span id="prestige-points">0</span> (倍率: <span id="prestige-multiplier">1.0</span>x)
+                    </div>
+                    <div id="infinity-area" class="prestige-info" style="background: rgba(0, 210, 255, 0.1); border: 1px solid var(--color-infinity); color: var(--color-infinity); display: none;">
+                        ∞錆: <span id="infinity-points">0</span><span id="infinity-points-ips" style="margin-left: 10px; font-size: 0.85rem; opacity: 0.8; color: var(--color-infinity);"></span>
+                    </div>
+                    <div id="eternal-area" class="prestige-info" style="background: rgba(243, 156, 18, 0.1); border: 1px solid var(--color-eternal); color: var(--color-eternal); display: none;">
+                        永錆: <span id="eternity-points">0</span>
+                    </div>
+                </div>
+
+                <!-- トップコントロール -->
+                <div class="top-controls">
+                    <button id="tick-btn" class="special-btn" style="background: var(--color-secondary); color: white;">
+                        処理速度アップ (Tick)<br>
+                        <small id="tick-cost-display">コスト: 1,000</small>
+                    </button>
+                    <button id="prestige-btn" class="special-btn" style="background: var(--color-prestige); color: white; display: none;">
+                        <span id="prestige-label">錆転生 (Prestige)</span><br>
+                        <small id="prestige-gain-area">獲得: <span id="prestige-gain">0</span> 記憶</small>
+                    </button>
+                    <button id="infinity-btn" class="special-btn" style="background: var(--color-infinity); color: black; display: none;">
+                        <span id="infinity-label">BIG CRUNCH (Infinity)</span><br>
+                        <small id="infinity-gain-area">獲得: <span id="infinity-gain">0</span> ∞錆<span id="infinity-ips-display" style="margin-left: 10px; opacity: 0.8; display: none;"></span></small>
+                    </button>
+                    <div id="eternity-area-btn" style="display: none; margin-top: 5px;">
+                        <button id="eternity-btn" class="special-btn" style="background: var(--color-eternal); color: black; width: 100%;">
+                            <span id="eternity-label">永久腐食 (Eternity)</span><br>
+                            <small id="eternity-gain-area">獲得: <span id="eternity-gain">0</span> 永錆</small>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 錆太郎 -->
+                <div class="metal-object-container" style="display: flex; justify-content: center; margin: 1.5rem 0; flex-direction: column; align-items: center; gap: 10px;">
+                    <div id="sacrifice-container" style="display: none; text-align: center;">
+                        <button id="sacrifice-btn" class="shop-btn" style="background: #c0392b; color: white; border-color: #e74c3c; padding: 5px 15px;">
+                            <span id="sacrifice-label">次元供犠 (Sacrifice)</span><br>
+                            <small id="sacrifice-mult-area">倍率: x<span id="sacrifice-mult-display">1.0</span></small>
+                        </button>
+                    </div>
+                    <div class="metal-object" id="rust-click-btn">
+                        <img src="images/錆太郎_smile(透過).png" id="sabitaro-smile" class="sabitaro-layer" alt="smile">
+                        <img src="images/錆太郎_unhappy(透過).png" id="sabitaro-unhappy" class="sabitaro-layer" alt="unhappy">
+                        <img src="images/錆太郎_bikkuri(透過).png" id="sabitaro-bikkuri" class="sabitaro-layer" alt="bikkuri">
+                    </div>
+                </div>
+            </div> <!-- end operations-center -->
+
+            <!-- Modernモード限定: 現場以外のタブで表示される情報集約スロット -->
+            <div id="dashboard-slot" class="modern-only" style="display: none; margin-bottom: 1.5rem;"></div>
+
+            <!-- 常時監視パネル (Modernモード右カラム) -->
+            <aside id="permanent-sidebar" class="modern-only">
+                <!-- 内容は JS で動的に生成されます -->
+            </aside>
+
+            <!-- 挑戦中情報 (全タブ共通表示) -->
+            <div id="active-challenge-info" style="display: none; background: rgba(241, 196, 15, 0.15); padding: 12px; border-radius: 8px; border: 1px solid #f1c40f; margin-bottom: 1rem; text-align: center; box-shadow: 0 0 10px rgba(241, 196, 15, 0.2);">
+                <span id="current-challenge-name" style="font-weight: bold; color: #f1c40f; font-size: 1.1rem;">挑戦中: ???</span>
+                <button id="exit-challenge-btn" class="shop-btn" style="display: inline-block; margin-left: 15px; padding: 4px 12px; font-size: 0.9rem; background: #c0392b; color: white; border-color: #e74c3c;">挑戦を中止してリセット</button>
+            </div>
+
+            <!-- 結晶化試練進行中情報 (全タブ共通脱出バー) -->
+            <div id="active-crystal-trial-bar" style="display: none; background: rgba(155, 89, 182, 0.2); padding: 12px; border-radius: 8px; border: 1px solid #9b59b6; margin-bottom: 1rem; text-align: center; box-shadow: 0 0 10px rgba(155, 89, 182, 0.3);">
+                <span id="active-crystal-trial-title" style="font-weight: bold; color: #d2b4de; font-size: 1.1rem;">🚨 結晶化試練進行中: ??? (目標: e???)</span>
+                <button id="btn-exit-crystal-trial" class="shop-btn" style="display: inline-block; margin-left: 15px; padding: 4px 12px; font-size: 0.9rem; background: #8e44ad; color: white; border-color: #bb8fce; cursor: pointer;">試練をリタイア</button>
+            </div>
+
+            <!-- モード別の説明パネル (管理者モードのみ表示) -->
+            <section class="mode-context-panel dev-only hidden" id="mode-context-panel" aria-label="UI mode context">
+                <div class="mode-context-hero">
+                    <div class="mode-context-copy">
+                        <div class="mode-context-kicker">Layout</div>
+                        <div class="mode-context-title-row">
+                            <strong id="ui-mode-title" class="mode-context-title">Classic Mode</strong>
+                            <span id="ui-mode-badge" class="mode-context-badge">Classic</span>
+                        </div>
+                        <p id="ui-mode-desc" class="mode-context-desc">Original single-column flow.</p>
+                    </div>
+                </div>
+                <div class="mode-context-grid">
+                    <div class="mode-context-card">
+                        <span id="ui-focus-label" class="mode-context-label">Focus</span>
+                        <strong id="ui-focus-value" class="mode-context-value">Dimensions</strong>
+                    </div>
+                    <div class="mode-context-card">
+                        <span id="ui-goal-label" class="mode-context-label">Next Goal</span>
+                        <strong id="ui-goal-value" class="mode-context-value mode-context-emphasis">Build up rust</strong>
+                    </div>
+                    <div class="mode-context-card">
+                        <span id="ui-status-label" class="mode-context-label">Status</span>
+                        <strong id="ui-status-value" class="mode-context-value">Buy x1 / Scientific</strong>
+                    </div>
+                    <div class="mode-context-card">
+                        <span id="ui-layout-label" class="mode-context-label">Layout Hint</span>
+                        <strong id="ui-layout-value" class="mode-context-value">Classic flow</strong>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="tab-nav" id="main-tab-nav">
+                <!-- 現場カテゴリ -->
+                <div class="tab-group" data-group="operations">
+                    <button class="tab-btn main-group-btn" data-tab="dimensions" id="tab-btn-dimensions">🏗️ 現場</button>
+                    <div class="tab-sub-nav">
+                        <button class="tab-btn" data-tab="dimensions">次元リスト</button>
+                        <button class="tab-btn" data-tab="challenges" id="tab-btn-challenges" style="display: none;">無限挑戦</button>
+                        <button class="tab-btn" data-tab="milestones-tab" id="tab-btn-milestones" style="display: none;">進行目標</button>
+                    </div>
+                </div>
+
+                <!-- 結晶化カテゴリ -->
+                <div class="tab-group" data-group="crystallization" id="tab-group-crystallization" style="display: none;">
+                    <button class="tab-btn main-group-btn" data-tab="crystallization-tab" id="tab-btn-crystallization-main">💎 結晶化</button>
+                    <div class="tab-sub-nav">
+                        <button class="tab-btn active" data-tab="crystallization-tab" data-cryst-tab="reactor">培養リアクター</button>
+                        <button class="tab-btn" data-tab="crystallization-tab" data-cryst-tab="gallery">彫刻ギャラリー</button>
+                        <button class="tab-btn locked" data-tab="crystallization-tab" data-cryst-tab="lattice" id="cryst-subtab-btn-lattice">格子ツリー</button>
+                        <button class="tab-btn locked" data-tab="crystallization-tab" data-cryst-tab="trials" id="cryst-subtab-btn-trials">結晶化の試練</button>
+                    </div>
+                </div>
+
+                <!-- 強化カテゴリ -->
+                <div class="tab-group" data-group="enhancements">
+                    <button class="tab-btn main-group-btn" data-tab="upgrades" id="tab-btn-upgrades">⚡ 強化</button>
+                    <div class="tab-sub-nav">
+                        <button class="tab-btn" data-tab="upgrades">通常強化</button>
+                        <button class="tab-btn" data-tab="infinity-tab" id="tab-btn-infinity" style="display: none;">∞強化</button>
+                        <button class="tab-btn" data-tab="eternal-tab" id="tab-btn-eternal" style="display: none;">永久強化</button>
+                    </div>
+                </div>
+
+                <!-- 自動化カテゴリ -->
+                <div class="tab-group" data-group="automation" id="tab-group-automation" style="display: none;">
+                    <button class="tab-btn main-group-btn" data-tab="automation-tab" id="tab-btn-automation-main">🤖 自動</button>
+                    <div class="tab-sub-nav">
+                        <button class="tab-btn" data-tab="automation-tab" id="tab-btn-automation">自動購入機</button>
+                    </div>
+                </div>
+
+                <!-- 記録カテゴリ -->
+                <div class="tab-group" data-group="records">
+                    <button class="tab-btn main-group-btn" data-tab="achievements">📜 記録</button>
+                    <div class="tab-sub-nav">
+                        <button class="tab-btn" data-tab="achievements">実績一覧</button>
+                        <button class="tab-btn" data-tab="stats">統計データ</button>
+                        <button class="tab-btn" data-tab="history-tab">リセット履歴</button>
+                    </div>
+                </div>
+
+                <!-- 環境カテゴリ -->
+                <div class="tab-group" data-group="system">
+                    <button class="tab-btn main-group-btn" data-tab="options-tab">⚙️ 環境</button>
+                    <div class="tab-sub-nav">
+                        <button class="tab-btn" data-tab="options-tab">システム設定</button>
+                        <button class="tab-btn" data-tab="help-tab">ガイド</button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- 次元 -->
+            <div id="dimensions" class="tab-content active">
+                <div class="buy-quantity-controls" style="display: flex; justify-content: center; gap: 10px; margin-bottom: 1rem;">
+                    <button class="qty-btn active" data-qty="1">x1</button>
+                    <button class="qty-btn" data-qty="10">x10</button>
+                    <button class="qty-btn" data-qty="max">Max</button>
+                </div>
+                <table class="dimension-table">
+                    <tbody id="dimension-list"></tbody>
+                </table>
+            </div>
+
+            <!-- 強化 -->
+            <div id="upgrades" class="tab-content">
+                <div class="upgrade-grid" id="upgrade-list"></div>
+            </div>
+
+            <!-- 挑戦 -->
+            <div id="challenges" class="tab-content">
+                <h3 style="color: #f1c40f; border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">⚔️ 次元への挑戦</h3>
+                <div class="upgrade-grid" id="challenge-list"></div>
+            </div>
+
+            <!-- Infinity -->
+            <div id="infinity-tab" class="tab-content">
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <button id="break-infinity-btn" class="special-btn" style="background: #e74c3c; color: white; display: none; margin: 0 auto;">
+                        限界突破 (BREAK INFINITY)<br><small>コスト: 100 ∞錆</small>
+                    </button>
+                    <div id="broken-infinity-status" style="display: none; color: #e74c3c; font-weight: bold; margin-top: 5px;">∞ 限界突破済み ∞</div>
+                </div>
+                <div class="upgrade-grid" id="infinity-upgrade-list"></div>
+            </div>
+
+            <!-- Automation -->
+            <div id="automation-tab" class="tab-content">
+                <h3 style="color: var(--color-secondary); border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">🤖 自動化設定</h3>
+                <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1rem;">挑戦をクリアすることで、各次元の自動購入機が解放されます。</p>
+                <div class="upgrade-grid" id="autobuyer-list"></div>
+            </div>
+
+            <!-- Eternal -->
+            <div id="eternal-tab" class="tab-content">
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <button id="break-eternity-btn" class="special-btn" style="background: #f39c12; color: black; display: none; margin: 0 auto; border: 2px solid #000; width: 100%; max-width: 400px;">
+                        永久限界突破 (BREAK ETERNITY)<br><small>コスト: 10 永錆</small>
+                    </button>
+                </div>
+                <div class="upgrade-grid" id="eternal-upgrade-list"></div>
+            </div>
+
+            <!-- Crystallization (v0.1.6) -->
+            <div id="crystallization-tab" class="tab-content">
+                <div id="crystallization-area-btn" style="display: none; margin-bottom: 20px;">
+                    <button id="cryst-reset-btn" class="special-btn" style="background: #a26bfd; color: black; width: 100%;">
+                        <span id="cryst-reset-label">錆の結晶化 (Crystallization)</span><br>
+                        <small id="cryst-reset-gain-area">獲得: <span id="cryst-reset-cp-gain">0</span> CP / <span id="cryst-reset-crystallon-gain">0</span> 粗結晶</small>
+                    </button>
+                </div>
+                
+                <div id="cryst-subtab-reactor" class="cryst-subtab-content active">
+                    <!-- Visual Header Banner -->
+                    <div class="cryst-visual-banner">
+                        <img src="images/crystal_reactor_chamber.png" alt="Crystal Reactor Chamber">
+                        <div class="cryst-visual-banner-overlay" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                            <div>
+                                <h3 style="color: #a26bfd; margin: 0; font-size: 1.2rem; text-shadow: 0 0 10px rgba(162, 107, 253, 0.6);">🧪 超次元培養リアクター & 共鳴同調室</h3>
+                                <div style="font-size: 0.8rem; color: #ccc;">耐圧ガラスインキュベーター内で三相の結晶相を析出・成長させます</div>
+                            </div>
+                            <button id="btn-open-cryst-tutorial" class="cryst-action-btn" style="min-height: 44px; padding: 6px 14px; font-size: 0.85rem; background: rgba(162,107,253,0.3); border: 1px solid #a26bfd; color: #fff; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: bold; flex-shrink: 0;">
+                                <span>📖 職人の手引き</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Inline Guide Accordion -->
+                    <details class="guide-accordion" style="margin-bottom: 16px; background: rgba(162, 107, 253, 0.08); border: 1px solid rgba(162, 107, 253, 0.3); border-radius: 8px; padding: 10px 14px;">
+                        <summary style="cursor: pointer; font-weight: bold; color: #a26bfd; display: flex; align-items: center; justify-content: space-between; min-height: 44px; outline: none; user-select: none;">
+                            <span style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 1.1rem;">💡</span>
+                                <span>【簡易ガイド】結晶培養リアクターの運用指南</span>
+                            </span>
+                            <span class="guide-accordion-icon" style="font-size: 0.85rem; color: #888;">▼ クリックで展開</span>
+                        </summary>
+                        <div class="guide-accordion-body" style="padding-top: 10px; font-size: 0.85rem; line-height: 1.6; color: #ddd; border-top: 1px dashed rgba(162, 107, 253, 0.2); margin-top: 8px;">
+                            <p style="margin: 4px 0;"><b>① 溶質蓄積と環境調律:</b> 粗結晶が溶質として溜まり過飽和度 $\sigma$ が上昇。温度・湿度・pH・曝気弁を動かして目的の結晶相の「適合度（Fitness）」を最大化します。</p>
+                            <p style="margin: 4px 0;"><b>② 結晶サージ (Surge):</b> 過飽和度 $\sigma \ge 100\%$ で「⚡ 結晶サージ発動！」ボタンが点灯。一撃で溶質を結晶化し、研磨粉末を入手できます（150%で自発核生成）。</p>
+                            <p style="margin: 4px 0;"><b>③ 水熱過圧と吹鳴急冷:</b> 100℃以上の蒸気圧で成長速度最大5〜10倍！100%過圧吹鳴（急冷ペナルティ）を避けるため、手動「排気（VENT）」で適正圧力を維持しましょう。</p>
+                            <p style="margin: 4px 0;"><b>④ 温浴熟成 ＆ 種母岩:</b> 60〜80℃の温浴モードで不純物を主相へ相転移。母岩刻印で次周以降の恒久倍率を刻み込みます。</p>
+                        </div>
+                    </details>
+                    
+                    <div class="upgrade-grid">
+                        <!-- Section: Reactor Parameter Adjustments -->
+                        <div class="upgrade-card">
+                            <h4 style="margin: 0 0 10px 0; color: #a26bfd; display: flex; justify-content: space-between; align-items: center;">
+                                <span>🌡️ 環境パラメータ調律</span>
+                                <span class="brass-plaque" style="font-size: 0.7rem; padding: 2px 6px;">MANUAL REGULATOR</span>
+                            </h4>
+                            <div class="alchemical-slider-group">
+                                <div class="alchemical-slider-header">
+                                    <span style="color: var(--text-dim);">温度 (Temperature)</span>
+                                    <span class="alchemical-badge"><span id="reactor-temp-val">20</span> °C</span>
+                                </div>
+                                <input type="range" id="reactor-temp-slider" class="cryst-meter-slider" min="0" max="150" step="1" value="20">
+                            </div>
+                            <div class="alchemical-slider-group">
+                                <div class="alchemical-slider-header">
+                                    <span style="color: var(--text-dim);">湿度 (Humidity)</span>
+                                    <span class="alchemical-badge"><span id="reactor-hum-val">50</span> %</span>
+                                </div>
+                                <input type="range" id="reactor-hum-slider" class="cryst-meter-slider" min="0" max="100" step="1" value="50">
+                            </div>
+                            <div class="alchemical-slider-group">
+                                <div class="alchemical-slider-header">
+                                    <span style="color: var(--text-dim);">pH (Acidity/Basicity)</span>
+                                    <span class="alchemical-badge">pH <span id="reactor-ph-val">7.0</span></span>
+                                </div>
+                                <input type="range" id="reactor-ph-slider" class="cryst-meter-slider" min="1.0" max="14.0" step="0.1" value="7.0">
+                            </div>
+                            <div class="alchemical-slider-group">
+                                <div class="alchemical-slider-header">
+                                    <span style="color: var(--text-dim);" title="酸化還元電位(Eh)を制御する気体曝気バルブ。脱気で嫌気性マグネタイトを促進、酸素曝気で好気性ゲータイトを促進します。">🌬️ 曝気バルブ (Aeration Valve)</span>
+                                    <span class="alchemical-badge"><span id="reactor-aeration-val">0</span> %</span>
+                                </div>
+                                <input type="range" id="reactor-aeration-slider" class="cryst-meter-slider aeration-slider" min="-100" max="100" step="1" value="0">
+                                <div class="aeration-labels" style="display: flex; justify-content: space-between; font-size: 0.72rem; margin-top: 3px;">
+                                    <span style="color: #00e5ff;">[-100% N₂脱気]</span>
+                                    <span style="color: #888;">[0% 平衡]</span>
+                                    <span style="color: #f39c12;">[+100% O₂曝気]</span>
+                                </div>
+                            </div>
+
+                            <!-- CM9: 全自動環境調圧 (Auto-Tuner) -->
+                            <div id="reactor-auto-tune-container" style="display: none; margin-top: 15px; padding-top: 12px; border-top: 1px dashed rgba(162, 107, 253, 0.4);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <span style="font-size: 0.85rem; font-weight: bold; color: #c084fc;">⚡ 最適環境へ自動調圧 (CM9)</span>
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                                    <button id="btn-auto-tune-goethite" class="reactor-action-btn auto-tune-btn" style="min-height: 44px; padding: 6px 4px; font-size: 0.78rem; background: linear-gradient(135deg, rgba(241,196,15,0.2), rgba(0,0,0,0.5)); border: 1px solid #f1c40f; color: #f1c40f; border-radius: 6px; cursor: pointer;" title="針状・α相 (Goethite) の最適環境 (30℃, 93%, pH6.0, +100% O2) に瞬時に調律">針相 (Goethite)</button>
+                                    <button id="btn-auto-tune-hematite" class="reactor-action-btn auto-tune-btn" style="min-height: 44px; padding: 6px 4px; font-size: 0.78rem; background: linear-gradient(135deg, rgba(231,76,60,0.2), rgba(0,0,0,0.5)); border: 1px solid #e74c3c; color: #e74c3c; border-radius: 6px; cursor: pointer;" title="板状・α-Fe2O3相 (Hematite) の最適環境 (125℃, 5%, pH4.0, +10% O2) に瞬時に調律">板相 (Hematite)</button>
+                                    <button id="btn-auto-tune-magnetite" class="reactor-action-btn auto-tune-btn" style="min-height: 44px; padding: 6px 4px; font-size: 0.78rem; background: linear-gradient(135deg, rgba(52,152,219,0.2), rgba(0,0,0,0.5)); border: 1px solid #3498db; color: #3498db; border-radius: 6px; cursor: pointer;" title="八面体・Fe3O4相 (Magnetite) の最適環境 (70℃, 95%, pH10.5, -60% N2) に瞬時に調律">八相 (Magnetite)</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section: Crystallization Raw Materials -->
+                        <div class="upgrade-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                            <h4 style="margin: 0 0 10px 0; color: #a26bfd; align-self: flex-start;">📦 結晶化原料タンク</h4>
+                            <div style="font-size: 1.1rem; font-weight: bold; margin: auto 0; text-align: center;">
+                                粗結晶備蓄: <span id="reactor-raw-crystallon" style="color: #a26bfd; font-size: 1.8rem; font-family: monospace;">0</span>
+                            </div>
+                            <div id="reactor-liquid-tank" class="reactor-beaker-chamber" style="transition: all 0.5s ease;">
+                                <span>培養液 (Incubation Chamber)</span>
+                            </div>
+                        </div>
+
+                        <div class="upgrade-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <h4 style="margin: 0 0 10px 0; color: #a26bfd; align-self: flex-start;">🧪 三相状態図 (Ternary Plot)</h4>
+                            <canvas id="ternary-plot-canvas" width="220" height="200" style="background: rgba(0,0,0,0.3); border-radius: 6px; display: block; border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 0 10px rgba(0,0,0,0.5); max-width: 100%; height: auto;"></canvas>
+                        </div>
+
+                        <!-- Section: Supersaturation Pulse & Crystal Surge (Step 1) -->
+                        <div class="upgrade-card cryst-surge-panel" id="crystallization-reactor-tab" style="grid-column: 1 / -1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                                <h4 style="margin: 0; color: #a26bfd; display: flex; align-items: center; gap: 8px;">
+                                    <span>⚡ 過飽和パルス ＆ 結晶サージ (Supersaturation & Surge)</span>
+                                </h4>
+                                <div class="polishing-powder-badge" title="サージ発動で獲得できる希少研磨粉。彫刻の極限研磨に使用されます。">
+                                    <span>✨ 結晶研磨粉:</span>
+                                    <span id="crystal-polishing-powder-val" style="color: #ffd700; font-weight: bold; font-family: monospace; font-size: 1.1rem;">0</span> 個
+                                </div>
+                            </div>
+                            
+                            <!-- Gauge Details -->
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; font-size: 0.85rem; flex-wrap: wrap; gap: 6px;">
+                                <div>
+                                    <span style="color: var(--text-dim);">リアクター過飽和度 (σ):</span>
+                                    <span id="reactor-supersat-val" style="color: #00e5ff; font-weight: bold; font-family: monospace; font-size: 1.15rem; margin-left: 4px;">0.0%</span>
+                                    <span id="reactor-supersat-status" style="font-size: 0.75rem; margin-left: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.08); color: #aaa;">未飽和</span>
+                                </div>
+                                <div style="color: var(--text-dim); font-size: 0.8rem;">
+                                    溶解質: <span id="reactor-solute-val" style="color: #fff; font-weight: bold; font-family: monospace;">0.00</span> g / <span id="reactor-threshold-val" style="color: #888;">10.0</span> g
+                                </div>
+                            </div>
+
+                            <!-- Progress Bar Container with markers -->
+                            <div class="supersat-gauge-track">
+                                <div id="reactor-supersat-bar" class="supersat-gauge-fill" style="width: 0%;"></div>
+                                <div class="supersat-marker marker-100" title="飽和限界 (100%): サージ発動可能">
+                                    <div class="marker-line"></div>
+                                    <div class="marker-label">100% サージ</div>
+                                </div>
+                                <div class="supersat-marker marker-150" title="過飽和限界 (150%): 自発核発生">
+                                    <div class="marker-line"></div>
+                                    <div class="marker-label">150% 自発核</div>
+                                </div>
+                            </div>
+
+                            <!-- Controls & Info Row -->
+                            <div style="display: flex; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap;">
+                                <button id="btn-trigger-surge" class="btn-crystal-surge" disabled style="flex: 1; min-height: 44px;">
+                                    <span id="btn-surge-label">⚡ 結晶サージ (過飽和度 100% で発動可能)</span>
+                                </button>
+                                <div class="cryst-tooltip-help" title="【過飽和パルス ＆ 結晶サージ】&#10;・粗結晶は培養液に毎秒少しずつ溶解し、溶解質が蓄積します。&#10;・飽和閾値（10.0g = 100%）を超えると過飽和状態となり、「結晶サージ」を発動可能になります。&#10;・サージを発動すると蓄積した溶解質が一瞬で全結晶（針鉄・赤鉄・磁鉄）へ急成長し、過飽和度に応じた強力な成長倍率ボーナスと「結晶研磨粉」を獲得できます！&#10;・過飽和度が150%に達すると、放置時も自発核発生によって30%の溶解質が自動析出します。">
+                                    ℹ️ リアクター解説
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section: Hydrothermal Critical Overclock & Vent Control (Step 3) -->
+                        <div class="upgrade-card hydrothermal-panel" id="reactor-hydrothermal-panel" style="grid-column: 1 / -1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                                <h4 style="margin: 0; color: #ff5252; display: flex; align-items: center; gap: 8px;">
+                                    <span>🌡️ 水熱臨界内圧計 ＆ 排気制御 (Hydrothermal Pressure & Vent)</span>
+                                </h4>
+                                <div id="reactor-overclock-badge" class="overclock-status-badge">
+                                    <span id="reactor-overclock-text">通常稼働 (NORMAL)</span>
+                                </div>
+                            </div>
+
+                            <!-- Pressure Gauge Details -->
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; font-size: 0.85rem; flex-wrap: wrap; gap: 6px;">
+                                <div>
+                                    <span style="color: var(--text-dim);">水熱内圧 (Pressure):</span>
+                                    <span id="reactor-pressure-val" style="color: #00e5ff; font-weight: bold; font-family: monospace; font-size: 1.15rem; margin-left: 4px;">0.0%</span>
+                                    <span id="reactor-pressure-status" style="font-size: 0.75rem; margin-left: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 229, 255, 0.15); color: #00e5ff;">安全 (SAFE)</span>
+                                </div>
+                                <div style="color: var(--text-dim); font-size: 0.8rem;">
+                                    超臨界領域: <span style="color: #ff5252; font-weight: bold;">85%〜98%</span> (結晶化速度 x5〜x10加速) | 吹鳴限界: <span style="color: #ff1744; font-weight: bold;">100%</span>
+                                </div>
+                            </div>
+
+                            <!-- Pressure Gauge Bar Container -->
+                            <div class="pressure-gauge-track">
+                                <div id="reactor-pressure-bar" class="pressure-gauge-fill" style="width: 0%;"></div>
+                                <div class="pressure-marker marker-warning" title="警戒域 (60%)">
+                                    <div class="p-marker-line"></div>
+                                    <div class="p-marker-label">60% 警戒</div>
+                                </div>
+                                <div class="pressure-marker marker-critical" title="超臨界臨界域 (85%〜98%): 最大10倍加速">
+                                    <div class="p-marker-line"></div>
+                                    <div class="p-marker-label">85% 超臨界</div>
+                                </div>
+                                <div class="pressure-marker marker-blowout" title="吹鳴限界 (100%): 緊急急冷＆ペナルティ">
+                                    <div class="p-marker-line"></div>
+                                    <div class="p-marker-label">100% 吹鳴</div>
+                                </div>
+                            </div>
+
+                            <!-- Vent Control Action Area -->
+                            <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                <div style="font-size: 0.8rem; color: var(--text-dim); flex: 1; min-width: 220px;">
+                                    💡 100℃超過で蒸気圧が蓄積。85%〜98%のレッドライン維持で結晶化速度が最大10倍に跳ね上がりますが、100%に達すると安全弁が吹鳴し10秒間急冷ペナルティとなります。適宜排気弁で減圧し、同時に5秒間の生産速度ブースト(+50%)を得ましょう。
+                                </div>
+                                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                    <span id="reactor-steam-boost-badge" style="display: none; font-size: 0.8rem; padding: 6px 10px; border-radius: 4px; background: rgba(0, 229, 255, 0.2); color: #00e5ff; font-weight: bold; border: 1px solid #00e5ff;">
+                                        ⚡ 蒸気ブースト +50% (<span id="reactor-steam-boost-timer">0.0</span>s)
+                                    </span>
+                                    <button id="reactor-vent-btn" class="cryst-action-btn vent-btn" style="min-height: 44px; min-width: 170px;">
+                                        <span class="vent-icon">💨</span>
+                                        <span id="reactor-vent-label">排気弁開放 (VENT)</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section: Ostwald Warm-Bath Ripening & Seed Bedrock Chamber (Step 4) -->
+                        <div class="upgrade-card ostwald-seed-panel" id="reactor-ostwald-seed-panel" style="grid-column: 1 / -1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                                <h4 style="margin: 0; color: #ffd700; display: flex; align-items: center; gap: 8px;">
+                                    <span>✨ オストワルド温浴熟成 ＆ 🪨 母岩種結晶チャンバー</span>
+                                </h4>
+                                <div id="reactor-ripening-badge" class="ripening-status-badge off">
+                                    <span id="reactor-ripening-text">熟成停止 (OFF)</span>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
+                                <!-- Column 1: Ostwald Warm-Bath Ripening -->
+                                <div class="ostwald-sub-card" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255, 215, 0, 0.2); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;">
+                                    <div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                            <span style="font-weight: bold; color: #ffd700; font-size: 0.95rem;">オストワルド温浴熟成</span>
+                                            <span id="reactor-ripening-condition-badge" style="font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.08); color: #aaa;">適正: 60℃〜80℃</span>
+                                        </div>
+                                        <div style="font-size: 0.8rem; color: var(--text-dim); line-height: 1.4; margin-bottom: 10px;">
+                                            適正温度（60℃〜80℃）で温浴熟成を行うと、不純物である<b style="color: #ff5252;">アカガネイトが毎秒 5% 自然分解・浄化</b>され、その <b style="color: #ffd700;">50% が現在最も適合度の高い優良結晶相へ再結晶転移</b>します。
+                                        </div>
+                                        <div id="reactor-ripening-indicator" class="ripening-circulation-indicator" style="display: none; padding: 6px 10px; border-radius: 4px; margin-bottom: 10px; font-size: 0.8rem; font-weight: bold;">
+                                            <span class="circulation-icon">♻️</span>
+                                            <span id="reactor-ripening-indicator-text">✨ アカガネイト浄化 ＆ 優良相転移 稼働中！</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <button id="reactor-ripening-toggle-btn" class="cryst-action-btn ripening-toggle-btn" style="min-height: 44px; width: 100%;">
+                                            <span id="reactor-ripening-toggle-label">温浴熟成モード: 停止中 (OFF)</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Column 2: Seed Bedrock Chamber -->
+                                <div class="seed-bedrock-sub-card" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(162, 107, 253, 0.25); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;">
+                                    <div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                            <span style="font-weight: bold; color: #b388ff; font-size: 0.95rem;">母岩種結晶 (Seed Bedrock)</span>
+                                            <span style="font-size: 0.75rem; color: var(--text-dim);">永続継承 (各相 上限 1,000g)</span>
+                                        </div>
+                                        
+                                        <!-- Seed masses row -->
+                                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-bottom: 10px;">
+                                            <div style="background: rgba(255,255,255,0.04); padding: 6px 4px; border-radius: 4px; border: 1px solid rgba(243, 156, 18, 0.2);">
+                                                <div style="font-size: 0.75rem; color: #f39c12;">針鉄鉱 (α)</div>
+                                                <div id="seed-goethite-val" style="font-family: monospace; font-weight: bold; font-size: 0.85rem; color: #fff;">0.0g</div>
+                                            </div>
+                                            <div style="background: rgba(255,255,255,0.04); padding: 6px 4px; border-radius: 4px; border: 1px solid rgba(231, 76, 60, 0.2);">
+                                                <div style="font-size: 0.75rem; color: #e74c3c;">赤鉄鉱 (α)</div>
+                                                <div id="seed-hematite-val" style="font-family: monospace; font-weight: bold; font-size: 0.85rem; color: #fff;">0.0g</div>
+                                            </div>
+                                            <div style="background: rgba(255,255,255,0.04); padding: 6px 4px; border-radius: 4px; border: 1px solid rgba(142, 68, 173, 0.2);">
+                                                <div style="font-size: 0.75rem; color: #9b59b6;">磁鉄鉱 (Fe3O4)</div>
+                                                <div id="seed-magnetite-val" style="font-family: monospace; font-weight: bold; font-size: 0.85rem; color: #fff;">0.0g</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Passive bonuses info -->
+                                        <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 10px; line-height: 1.4;">
+                                            <div>⚡ 全結晶基礎成長倍率: <b id="seed-growth-mult-val" style="color: #00e5ff;">x1.00</b> (永続)</div>
+                                            <div>🌱 次回結晶化初期質量: <b id="seed-initial-mass-val" style="color: #69f0ae;">0.0g</b> (刻印の10%)</div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <button id="reactor-seed-imprint-btn" class="cryst-action-btn seed-imprint-btn" style="min-height: 44px; width: 100%;">
+                                            <span class="seed-icon">🪨</span>
+                                            <span id="reactor-seed-imprint-label">母岩刻印 (現結晶の5%を種結晶化)</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section: Thermal Topotaxy Banner -->
+                        <div id="topotaxy-active-banner" style="display: none; grid-column: 1 / -1; background: linear-gradient(90deg, rgba(231,76,60,0.2) 0%, rgba(243,156,18,0.2) 100%); border: 1px solid #e74c3c; border-radius: 6px; padding: 10px 15px; margin-bottom: 5px; text-align: center;">
+                            <span style="color: #e74c3c; font-weight: bold; font-size: 1.05rem; text-shadow: 0 0 10px rgba(231,76,60,0.6);">🔥 熱トポタキシ相転移中！ (ゲータイト ➔ ヘマタイト)</span>
+                            <div id="topotaxy-steam-container" style="font-size: 0.85rem; color: #ffcc00; margin-top: 4px;">
+                                💨 発生蒸気圧: <span id="topotaxy-steam-val" style="font-weight: bold; font-family: monospace;">0.0 hPa</span>
+                            </div>
+                        </div>
+
+                        <!-- Section: Crystal Status (Mass & Fitness) -->
+                        <div class="upgrade-card" style="grid-column: 1 / -1;">
+                            <h4 style="margin: 0 0 10px 0; color: #a26bfd;">💎 結晶ステータス</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                                <!-- Goethite -->
+                                <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 4px solid #f39c12;">
+                                    <div style="font-weight: bold; color: #f39c12; margin-bottom: 4px;">針鉄鉱 (Goethite)</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">質量: <span id="crystal-mass-goethite" style="color: #fff; font-weight: bold;">0.00</span> g</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px; display: flex; justify-content: space-between;">
+                                        <span>適合度:</span>
+                                        <span><span id="crystal-fitness-goethite" style="color: #f39c12; font-weight: bold;">0.0</span>%</span>
+                                    </div>
+                                    <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; margin-top: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <div id="crystal-bar-goethite" style="width: 0%; height: 100%; background: #f39c12; transition: width 0.3s ease;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Hematite -->
+                                <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 4px solid #e74c3c;">
+                                    <div style="font-weight: bold; color: #e74c3c; margin-bottom: 4px;">赤鉄鉱 (Hematite)</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">質量: <span id="crystal-mass-hematite" style="color: #fff; font-weight: bold;">0.00</span> g</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px; display: flex; justify-content: space-between;">
+                                        <span>適合度:</span>
+                                        <span><span id="crystal-fitness-hematite" style="color: #e74c3c; font-weight: bold;">0.0</span>%</span>
+                                    </div>
+                                    <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; margin-top: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <div id="crystal-bar-hematite" style="width: 0%; height: 100%; background: #e74c3c; transition: width 0.3s ease;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Magnetite -->
+                                <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 4px solid #34495e;">
+                                    <div style="font-weight: bold; color: #526f8d; margin-bottom: 4px;">磁鉄鉱 (Magnetite)</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">質量: <span id="crystal-mass-magnetite" style="color: #fff; font-weight: bold;">0.00</span> g</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px; display: flex; justify-content: space-between;">
+                                        <span>適合度:</span>
+                                        <span><span id="crystal-fitness-magnetite" style="color: #526f8d; font-weight: bold;">0.0</span>%</span>
+                                    </div>
+                                    <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; margin-top: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <div id="crystal-bar-magnetite" style="width: 0%; height: 100%; background: #34495e; transition: width 0.3s ease;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Akaganeite -->
+                                <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 4px solid #9b59b6;">
+                                    <div style="font-weight: bold; color: #9b59b6; margin-bottom: 4px;">アカガネアイト (Akaganeite)</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">質量: <span id="crystal-mass-akaganeite" style="color: #fff; font-weight: bold;">0.00</span> g</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px;">適合度: なし</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section: Crystal Resonance & Harmonic Frequency -->
+                        <div class="upgrade-card" style="grid-column: 1 / -1;" id="crystal-resonance-panel">
+                            <div class="cryst-visual-banner" style="height: 90px; margin-bottom: 12px;">
+                                <img src="images/crystal_resonance_console.png" alt="Crystal Resonance Console">
+                                <div class="cryst-visual-banner-overlay" style="padding: 6px 12px;">
+                                    <div>
+                                        <h4 style="margin: 0; color: #a26bfd; font-size: 1.1rem; text-shadow: 0 0 10px rgba(162, 107, 253, 0.8);">🎵 結晶共鳴・周波数調律コンソール</h4>
+                                        <div style="font-size: 0.75rem; color: #ccc;">三相結晶の調和比率を同期させ、超次元共鳴エネルギー(HE)を励起します</div>
+                                    </div>
+                                    <span class="brass-plaque" style="font-size: 0.65rem; padding: 2px 6px;">HARMONIC TUNER</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                                <div style="display: flex; gap: 12px; font-size: 0.9rem; align-items: center; flex-wrap: wrap; width: 100%; justify-content: space-between;">
+                                    <div style="background: rgba(18, 16, 25, 0.8); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(162, 107, 253, 0.4); box-shadow: inset 0 0 10px rgba(0,0,0,0.6);">
+                                        <span style="color: var(--text-dim); font-size: 0.8rem; margin-right: 6px;">調和指数 (Hc):</span>
+                                        <span id="crystal-harmony-index" style="color: #a26bfd; font-weight: bold; font-family: monospace; font-size: 1.1rem; text-shadow: 0 0 8px rgba(162, 107, 253, 0.6);">0.0%</span>
+                                    </div>
+                                    <div style="background: rgba(18, 16, 25, 0.8); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(0, 213, 255, 0.4); box-shadow: inset 0 0 10px rgba(0,0,0,0.6);">
+                                        <span style="color: var(--text-dim); font-size: 0.8rem; margin-right: 6px;">共鳴エネルギー (HE):</span>
+                                        <span id="crystal-harmonic-energy" style="color: #00d5ff; font-weight: bold; font-family: monospace; font-size: 1.1rem; text-shadow: 0 0 8px rgba(0, 213, 255, 0.6);">0.00</span>
+                                        <span id="crystal-he-gain-rate" style="color: rgba(0, 213, 255, 0.85); font-size: 0.85rem; margin-left: 6px;">(+0.00/s)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p style="color: var(--text-dim); font-size: 0.82rem; margin: 0 0 12px 0;">
+                                3結晶（針鉄・赤鉄・磁鉄）の質量比率が均衡（1:1:1）に近づくほど調和指数(Hc)が高まり、共鳴エネルギー(HE)の生成速度が増加します。調律モードを選択することで、HEに応じた各領域への強力な共鳴ブーストが得られます。
+                            </p>
+                            <!-- 4 Mode Selector Buttons -->
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;" id="resonance-mode-container">
+                                <!-- Needle -->
+                                <button class="resonance-mode-btn" data-mode="needle" id="resonance-btn-needle" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(243, 156, 18, 0.4); border-radius: 6px; padding: 12px; text-align: left; cursor: pointer; transition: all 0.2s ease; position: relative; color: #fff;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <span style="font-weight: bold; color: #f39c12; font-size: 0.95rem;">針音調律 (Needle)</span>
+                                        <span class="resonance-active-badge" style="display: none; font-size: 0.7rem; background: #f39c12; color: #000; font-weight: bold; padding: 2px 6px; border-radius: 3px;">ACTIVE</span>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">クリック威力ブースト</div>
+                                    <div style="font-size: 0.85rem; color: #f39c12; font-weight: bold; font-family: monospace;">倍率: ×<span id="resonance-bonus-needle">1.00</span></div>
+                                </button>
+                                <!-- Plate -->
+                                <button class="resonance-mode-btn" data-mode="plate" id="resonance-btn-plate" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(231, 76, 60, 0.4); border-radius: 6px; padding: 12px; text-align: left; cursor: pointer; transition: all 0.2s ease; position: relative; color: #fff;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <span style="font-weight: bold; color: #e74c3c; font-size: 0.95rem;">層音調律 (Plate)</span>
+                                        <span class="resonance-active-badge" style="display: none; font-size: 0.7rem; background: #e74c3c; color: #fff; font-weight: bold; padding: 2px 6px; border-radius: 3px;">ACTIVE</span>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">記憶(PP)・無限(IP)獲得ブースト</div>
+                                    <div style="font-size: 0.85rem; color: #e74c3c; font-weight: bold; font-family: monospace;">倍率: ×<span id="resonance-bonus-plate">1.00</span></div>
+                                </button>
+                                <!-- Octa -->
+                                <button class="resonance-mode-btn" data-mode="octa" id="resonance-btn-octa" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(52, 152, 219, 0.4); border-radius: 6px; padding: 12px; text-align: left; cursor: pointer; transition: all 0.2s ease; position: relative; color: #fff;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <span style="font-weight: bold; color: #3498db; font-size: 0.95rem;">磁音調律 (Octa)</span>
+                                        <span class="resonance-active-badge" style="display: none; font-size: 0.7rem; background: #3498db; color: #fff; font-weight: bold; padding: 2px 6px; border-radius: 3px;">ACTIVE</span>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">反応炉結晶成長速度ブースト</div>
+                                    <div style="font-size: 0.85rem; color: #3498db; font-weight: bold; font-family: monospace;">倍率: ×<span id="resonance-bonus-octa">1.00</span></div>
+                                </button>
+                                <!-- Symphony -->
+                                <button class="resonance-mode-btn" data-mode="symphony" id="resonance-btn-symphony" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(162, 107, 253, 0.4); border-radius: 6px; padding: 12px; text-align: left; cursor: pointer; transition: all 0.2s ease; position: relative; color: #fff;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <span style="font-weight: bold; color: #a26bfd; font-size: 0.95rem;">全調和 (Symphony)</span>
+                                        <span class="resonance-active-badge" style="display: none; font-size: 0.7rem; background: #a26bfd; color: #000; font-weight: bold; padding: 2px 6px; border-radius: 3px;">ACTIVE</span>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">全次元生産力ブースト</div>
+                                    <div style="font-size: 0.85rem; color: #a26bfd; font-weight: bold; font-family: monospace;">倍率: ×<span id="resonance-bonus-symphony">1.00</span></div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="cryst-subtab-gallery" class="cryst-subtab-content" style="display: none;">
+                    <!-- Visual Header Banner -->
+                    <div class="cryst-visual-banner">
+                        <img src="images/crystal_museum_gallery.png" alt="Crystal Museum Gallery">
+                        <div class="cryst-visual-banner-overlay">
+                            <div>
+                                <h3 style="color: #a26bfd; margin: 0; font-size: 1.2rem; text-shadow: 0 0 10px rgba(162, 107, 253, 0.6);">🖼️ 超次元彫刻ギャラリー & 鉱物標本室</h3>
+                                <div style="font-size: 0.8rem; color: #ccc;">結晶を削り出して美術彫刻を彫成し、台座に飾ることで永続加護を獲得します</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Inline Guide Accordion -->
+                    <details class="guide-accordion" style="margin-bottom: 16px; background: rgba(162, 107, 253, 0.08); border: 1px solid rgba(162, 107, 253, 0.3); border-radius: 8px; padding: 10px 14px;">
+                        <summary style="cursor: pointer; font-weight: bold; color: #a26bfd; display: flex; align-items: center; justify-content: space-between; min-height: 44px; outline: none; user-select: none;">
+                            <span style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 1.1rem;">💡</span>
+                                <span>【簡易ガイド】彫刻クラフト・展示・研磨の運用指南</span>
+                            </span>
+                            <span class="guide-accordion-icon" style="font-size: 0.85rem; color: #888;">▼ クリックで展開</span>
+                        </summary>
+                        <div class="guide-accordion-body" style="padding-top: 10px; font-size: 0.85rem; line-height: 1.6; color: #ddd; border-top: 1px dashed rgba(162, 107, 253, 0.2); margin-top: 8px;">
+                            <p style="margin: 4px 0;"><b>① 彫刻制作（永続保持）:</b> リアクターで育てた結晶質量（針・板・八面体）を消費して彫刻を削り出します。制作した彫刻は結晶化リセット後も消滅しません。</p>
+                            <p style="margin: 4px 0;"><b>② 展示スロットへ配置:</b> 彫刻は展示台座にセットして初めて効果を発揮します（初期1枠、CM達成で最大4枠）。</p>
+                            <p style="margin: 4px 0;"><b>③ 手動手入れ ＆ 研磨粉末:</b> 展示中の彫刻を手動クリックや結晶研磨粉末で磨き上げることで、効果が指数関数的に強化されます（初結晶化後はクリックブレーキ完全撤廃！）。</p>
+                            <p style="margin: 4px 0;"><b>④ セット共鳴シナジー:</b> 「冶金学の三位一体」など特定の彫刻を同時展示することで、強力なボーナス効果が追加発動します。</p>
+                        </div>
+                    </details>
+                    
+                    <!-- Exhibition Slots Card -->
+                    <div class="upgrade-card" style="margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #a26bfd; display: flex; justify-content: space-between; align-items: center;">
+                            <span>🏛️ 展示スロット (Exhibition Pedestals)</span>
+                            <span class="brass-plaque" style="font-size: 0.7rem; padding: 2px 6px;">CURATOR'S GALLERY</span>
+                        </h4>
+                        <div id="gallery-slots-container" style="display: flex; gap: 15px; flex-wrap: wrap;">
+                            <!-- Dynamically generated slots -->
+                        </div>
+                    </div>
+
+                    <!-- Exhibition Synergy Sets Card -->
+                    <div class="upgrade-card" style="margin-bottom: 15px;" id="gallery-synergies-card">
+                        <h4 style="margin: 0 0 10px 0; color: #a26bfd; display: flex; justify-content: space-between; align-items: center;">
+                            <span>✨ 展示シナジー・共鳴セット (Exhibition Synergies)</span>
+                            <span class="brass-plaque" style="font-size: 0.7rem; padding: 2px 6px;">SET RESONANCE</span>
+                        </h4>
+                        <div id="gallery-synergies-container" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <!-- Dynamically generated synergy badges -->
+                        </div>
+                    </div>
+                    
+                    <!-- Sculpture Catalog Card -->
+                    <div class="upgrade-card" style="margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #a26bfd;">彫刻目録 (Sculpture Catalog)</h4>
+                        <div id="gallery-catalog-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                            <!-- Dynamically generated sculpture entries -->
+                        </div>
+                    </div>
+                    
+                    <!-- Active Buff Effects Card -->
+                    <div class="upgrade-card" style="margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #a26bfd;">発動中の効果一覧 (Active Buffs)</h4>
+                        <ul id="gallery-buffs-container" style="margin: 0; padding-left: 20px; line-height: 1.6; color: #fff;">
+                            <!-- Dynamically generated active buffs -->
+                        </ul>
+                    </div>
+                </div>
+                <div id="cryst-subtab-lattice" class="cryst-subtab-content" style="display: none;">
+                    <h3 style="color: #a26bfd; border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">🕸️ 結晶格子ツリー (Crystal Lattice Studies)</h3>
+                    
+                    <!-- Control Area (Compact view) -->
+                    <div class="upgrade-card" style="margin-bottom: 20px; padding: 20px; background: rgba(162, 107, 253, 0.05); border: 1px solid rgba(162, 107, 253, 0.2); border-radius: 8px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+                            <div>
+                                所持結晶点 (CP): <span id="cryst-points" style="font-weight: bold; color: #a26bfd; font-size: 1.4rem;">0</span> CP
+                            </div>
+                            <div>
+                                <label style="display: inline-flex; align-items: center; cursor: pointer; color: var(--text-dim); user-select: none;">
+                                    <input type="checkbox" id="cryst-respec-toggle" style="margin-right: 8px; width: 16px; height: 16px; cursor: pointer;">
+                                    次回結晶化リセット時に格子をリセット (Respec on Reset)
+                                </label>
+                            </div>
+                            <div>
+                                <button id="cryst-respec-immediate-btn" class="modern-btn" style="padding: 8px 16px; font-weight: bold; background: #e67e22; color: #fff; border: 1px solid #d35400; border-radius: 4px; cursor: pointer; font-size: 0.95rem; box-shadow: 0 0 8px rgba(230,126,34,0.3); transition: transform 0.2s, background-color 0.2s;">🔄 即時リスペック（CP返還）</button>
+                            </div>
+                            <div>
+                                <button id="cryst-open-overlay-btn" class="modern-btn" style="padding: 10px 20px; font-weight: bold; background: #a26bfd; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; box-shadow: 0 0 10px rgba(162,107,253,0.4); transition: transform 0.2s, background-color 0.2s;">🕸️ 格子迷宮を展開する (Open Fullscreen)</button>
+                            </div>
+                        </div>
+
+                        <!-- Preset Slots Panel -->
+                        <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 15px;">
+                            <h4 style="margin: 0 0 10px 0; color: #a26bfd; font-size: 1rem;">🆕 格子プリセット (Preset Manager)</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
+                                <!-- Slot 1 -->
+                                <div class="preset-slot-card" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+                                    <div style="font-size: 0.9rem; font-weight: bold; color: #eee; display: flex; justify-content: space-between;">
+                                        <span>スロット 1 (Slot 1)</span>
+                                        <span id="cryst-preset-status-0" style="font-size: 0.8rem; font-weight: normal; color: var(--text-dim);">未保存</span>
+                                    </div>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="cryst-save-preset-btn modern-btn" data-slot="0" style="flex: 1; padding: 6px; font-size: 0.85rem; background: rgba(162, 107, 253, 0.2); border: 1px solid rgba(162, 107, 253, 0.4); color: #fff; cursor: pointer; border-radius: 4px;">保存 (Save)</button>
+                                        <button class="cryst-load-preset-btn modern-btn" data-slot="0" style="flex: 1; padding: 6px; font-size: 0.85rem; background: rgba(46, 204, 113, 0.2); border: 1px solid rgba(46, 204, 113, 0.4); color: #fff; cursor: pointer; border-radius: 4px;" disabled>読込 (Load)</button>
+                                    </div>
+                                </div>
+                                <!-- Slot 2 -->
+                                <div class="preset-slot-card" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+                                    <div style="font-size: 0.9rem; font-weight: bold; color: #eee; display: flex; justify-content: space-between;">
+                                        <span>スロット 2 (Slot 2)</span>
+                                        <span id="cryst-preset-status-1" style="font-size: 0.8rem; font-weight: normal; color: var(--text-dim);">未保存</span>
+                                    </div>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="cryst-save-preset-btn modern-btn" data-slot="1" style="flex: 1; padding: 6px; font-size: 0.85rem; background: rgba(162, 107, 253, 0.2); border: 1px solid rgba(162, 107, 253, 0.4); color: #fff; cursor: pointer; border-radius: 4px;">保存 (Save)</button>
+                                        <button class="cryst-load-preset-btn modern-btn" data-slot="1" style="flex: 1; padding: 6px; font-size: 0.85rem; background: rgba(46, 204, 113, 0.2); border: 1px solid rgba(46, 204, 113, 0.4); color: #fff; cursor: pointer; border-radius: 4px;" disabled>読込 (Load)</button>
+                                    </div>
+                                </div>
+                                <!-- Slot 3 -->
+                                <div class="preset-slot-card" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+                                    <div style="font-size: 0.9rem; font-weight: bold; color: #eee; display: flex; justify-content: space-between;">
+                                        <span>スロット 3 (Slot 3)</span>
+                                        <span id="cryst-preset-status-2" style="font-size: 0.8rem; font-weight: normal; color: var(--text-dim);">未保存</span>
+                                    </div>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="cryst-save-preset-btn modern-btn" data-slot="2" style="flex: 1; padding: 6px; font-size: 0.85rem; background: rgba(162, 107, 253, 0.2); border: 1px solid rgba(162, 107, 253, 0.4); color: #fff; cursor: pointer; border-radius: 4px;">保存 (Save)</button>
+                                        <button class="cryst-load-preset-btn modern-btn" data-slot="2" style="flex: 1; padding: 6px; font-size: 0.85rem; background: rgba(46, 204, 113, 0.2); border: 1px solid rgba(46, 204, 113, 0.4); color: #fff; cursor: pointer; border-radius: 4px;" disabled>読込 (Load)</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 結晶格子ツリー 進行状況サマリー表示コンテナ -->
+                        <div id="cryst-lattice-summary-container" style="margin-top: 15px;"></div>
+                    </div>
+
+                </div>
+                
+                
+                <div id="cryst-subtab-trials" class="cryst-subtab-content" style="display: none;">
+                    <h3 style="color: #a26bfd; border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">⚔️ 結晶化の試練</h3>
+                    
+                    <!-- Active Trial Status Card -->
+                    <div id="cryst-active-trial-card" style="background: rgba(162, 107, 253, 0.05); border: 1px solid rgba(162, 107, 253, 0.2); border-radius: 8px; padding: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; transition: all 0.3s;">
+                        <div>
+                            <div style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 4px;">現在の挑戦ステータス</div>
+                            <div id="cryst-active-trial-name" style="font-weight: bold; font-size: 1.1rem; color: #a26bfd;">アクティブな試練はありません</div>
+                            <div id="cryst-active-trial-desc" style="font-size: 0.9rem; color: #ccc; margin-top: 5px; display: none;"></div>
+                        </div>
+                        <button id="cryst-giveup-trial-btn" style="padding: 8px 16px; font-weight: bold; background: #c0392b; color: #fff; border: none; border-radius: 4px; cursor: pointer; display: none; transition: background 0.2s;">挑戦中断 (Give Up)</button>
+                    </div>
+
+                    <!-- Trials List -->
+                    <div id="cryst-trials-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                        <!-- JSで動的に生成されます -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- マイルストーン (v0.1.4) -->
+            <div id="milestones-tab" class="tab-content">
+                <h3 style="color: var(--color-prestige); border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">✨ 転生マイルストーン</h3>
+                <div id="milestone-list">
+                    <!-- JSで動的に生成されます -->
+                </div>
+            </div>
+
+            <!-- 実績 -->
+            <div id="achievements" class="tab-content">
+                <h3 style="color: var(--color-primary); border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">🏆 職人の勲章</h3>
+                <div class="achievement-list" id="achievement-list"></div>
+            </div>
+
+            <!-- 統計 -->
+            <div id="stats" class="tab-content">
+                <h3 style="color: var(--color-primary); border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">📊 研磨データ</h3>
+                <div id="stat-container" class="stats-list"></div>
+            </div>
+
+            <!-- 履歴 (v0.1.4) -->
+            <div id="history-tab" class="tab-content">
+                <h3 style="color: var(--color-secondary); border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">📜 リセット履歴</h3>
+                <div id="history-container" class="history-list">
+                    <!-- ここに JS で履歴が生成されます -->
+                    <div style="padding: 30px; text-align: center; color: var(--text-dim);">まだ履歴がありません。<br><small>転生や Big Crunch を行うとここに記録されます。</small></div>
+                </div>
+            </div>
+
+            <!-- ヘルプ -->
+            <div id="help-tab" class="tab-content">
+                <div id="help-content-inner">
+                    <!-- JSで詳細なヘルプが生成されます -->
+                </div>
+                <div style="margin-top: 1.5rem; background: rgba(46, 204, 113, 0.08); border: 1px solid rgba(46, 204, 113, 0.3); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div style="flex: 1; min-width: 220px;">
+                        <div style="font-weight: bold; color: #2ecc71; font-size: 0.95rem;">💡 ご意見・改善案・不具合報告</div>
+                        <div style="font-size: 0.75rem; color: #aaa; margin-top: 2px;">プレイ中の違和感やご要望、バグ報告をGoogleフォームにて常時受け付けています。</div>
+                    </div>
+                    <a href="https://forms.gle/bXgWwMnuK3eFLrjA9" target="_blank" rel="noopener noreferrer" class="feedback-btn" style="padding: 8px 14px;">
+                        フィードバックを送る ↗
+                    </a>
+                </div>
+            </div>
+
+            <!-- 設定・バグ報告 -->
+            <div id="options-tab" class="tab-content">
+                <h3 style="color: var(--color-primary); border-bottom: 2px solid #333; padding-bottom: 10px; margin-top: 0;">⚙️ 設定・フィードバック</h3>
+
+                <!-- 数値表記設定 -->
+                <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <h4 style="margin-top: 0; color: var(--color-secondary);">🎨 UIモード設定</h4>
+                    <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 10px;">現在のクラシック UI を基準に、横タブ版と画面最適化モダン版へ即時切り替えできます。</p>
+                    <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap;">
+                        <button class="ui-mode-btn active" data-ui-mode="classic">Classic</button>
+                        <button class="ui-mode-btn" data-ui-mode="horizontal">Horizontal</button>
+                        <button class="ui-mode-btn" data-ui-mode="modern">Modern</button>
+                        <button class="ui-mode-btn" data-ui-mode="mobile">Mobile</button>
+                    </div>
+                    <h4 style="margin-top: 0; color: var(--color-secondary);">🔢 数値表記設定</h4>
+                    <div style="display: flex; gap: 10px; justify-content: center;">
+                        <button class="notation-btn" data-notation="Scientific">Scientific</button>
+                        <button class="notation-btn" data-notation="Engineering">Engineering</button>
+                        <button class="notation-btn" data-notation="Standard" title="K, M, B, T, Qa, Qi...">Standard</button>
+                    </div>
+                </div>
+
+                <!-- システム設定 -->
+                <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <h4 style="margin-top: 0; color: var(--color-secondary);">⚙️ システム設定</h4>
+                    
+                    <!-- BGM設定 -->
+                    <div id="bgm-settings-row" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">ゲームBGM</div>
+                            <div style="font-size: 0.7rem; color: #888;">AI生成のアンビエント・エレクトロニカBGMをバックグラウンドで流します。</div>
+                        </div>
+                        <button id="toggle-bgm-btn" class="shop-btn" style="min-width: 80px;">ON</button>
+                    </div>
+                    <div id="bgm-volume-row" style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.1); padding: 6px 10px; border-radius: 4px; margin-bottom: 10px; margin-top: -6px;">
+                        <span style="font-size: 0.8rem; color: var(--text-dim); min-width: 60px;">音量調整:</span>
+                        <input type="range" id="bgm-volume-slider" min="0" max="100" value="50" style="flex: 1; accent-color: var(--color-infinity);">
+                        <span id="bgm-volume-value" style="font-size: 0.8rem; min-width: 35px; text-align: right;">50%</span>
+                    </div>
+
+                    <!-- 効果音設定 (条件付き表示) -->
+                    <div id="sound-settings-row" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">効果音 (SE)</div>
+                            <div style="font-size: 0.7rem; color: #888;">ゲーム中のアクション音（クリック、転生、クランチなど）を有効にします。</div>
+                        </div>
+                        <button id="toggle-sound-btn" class="shop-btn" style="min-width: 80px;">ON</button>
+                    </div>
+                    <div id="se-volume-row" style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.1); padding: 6px 10px; border-radius: 4px; margin-bottom: 10px; margin-top: -6px;">
+                        <span style="font-size: 0.8rem; color: var(--text-dim); min-width: 60px;">音量調整:</span>
+                        <input type="range" id="se-volume-slider" min="0" max="100" value="50" style="flex: 1; accent-color: var(--color-primary);">
+                        <span id="se-volume-value" style="font-size: 0.8rem; min-width: 35px; text-align: right;">50%</span>
+                    </div>
+
+                    <!-- 自動効果音設定 (条件付き表示) -->
+                    <div id="auto-sound-settings-row" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">自動実行時の効果音</div>
+                            <div style="font-size: 0.7rem; color: #888;">自動購入や自動転生などの自動実行時に効果音を再生します。</div>
+                        </div>
+                        <button id="toggle-auto-sound-btn" class="shop-btn" style="min-width: 80px;">OFF</button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">非アクティブ時のシミュレーション</div>
+                            <div style="font-size: 0.7rem; color: #888;">別タブ移動中に計算が停滞した場合、復帰時にオフラインとして補完します。</div>
+                        </div>
+                        <button id="toggle-bg-sim-btn" class="shop-btn" style="min-width: 80px;">ON</button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px;">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">右側統計パネルの表示 (Modern)</div>
+                            <div style="font-size: 0.7rem; color: #888;">Modernモード時、画面右端に常時統計パネルを表示します。</div>
+                        </div>
+                        <button id="toggle-side-panel-btn" class="shop-btn" style="min-width: 80px;">ON</button>
+                    </div>
+                </div>
+
+                <!-- 修正案・バグ報告 / フィードバックフォーム -->
+                <div class="feedback-card">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 240px;">
+                            <div style="font-size: 1rem; font-weight: bold; color: #2ecc71; display: flex; align-items: center; gap: 6px;">
+                                <span>📝 修正案・バグ報告</span>
+                            </div>
+                            <div style="font-size: 0.78rem; color: #bbb; margin-top: 4px; line-height: 1.4;">
+                                ゲームの改善提案や不具合・バランス調整のフィードバックはこちらから送信できます。
+                            </div>
+                        </div>
+                        <a href="https://forms.gle/bXgWwMnuK3eFLrjA9" target="_blank" rel="noopener noreferrer" class="feedback-btn">
+                            フォームを開く ↗
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 見習い職人ガイド (Dynamic Apprenticeship Guide Tutorial) -->
+                <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 220px;">
+                        <div style="font-size: 1rem; font-weight: bold; color: var(--color-primary); display: flex; align-items: center; gap: 6px;">
+                            <span>🔰 見習い職人ガイド</span>
+                        </div>
+                        <div style="font-size: 0.78rem; color: #bbb; margin-top: 4px; line-height: 1.4;">
+                            初心者向けの進行誘導ガイドの表示切り替えや、チュートリアルの再体験ができます。
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        <button id="toggle-tutorial-guide-btn" class="shop-btn" style="padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 0.85rem;">
+                            見習いガイドの表示: ON
+                        </button>
+                        <button id="restart-tutorial-guide-btn" class="shop-btn" style="padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; background: rgba(241, 196, 15, 0.15); border-color: var(--color-primary); color: var(--color-primary);">
+                            見習いガイドを再体験する
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 更新履歴 (Changelog) -->
+                <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 220px;">
+                        <div style="font-size: 1rem; font-weight: bold; color: var(--color-infinity); display: flex; align-items: center; gap: 6px;">
+                            <span>📜 更新履歴 (Changelog)</span>
+                        </div>
+                        <div style="font-size: 0.78rem; color: #bbb; margin-top: 4px; line-height: 1.4;">
+                            過去の大型アップデート・新機能・バランス調整・不具合修正の全記録を確認できます。
+                        </div>
+                    </div>
+                    <button id="open-changelog-btn" class="shop-btn" style="background: linear-gradient(135deg, rgba(0, 213, 255, 0.2), rgba(162, 107, 253, 0.3)); border: 1px solid var(--color-infinity); color: #fff; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: bold; min-width: 150px; transition: all 0.2s ease;">
+                        📜 更新履歴を表示
+                    </button>
+                </div>
+
+                <!-- データ管理 -->
+                <div style="margin-top: 1.5rem; text-align: center; border-top: 1px solid #333; padding-top: 1.5rem;">
+                    <button id="export-save-btn" class="shop-btn" style="margin-right: 10px;">セーブ書き出し</button>
+                    <button id="import-save-btn" class="shop-btn" style="margin-right: 10px;">セーブ読み込み</button>
+                    <button id="hard-reset-btn" class="shop-btn" style="background: #c0392b; color: white; border-color: #e74c3c;">完全リセット</button>
+                </div>
+            </div>
+
+            <div class="btn-center" style="margin-top: 2rem; text-align: center; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                <a href="https://forms.gle/bXgWwMnuK3eFLrjA9" target="_blank" rel="noopener noreferrer" class="btn" style="background: rgba(46, 204, 113, 0.2); border: 1px solid #2ecc71; color: #2ecc71; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">📝 ご意見・バグ報告 ↗</a>
+                <a href="../index.html" class="btn" style="background: #555; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">ポータルに戻る</a>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Mobile Sub-navigation Container (Phase 3) -->
+    <div id="mobile-sub-nav-container" style="display: none;"></div>
+
+    <!-- Mobile Bottom Navigation Bar (Phase 3) -->
+    <div id="mobile-bottom-nav" style="display: none;">
+        <button class="mobile-nav-btn" data-group="operations" data-tab="dimensions">🏗️ 現場</button>
+        <button class="mobile-nav-btn" data-group="crystallization" data-tab="crystallization-tab" id="mobile-nav-btn-crystallization" style="display: none;">💎 結晶</button>
+        <button class="mobile-nav-btn" data-group="enhancements" data-tab="upgrades">⚡ 強化</button>
+        <button class="mobile-nav-btn" data-group="automation" data-tab="automation-tab" id="mobile-nav-btn-automation" style="display: none;">🤖 自動</button>
+        <button class="mobile-nav-btn" data-group="records" data-tab="achievements">📜 記録</button>
+        <button class="mobile-nav-btn" data-group="system" data-tab="options-tab">⚙️ 設定</button>
+    </div>
+
+    <!-- Crunch Settings Modal -->
+    <div id="crunch-settings-modal" class="modal" style="display: none;">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h3>⚙️ 自動クランチ詳細設定 (QoL)</h3>
+                <span id="close-crunch-settings-btn" class="close-btn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <label class="section-title">🤖 動作モードの選択</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="crunch-mode" value="fixed">
+                            <span>固定Rust量 (Log10)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="crunch-mode" value="relative">
+                            <span>前回比 (n倍)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="crunch-mode" value="time">
+                            <span>固定時間 (秒)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="crunch-mode" value="peak">
+                            <span>効率優先 (ピーク監視)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Target Value Group -->
+                <div id="crunch-value-group" class="settings-group">
+                    <label id="crunch-value-label" class="section-title">目標値設定</label>
+                    <input type="text" id="crunch-value-input" class="modal-text-input">
+                    <div id="crunch-value-desc" class="help-text">目標値を入力してください。</div>
+                </div>
+
+                <!-- Peak Efficiency Settings (Only visible in peak mode) -->
+                <div id="crunch-peak-group" class="settings-group" style="display: none;">
+                    <div class="settings-subgroup">
+                        <label class="section-title">📉 トリガー閾値（効率低下割合）: <span id="peak-threshold-val">80%</span></label>
+                        <input type="range" id="crunch-threshold-slider" min="50" max="100" step="1" value="80" class="modal-slider">
+                        <div class="help-text">ピーク時の獲得効率から何％まで低下したらクランチを実行するか設定します（推奨: 80%）。</div>
+                    </div>
+                    <div class="settings-subgroup" style="margin-top: 15px;">
+                        <label class="section-title">⏳ 監視開始までの最小猶予時間（秒）</label>
+                        <input type="number" id="crunch-min-time-input" min="1" max="60" value="5" class="modal-text-input">
+                        <div class="help-text">開始直後の極端な効率変動による誤作動を防ぐための猶予時間です（推奨: 5秒）。</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button id="save-crunch-settings-btn" class="shop-btn" style="background: var(--color-infinity); color: white; border-color: var(--color-infinity); min-width: 100px;">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crystallization Onboarding Tutorial Modal -->
+    <div id="crystallization-tutorial-modal" class="modal" style="display: none; z-index: 10005;">
+        <div class="modal-content glass-panel" style="max-width: 620px; width: 92%; border: 2px solid #a26bfd; box-shadow: 0 0 35px rgba(162, 107, 253, 0.4); max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(162, 107, 253, 0.3); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; color: #a26bfd; display: flex; align-items: center; gap: 8px;">
+                    <span>💎 錆の結晶化：職人の手引き</span>
+                </h3>
+                <span id="close-cryst-tutorial-btn" class="close-btn" style="font-size: 1.6rem; cursor: pointer; color: #aaa; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center;">&times;</span>
+            </div>
+            
+            <div class="modal-body" style="padding: 15px 0; overflow-y: auto; flex: 1;">
+                <!-- Page 1: 培養リアクターと結晶サージ -->
+                <div id="cryst-tutorial-page-1" class="cryst-tutorial-page">
+                    <div style="background: rgba(162, 107, 253, 0.1); border-left: 4px solid #a26bfd; padding: 10px 14px; margin-bottom: 14px; border-radius: 0 6px 6px 0;">
+                        <h4 style="margin: 0 0 4px 0; color: #a26bfd; font-size: 1.05rem;">第1章：培養リアクターで結晶を育てよう (1/3)</h4>
+                        <div style="font-size: 0.8rem; color: #bbb;">ビッグクランチの果てに眠る「粗結晶」から、未知の結晶相を析出させる</div>
+                    </div>
+                    <div style="font-size: 0.88rem; line-height: 1.6; color: #eee;">
+                        <p style="margin-bottom: 8px;"><b>1. 粗結晶（Raw Crystallon）の溶解:</b><br>
+                        到達目標 <b>e924.75 錆</b> で結晶化を実行すると、大量の「粗結晶」と「CP（結晶点）」を獲得します。粗結晶はリアクター内で徐々に溶質（Dissolved Solute）として蓄積されます。</p>
+                        <p style="margin-bottom: 8px;"><b>2. 4次元の環境パラメータ調律:</b><br>
+                        温度（0〜150℃）、湿度（0〜100%）、pH（1.0〜14.0）、曝気弁（-100%〜+100%）を操作し、三元相図（Pourbaix）の適合度（Fitness）を最適化します。</p>
+                        <p style="margin-bottom: 8px;"><b>3. 3大結晶相の特性:</b><br>
+                        🟡 <b>針相 (Goethite)</b>: 温暖湿潤・弱酸性・好気。基礎生産と共鳴の主柱。<br>
+                        🔴 <b>板相 (Hematite)</b>: 高温乾燥・酸性。高い熱耐久性と加速力。<br>
+                        ⚫ <b>八相 (Magnetite)</b>: 中温アルカリ・脱気。強大な磁性と自動化の要。</p>
+                        <p style="margin-bottom: 4px;"><b>4. 過飽和度 (σ) と結晶サージ:</b><br>
+                        溶質が溜まり過飽和度 $\sigma \ge 100\%$ に達すると<b>「⚡ 結晶サージ」</b>が発動可能！一瞬で大量の結晶を析出させ、貴重な「結晶研磨粉末」を獲得できます。</p>
+                    </div>
+                </div>
+
+                <!-- Page 2: 超次元彫刻と展示シナジー -->
+                <div id="cryst-tutorial-page-2" class="cryst-tutorial-page" style="display: none;">
+                    <div style="background: rgba(241, 196, 15, 0.1); border-left: 4px solid #f1c40f; padding: 10px 14px; margin-bottom: 14px; border-radius: 0 6px 6px 0;">
+                        <h4 style="margin: 0 0 4px 0; color: #f1c40f; font-size: 1.05rem;">第2章：彫刻の削り出しと展示シナジー (2/3)</h4>
+                        <div style="font-size: 0.8rem; color: #bbb;">育成した結晶を研磨・成形し、工房を彩る恒久の加護を獲得する</div>
+                    </div>
+                    <div style="font-size: 0.88rem; line-height: 1.6; color: #eee;">
+                        <p style="margin-bottom: 8px;"><b>1. 超次元彫刻のクラフト:</b><br>
+                        成長した結晶質量（g）を消費して伝説の彫刻を制作します。クラフトした彫刻は<b>結晶化リセット後も永続保持</b>されます。</p>
+                        <p style="margin-bottom: 8px;"><b>2. 展示スロット（Pedestal）への配置:</b><br>
+                        彫刻は「展示スロット」にセットすることで初めてその絶大なパッシブ効果（クリック爆増・自動購入加速・IPブースト等）を発動します。</p>
+                        <p style="margin-bottom: 8px;"><b>3. 研磨度（Polishing）による無限スケール:</b><br>
+                        彫刻を手動クリックや結晶研磨粉末で磨き上げることで、効果倍率が何倍にも跳ね上がります（初結晶化後はクリックブレーキが完全撤廃！）。</p>
+                        <p style="margin-bottom: 4px;"><b>4. 相乗シナジー (Set Resonance):</b><br>
+                        「冶金学の三位一体」など、特定の彫刻を組み合わせて同時展示すると特別な共鳴セット効果が覚醒します！</p>
+                    </div>
+                </div>
+
+                <!-- Page 3: 格子ツリー・試練・マイルストーン -->
+                <div id="cryst-tutorial-page-3" class="cryst-tutorial-page" style="display: none;">
+                    <div style="background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 10px 14px; margin-bottom: 14px; border-radius: 0 6px 6px 0;">
+                        <h4 style="margin: 0 0 4px 0; color: #2ecc71; font-size: 1.05rem;">第3章：格子ツリー・試練・マイルストーン (3/3)</h4>
+                        <div style="font-size: 0.8rem; color: #bbb;">深奥なる格子構造の解明と、過酷な極限環境の突破</div>
+                    </div>
+                    <div style="font-size: 0.88rem; line-height: 1.6; color: #eee;">
+                        <p style="margin-bottom: 8px;"><b>1. 格子ツリー (Lattice Studies):</b><br>
+                        結晶化リセットで得た「CP（結晶点）」を消費してツリーを進行。排他分岐（針・板・八面体特化）はいつでも無料で振り直し（Respec）が可能です。</p>
+                        <p style="margin-bottom: 8px;"><b>2. 結晶化の試練 (Trials):</b><br>
+                        絶対零度や強酸環境など、過酷な制約下で目標錆を目指す試練。制覇すると結晶の「最大許容量（Cap）」が恒久的に拡大されます。</p>
+                        <p style="margin-bottom: 4px;"><b>3. 結晶化マイルストーン (CM 1〜10):</b><br>
+                        結晶化回数 または 結晶総質量の蓄積によって自動解除！<br>
+                        ・<b>CM1〜3</b>: 転生PP毎秒自動獲得、オートバイヤー0ms即時化<br>
+                        ・<b>CM4〜5</b>: リセット時の全アップグレード保持、通常無限挑戦(IC 1〜8)自動クリア<br>
+                        ・<b>CM6〜10</b>: 展示枠最大4枠解放、最適環境への自動調圧ボタン、基礎成長速度2.0倍！</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer" style="border-top: 1px solid rgba(162, 107, 253, 0.3); padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span id="cryst-tutorial-page-indicator" style="font-weight: bold; color: #a26bfd; font-family: monospace; font-size: 0.95rem;">1 / 3</span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="cryst-tutorial-prev-btn" class="cryst-action-btn" style="min-height: 44px; min-width: 90px; padding: 6px 14px; background: rgba(255,255,255,0.08); border: 1px solid #555; color: #ccc; border-radius: 6px; cursor: pointer; display: none;">⬅️ 前へ</button>
+                    <button id="cryst-tutorial-next-btn" class="cryst-action-btn" style="min-height: 44px; min-width: 90px; padding: 6px 14px; background: linear-gradient(135deg, rgba(162,107,253,0.3), rgba(0,0,0,0.5)); border: 1px solid #a26bfd; color: #a26bfd; border-radius: 6px; cursor: pointer; font-weight: bold;">次へ ➡️</button>
+                    <button id="cryst-tutorial-finish-btn" class="cryst-action-btn" style="min-height: 44px; min-width: 100px; padding: 6px 14px; background: #a26bfd; border: 1px solid #a26bfd; color: #000; border-radius: 6px; cursor: pointer; font-weight: bold; display: none;">始める！</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Major Update Welcome Modal (v0.1.7) -->
+    <div id="major-update-popup-modal" class="modal" style="display: none; z-index: 10020;">
+        <div class="modal-content glass-panel update-popup-content">
+            <div class="modal-header update-popup-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(162, 107, 253, 0.3); padding-bottom: 10px;">
+                <h3 style="margin: 0; color: #a26bfd; display: flex; align-items: center; gap: 8px;">
+                    <span>🎉 大型アップデート v0.1.7 結晶化編 開幕！</span>
+                </h3>
+                <span id="close-major-update-popup-btn" class="close-btn" style="font-size: 1.6rem; cursor: pointer; color: #aaa; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center;" title="閉じる">&times;</span>
+            </div>
+            <div class="modal-body update-popup-body" style="padding: 14px 0;">
+                <div class="update-greeting">
+                    職人の皆様、平素より宇宙の錆落としに励んでいただき誠にありがとうございます！<br>
+                    超次元・錆太郎は過去最大規模の<b>「結晶化 (Crystallization)」</b>大型アップデートを迎えました。
+                </div>
+
+                <div class="update-highlights-section">
+                    <div class="update-highlights-title">✨ 主な新機能・注目ポイント</div>
+                    <ul id="update-popup-highlights-list" class="update-highlights-list">
+                        <li>💎 新転生層【結晶化 (Crystallization)】正式解禁 (到達目標 e924.75 錆)</li>
+                        <li>🧪 4次元環境制御【培養リアクター】による3相（針・板・八面体）結晶育成</li>
+                        <li>🏛️ 恒久パッシブ【美術回廊（超次元彫刻）】＆研磨・相乗シナジー</li>
+                        <li>🕸️ 膨大なスキルツリー【結晶格子（Lattice Studies）】全画面展開対応</li>
+                        <li>🛠️ 開発者モードのF12完全分離 ＆ 快適なご意見・バグ報告フォーム新設</li>
+                    </ul>
+                </div>
+
+                <div class="update-safety-card">
+                    🔒 【安心のセーブ引き継ぎ】お客様のセーブデータは安全に自動移行・保護されています。
+                </div>
+            </div>
+            <div class="modal-footer update-popup-footer">
+                <button id="update-popup-view-changelog-btn" class="update-btn-changelog">
+                    📜 全更新履歴を見る
+                </button>
+                <button id="update-popup-play-btn" class="update-btn-play">
+                    さっそくプレイ！ 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Changelog Accordion Modal -->
+    <div id="changelog-modal" class="modal" style="display: none; z-index: 10025;">
+        <div class="modal-content glass-panel changelog-modal-content" style="max-width: 660px; width: 94%; max-height: 85vh; height: auto; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;">
+            <div class="modal-header changelog-modal-header" style="border-bottom: 1px solid rgba(0, 213, 255, 0.3); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; color: var(--color-infinity); display: flex; align-items: center; gap: 8px;">
+                    <span>📜 更新履歴 (Changelog)</span>
+                </h3>
+                <span id="close-changelog-modal-btn" class="close-btn" style="font-size: 1.6rem; cursor: pointer; color: #aaa; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center;" title="閉じる">&times;</span>
+            </div>
+            <div id="changelog-accordion-container" class="modal-body changelog-modal-body" style="overflow-y: auto; flex: 1; min-height: 0; padding: 12px 8px 12px 0;">
+                <!-- Populated dynamically via uiManager.renderChangelogAccordion() -->
+            </div>
+            <div class="modal-footer changelog-modal-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; display: flex; justify-content: flex-end;">
+                <button id="close-changelog-footer-btn" class="shop-btn" style="min-width: 90px; background: rgba(255,255,255,0.1); border-color: #555; color: #ccc;">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+    <script src="break_eternity.js?v=1"></script>
+    <script src="data/database.js?v=1"></script>
+    <script src="core/math_utils.js?v=1"></script>
+    <script src="core/security_utils.js?v=1"></script>
+    <script src="core/state_migrations.js?v=1"></script>
+    <script src="core/state_manager.js?v=1"></script>
+    <script src="core/report_manager.js?v=1"></script>
+    <script src="core/debug_manager.js?v=1"></script>
+    <script src="core/sound_manager.js?v=1"></script>
+    <script src="logic/calc_logic.js?v=1"></script>
+    <script src="logic/game_logic.js?v=1"></script>
+    <script src="logic/crystallization_logic.js?v=1"></script>
+    <script src="logic/challenge_logic.js?v=1"></script>
+    <script src="logic/autobuyer_logic.js?v=1"></script>
+    <script src="ui/ui_formatter.js?v=1"></script>
+    <script src="ui/ui_templates.js?v=1"></script>
+    <script src="ui/ui_mobile.js?v=1"></script>
+    <script src="ui/ui_crystallization.js?v=1"></script>
+    <script src="ui/ui_manager.js?v=1"></script>
+    <script src="main.js?v=1"></script>
+    <!-- Debug Floating Window -->
+    <div id="debug-floating-window" class="dev-only hidden">
+        <div class="debug-header" id="debug-drag-handle">
+            <span class="debug-title" id="debug-menu-title">🛠 開発者ツール</span>
+            <div class="debug-header-controls">
+                <button class="debug-control-btn" id="debug-min-btn" title="最小化">➖</button>
+                <button class="debug-control-btn debug-control-btn-close" id="debug-close-btn" title="閉じる">❌</button>
+            </div>
+        </div>
+        <div class="debug-body">
+            <div class="debug-tab-headers">
+                <button class="debug-tab-btn active" data-debug-tab="speed">⚡ 速度/進行</button>
+                <button class="debug-tab-btn" data-debug-tab="resources">💎 リソース</button>
+                <button class="debug-tab-btn" data-debug-tab="stats">📊 統計</button>
+                <button class="debug-tab-btn" data-debug-tab="logs">📝 メモ/ログ</button>
+            </div>
+            <div class="debug-tab-contents">
+                <!-- 速度/進行タブ -->
+                <div class="debug-tab-panel active" id="debug-tab-speed">
+                    <div class="debug-row" style="justify-content: space-between;">
+                        <span class="debug-section-title">ゲーム速度スケーラー</span>
+                        <div id="debug-speed-status" style="font-size: 0.72rem; color: #f1c40f; font-weight: bold;"></div>
+                    </div>
+                    <div class="debug-row">
+                        <button class="debug-speed-btn debug-btn speed-btn" data-speed="0">x0</button>
+                        <button class="debug-speed-btn debug-btn speed-btn" data-speed="1">x1</button>
+                        <button class="debug-speed-btn debug-btn speed-btn" data-speed="10">x10</button>
+                        <button class="debug-speed-btn debug-btn speed-btn" data-speed="30">x30</button>
+                        <button class="debug-speed-btn debug-btn speed-btn" data-speed="100">x100</button>
+                        <button class="debug-speed-btn debug-btn speed-btn" data-speed="1000">x1000</button>
+                    </div>
+                    <div class="debug-input-group">
+                        <input type="number" id="debug-speed-input" class="debug-input" placeholder="カスタム倍率" step="0.1" min="0">
+                        <button id="debug-speed-apply-btn" class="debug-btn" style="min-width: 60px;">適用</button>
+                    </div>
+                    <div class="debug-divider"></div>
+                    <span class="debug-section-title">ステージジャンプ / 進行</span>
+                    <div class="debug-row" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
+                        <button class="debug-action-btn debug-btn" data-debug-action="pre_infinity">Pre Infinity</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="post_bc">Post BC</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="break_infinity">Break Infinity</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="eternity_ready">Eternity Ready</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="break_eternity">Break Eternity</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="pre_crystallization">Pre Crystallization</button>
+                    </div>
+                    <div class="debug-divider"></div>
+                    <span class="debug-section-title">デバッグアクション</span>
+                    <div class="debug-row" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
+                        <button class="debug-action-btn debug-btn" data-debug-action="ic_all">IC All</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="buy_all">全強化取得</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="unlock_ach">全実績解除</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="unlock_ic_5">全IC Lv.5 解禁</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="reset_challenges">全IC 進捗リセット</button>
+                        <div style="display: flex; gap: 4px;">
+                            <button class="debug-action-btn debug-btn" data-debug-action="auto_on" style="flex: 1;">Auto ON</button>
+                            <button class="debug-action-btn debug-btn" data-debug-action="auto_off" style="flex: 1;">Auto OFF</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- リソースタブ -->
+                <div class="debug-tab-panel" id="debug-tab-resources">
+                    <div id="debug-resource-editor" class="debug-resource-editor"></div>
+                </div>
+                <!-- 統計タブ -->
+                <div class="debug-tab-panel" id="debug-tab-stats">
+                    <div class="debug-row" style="justify-content: space-between; margin-bottom: 6px;">
+                        <span class="debug-section-title">統計値編集</span>
+                        <div style="display: flex; gap: 6px;">
+                            <button id="debug-stat-refresh-btn" class="debug-btn">現在値を読込</button>
+                            <button id="debug-stat-apply-btn" class="debug-btn" style="background: rgba(0, 213, 255, 0.3);">統計を適用</button>
+                        </div>
+                    </div>
+                    <div id="debug-stat-editor" class="debug-stat-editor"></div>
+                </div>
+                <!-- メモ/ログタブ -->
+                <div class="debug-tab-panel" id="debug-tab-logs">
+                    <span class="debug-section-title">📝 開発・修正メモ</span>
+                    <textarea id="dev-notes" class="dev-notes-textarea" placeholder="気付いたバグや修正案を自由にメモしてください（自動保存されます）"></textarea>
+                    
+                    <div class="debug-divider"></div>
+                    
+                    <span class="debug-section-title">🐞 バグ報告 & 状態検証</span>
+                    <button class="debug-action-btn debug-btn" data-debug-action="validate" style="width: 100%; margin-bottom: 8px;">ゲーム状態の整合性検証</button>
+                    
+                    <select id="report-category" style="width: 100%; padding: 6px; background: rgba(0,0,0,0.5); color: white; border: 1px solid rgba(255,255,255,0.15); margin-bottom: 8px; border-radius: 4px; font-family: monospace; font-size: 0.75rem;">
+                        <option value="none">問題のカテゴリを選択</option>
+                        <option value="purchase">問題のカテゴリを選択 (ロードエラー)</option>
+                        <option value="purchase">購入できない</option>
+                        <option value="display">表示がおかしい</option>
+                        <option value="balance">数値・バランスの異常</option>
+                        <option value="crash">フリーズ・動作停止</option>
+                        <option value="other">その他</option>
+                    </select>
+                    <textarea id="report-description" style="width: 100%; height: 60px; background: rgba(0,0,0,0.5); color: white; border: 1px solid rgba(255,255,255,0.15); padding: 6px; border-radius: 4px; margin-bottom: 8px; font-family: monospace; font-size: 0.75rem; resize: vertical;" placeholder="具体的な状況を記入してください"></textarea>
+                    <button id="generate-report-btn" class="debug-btn" style="width: 100%; background: rgba(41, 128, 185, 0.3); border-color: #2980b9; color: white;">報告を送信 (コピー付)</button>
+                    <div id="report-status" style="font-size: 0.72rem; color: #2ecc71; margin-top: 8px; text-align: center; display: none; background: rgba(46, 204, 113, 0.1); padding: 4px; border-radius: 4px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crystallization Lattice Fullscreen Overlay (Placed directly under body to escape stacking context) -->
+    <div id="cryst-lattice-overlay" class="cryst-lattice-overlay" style="display: none;">
+        <!-- Overlay Fixed Header -->
+        <div class="cryst-lattice-overlay-header">
+            <div class="cryst-lattice-header-left">
+                <span class="cryst-lattice-title">🕸️ 結晶格子全画面ビュー</span>
+                <button id="cryst-jump-start-btn" class="cryst-jump-start-btn" title="初期研究（1CP: 格子初期化）の位置へ視点を瞬時に移動します">
+                    <span class="jump-icon">🎯</span> スタート位置へ (Study 1: 1CP)
+                </button>
+            </div>
+            <div class="cryst-lattice-header-right">
+                <div class="cryst-cp-badge">
+                    所持結晶点: <span id="cryst-points-overlay" style="font-weight: bold; color: #a26bfd; font-size: 1.3rem;">0</span> CP
+                </div>
+                <div class="cryst-respec-box">
+                    <label style="display: inline-flex; align-items: center; cursor: pointer; color: #eee; user-select: none;">
+                        <input type="checkbox" id="cryst-respec-toggle-overlay" style="margin-right: 8px; width: 16px; height: 16px; cursor: pointer;">
+                        次回結晶化時にリセット
+                    </label>
+                </div>
+                <button id="cryst-respec-immediate-overlay-btn" class="modern-btn" style="padding: 6px 14px; font-weight: bold; background: #e67e22; color: #fff; border: 1px solid #d35400; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">🔄 即時リスペック（CP返還）</button>
+                <!-- Header Minimize Button -->
+                <button id="cryst-close-overlay-btn" class="cryst-lattice-close-btn" title="最小化して元の画面に戻る (Escキーまたはクリック)">
+                    🗗 最小化 (Esc)
+                </button>
+            </div>
+        </div>
+
+        <!-- Overlay Body (Scrollable Container) -->
+        <div class="cryst-lattice-overlay-body">
+            <!-- Studies Container relocated inside the overlay -->
+            <div id="cryst-studies-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                <!-- JSで動的に生成されます -->
+            </div>
+        </div>
+
+        <!-- Mobile-friendly Floating Action Button (FAB) for instant one-thumb minimize on touch screens -->
+        <button id="cryst-mobile-fab-close" class="cryst-mobile-fab-close" title="画面を最小化して戻る">
+            <span class="fab-icon">🗗</span>
+            <span class="fab-text">最小化</span>
+        </button>
+    </div>
+
+    <!-- 見習い職人動的チュートリアル (Dynamic Apprenticeship Guide Tutorial) -->
+    <div id="tutorial-guide-container" style="display: none;">
+        <div id="tutorial-guide-bubble">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <div id="tutorial-guide-title" style="font-weight: bold; font-size: 0.95rem; color: var(--color-infinity); display: flex; align-items: center; gap: 6px;">
+                    🔰 見習い職人ガイド: STEP 1
+                </div>
+                <div id="tutorial-guide-step-indicator" style="font-size: 0.75rem; color: #888; font-family: monospace;">
+                    1/5
+                </div>
+            </div>
+            <div id="tutorial-guide-text" style="font-size: 0.85rem; line-height: 1.45; color: #ddd; margin-bottom: 12px;">
+                まずは中央の錆太郎をクリックして、錆（ポイント）を落としましょう！
+            </div>
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px;">
+                <button id="tutorial-skip-btn" class="tutorial-btn tutorial-btn-skip">スキップ</button>
+                <button id="tutorial-action-btn" class="tutorial-btn tutorial-btn-action">閉じる</button>
+            </div>
+    <!-- 彫刻展示スロット入替モーダル -->
+    <div id="modal-sculpture-replace" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: #1c1c24; border: 2px solid #a26bfd; border-radius: 8px; max-width: 480px; width: 90%; padding: 20px; box-shadow: 0 0 25px rgba(162, 107, 253, 0.5); color: #fff;">
+            <h3 style="margin-top: 0; color: #a26bfd; display: flex; align-items: center; gap: 8px;">🔄 展示スロットの入替</h3>
+            <p id="modal-sculpture-replace-desc" style="font-size: 0.9rem; color: #ccc;">展示スロットが満杯です。交代して展示を解除する彫刻を選択してください：</p>
+            <div id="modal-sculpture-replace-list" style="display: flex; flex-direction: column; gap: 10px; margin: 15px 0;">
+                <!-- JSで動的生成 -->
+            </div>
+            <div style="text-align: right;">
+                <button id="modal-sculpture-replace-cancel" class="modern-btn" style="padding: 6px 16px; background: #555; color: #fff; border: none; border-radius: 4px; cursor: pointer;">キャンセル</button>
+            </div>
+        </div>
+    </div>
+    <!-- 結晶格子プリセット読込確認モーダル -->
+    <div id="modal-preset-load-confirm" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: #1c1c24; border: 2px solid #a26bfd; border-radius: 8px; max-width: 460px; width: 90%; padding: 20px; box-shadow: 0 0 25px rgba(162, 107, 253, 0.5); color: #fff;">
+            <h3 style="margin-top: 0; color: #a26bfd; display: flex; align-items: center; gap: 8px;">⚛️ 結晶格子プリセット読込</h3>
+            <p id="modal-preset-load-desc" style="font-size: 0.9rem; color: #ccc; line-height: 1.5;">
+                プリセットを読み込む方法を選択してください：
+            </p>
+            <div style="background: rgba(0, 0, 0, 0.3); border-radius: 6px; padding: 12px; margin: 15px 0; font-size: 0.85rem; color: #bbb;">
+                <div style="margin-bottom: 8px;"><b style="color: #e67e22;">【リスペックして適用】</b> 現在の研究を全返還（CP返金）した上で、プリセット通りに再習得します。</div>
+                <div><b style="color: #2ecc71;">【差分のみ追加】</b> 現在の研究を維持したまま、未習得のプリセット研究のみを追加習得します。</div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;">
+                <button id="modal-preset-cancel-btn" class="modern-btn" style="padding: 7px 14px; background: #555; color: #fff; border: none; border-radius: 4px; cursor: pointer;">キャンセル</button>
+                <button id="modal-preset-diff-btn" class="modern-btn" style="padding: 7px 14px; background: rgba(46, 204, 113, 0.25); border: 1px solid #2ecc71; color: #2ecc71; border-radius: 4px; cursor: pointer; font-weight: bold;">差分のみ追加</button>
+                <button id="modal-preset-respec-btn" class="modern-btn" style="padding: 7px 14px; background: rgba(230, 126, 34, 0.25); border: 1px solid #e67e22; color: #e67e22; border-radius: 4px; cursor: pointer; font-weight: bold;">リスペックして適用</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

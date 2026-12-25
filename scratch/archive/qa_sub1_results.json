@@ -1,0 +1,719 @@
+{
+  "benchmarkMilestones": {
+    "e3": {
+      "target": 3,
+      "time": 2.5,
+      "label": "1.00e3 Rust"
+    },
+    "e6": {
+      "target": 6,
+      "time": 162,
+      "label": "1.00e6 Rust"
+    },
+    "e9": {
+      "target": 9,
+      "time": 6736,
+      "label": "1.00e9 Rust"
+    },
+    "e25": {
+      "target": 25,
+      "time": 23359,
+      "label": "1.00e25 Rust (初回転生目安)"
+    },
+    "e50": {
+      "target": 50,
+      "time": 23368.5,
+      "label": "1.00e50 Rust"
+    },
+    "e180": {
+      "target": 180,
+      "time": 23379.5,
+      "label": "1.00e180 Rust"
+    },
+    "e308": {
+      "target": 308.25,
+      "time": 25281,
+      "label": "初回 BC (1.79e308 Rust)"
+    },
+    "bi": {
+      "target": 6,
+      "isIp": true,
+      "time": 25276.5,
+      "label": "限界突破 (BI: 1e6 IP)"
+    },
+    "e924": {
+      "target": 924.75,
+      "time": null,
+      "label": "初回結晶化解禁 (5.74e924 Rust)"
+    }
+  },
+  "challengeStatus": {
+    "1_1": {
+      "status": "cleared",
+      "timeSpent": 2,
+      "clearTime": 23436
+    },
+    "2_1": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 23792
+    },
+    "3_1": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 23880.5
+    },
+    "4_1": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 23946
+    },
+    "5_1": {
+      "status": "cleared",
+      "timeSpent": 0.5,
+      "clearTime": 24646
+    },
+    "6_1": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 23997
+    },
+    "7_1": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 23998
+    },
+    "8_1": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 23999
+    },
+    "9_1": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 28343
+    },
+    "10_1": {
+      "status": "cleared",
+      "timeSpent": 736,
+      "clearTime": 26098
+    },
+    "1_2": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 23898
+    },
+    "2_2": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 24943.5
+    },
+    "3_2": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 25213
+    },
+    "4_2": {
+      "status": "cleared",
+      "timeSpent": 0.5,
+      "clearTime": 28343.5
+    },
+    "5_2": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 25228
+    },
+    "6_2": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 25229
+    },
+    "7_2": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "8_2": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "9_2": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "10_2": {
+      "status": "attempting",
+      "timeSpent": 131473,
+      "clearTime": 172797.5
+    },
+    "1_3": {
+      "status": "cleared",
+      "timeSpent": 1.5,
+      "clearTime": 24000.5
+    },
+    "2_3": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 26741
+    },
+    "3_3": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 26742
+    },
+    "4_3": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "5_3": {
+      "status": "cleared",
+      "timeSpent": 1,
+      "clearTime": 28344.5
+    },
+    "6_3": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "7_3": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "8_3": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "9_3": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "10_3": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "1_4": {
+      "status": "cleared",
+      "timeSpent": 1.5,
+      "clearTime": 24647.5
+    },
+    "2_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "3_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "4_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "5_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "6_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "7_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "8_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "9_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "10_4": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "1_5": {
+      "status": "cleared",
+      "timeSpent": 8.5,
+      "clearTime": 25221.5
+    },
+    "2_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "3_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "4_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "5_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "6_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "7_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "8_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "9_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "10_5": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "1_6": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "2_6": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "3_6": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "4_6": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "5_6": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "1_7": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "2_7": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "3_7": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "4_7": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "5_7": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "1_8": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "2_8": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "3_8": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "4_8": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    },
+    "5_8": {
+      "status": "locked",
+      "timeSpent": 0,
+      "clearTime": null
+    }
+  },
+  "simLogs": [
+    "[Time: 2h 28m 8s] Prestige Unlocked!",
+    "[Time: 6h 30m 34s] Infinity Reached!",
+    "[Time: 6h 30m 34s] ENTERING Challenge IC 1 Lv.1",
+    "[Time: 6h 30m 36s] Clear Challenge IC 1 Lv.1 in 2.0s!",
+    "[Time: 6h 36m 31s] ENTERING Challenge IC 2 Lv.1",
+    "[Time: 6h 36m 32s] Clear Challenge IC 2 Lv.1 in 1.0s!",
+    "[Time: 6h 37m 59s] ENTERING Challenge IC 3 Lv.1",
+    "[Time: 6h 38m 0s] Clear Challenge IC 3 Lv.1 in 1.0s!",
+    "[Time: 6h 38m 17s] ENTERING Challenge IC 1 Lv.2",
+    "[Time: 6h 38m 18s] Clear Challenge IC 1 Lv.2 in 1.0s!",
+    "[Time: 6h 39m 5s] ENTERING Challenge IC 4 Lv.1",
+    "[Time: 6h 39m 6s] Clear Challenge IC 4 Lv.1 in 1.0s!",
+    "[Time: 6h 39m 56s] ENTERING Challenge IC 6 Lv.1",
+    "[Time: 6h 39m 57s] Clear Challenge IC 6 Lv.1 in 1.0s!",
+    "[Time: 6h 39m 57s] ENTERING Challenge IC 7 Lv.1",
+    "[Time: 6h 39m 58s] Clear Challenge IC 7 Lv.1 in 1.0s!",
+    "[Time: 6h 39m 58s] ENTERING Challenge IC 8 Lv.1",
+    "[Time: 6h 39m 59s] Clear Challenge IC 8 Lv.1 in 1.0s!",
+    "[Time: 6h 39m 59s] ENTERING Challenge IC 1 Lv.3",
+    "[Time: 6h 40m 0s] Clear Challenge IC 1 Lv.3 in 1.5s!",
+    "[Time: 6h 50m 45s] ENTERING Challenge IC 5 Lv.1",
+    "[Time: 6h 50m 46s] Clear Challenge IC 5 Lv.1 in 0.5s!",
+    "[Time: 6h 50m 46s] ENTERING Challenge IC 1 Lv.4",
+    "[Time: 6h 50m 47s] Clear Challenge IC 1 Lv.4 in 1.5s!",
+    "[Time: 6h 55m 42s] ENTERING Challenge IC 2 Lv.2",
+    "[Time: 6h 55m 43s] Clear Challenge IC 2 Lv.2 in 1.0s!",
+    "[Time: 7h 0m 12s] ENTERING Challenge IC 3 Lv.2",
+    "[Time: 7h 0m 13s] Clear Challenge IC 3 Lv.2 in 1.0s!",
+    "[Time: 7h 0m 13s] ENTERING Challenge IC 1 Lv.5",
+    "[Time: 7h 0m 21s] Clear Challenge IC 1 Lv.5 in 8.5s!",
+    "[Time: 7h 0m 27s] ENTERING Challenge IC 5 Lv.2",
+    "[Time: 7h 0m 28s] Clear Challenge IC 5 Lv.2 in 1.0s!",
+    "[Time: 7h 0m 28s] ENTERING Challenge IC 6 Lv.2",
+    "[Time: 7h 0m 29s] Clear Challenge IC 6 Lv.2 in 1.0s!",
+    "[Time: 7h 0m 57s] Broke Infinity!",
+    "[Time: 7h 2m 42s] ENTERING Challenge IC 10 Lv.1",
+    "[Time: 7h 14m 58s] Clear Challenge IC 10 Lv.1 in 736.0s!",
+    "[Time: 7h 25m 40s] ENTERING Challenge IC 2 Lv.3",
+    "[Time: 7h 25m 41s] Clear Challenge IC 2 Lv.3 in 1.0s!",
+    "[Time: 7h 25m 41s] ENTERING Challenge IC 3 Lv.3",
+    "[Time: 7h 25m 42s] Clear Challenge IC 3 Lv.3 in 1.0s!",
+    "[Time: 7h 52m 22s] ENTERING Challenge IC 9 Lv.1",
+    "[Time: 7h 52m 23s] Clear Challenge IC 9 Lv.1 in 1.0s!",
+    "[Time: 7h 52m 23s] ENTERING Challenge IC 4 Lv.2",
+    "[Time: 7h 52m 23s] Clear Challenge IC 4 Lv.2 in 0.5s!",
+    "[Time: 7h 52m 23s] ENTERING Challenge IC 5 Lv.3",
+    "[Time: 7h 52m 24s] Clear Challenge IC 5 Lv.3 in 1.0s!",
+    "[Time: 11h 28m 44s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 11h 43m 45s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 11h 43m 45s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 11h 58m 45s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 11h 58m 45s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 12h 13m 46s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 12h 13m 46s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 12h 28m 46s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 12h 28m 46s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 12h 43m 47s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 12h 43m 47s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 12h 58m 47s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 12h 58m 47s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 13h 13m 48s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 13h 13m 48s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 13h 28m 48s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 13h 28m 48s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 13h 43m 49s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 13h 43m 49s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 13h 58m 49s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 13h 58m 49s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 14h 13m 50s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 14h 13m 50s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 14h 28m 50s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 14h 28m 50s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 14h 43m 51s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 14h 43m 51s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 14h 58m 51s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 14h 58m 51s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 15h 13m 52s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 15h 13m 52s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 15h 28m 52s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 15h 28m 52s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 15h 43m 53s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 15h 43m 53s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 15h 58m 53s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 15h 58m 53s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 16h 13m 54s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 16h 13m 54s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 16h 28m 54s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 16h 28m 54s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 16h 43m 55s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 16h 43m 55s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 16h 58m 55s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 16h 58m 55s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 17h 13m 56s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 17h 13m 56s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 17h 28m 56s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 17h 28m 56s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 17h 43m 57s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 17h 43m 57s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 17h 58m 57s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 17h 58m 57s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 18h 13m 58s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 18h 13m 58s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 18h 28m 58s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 18h 28m 58s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 18h 43m 59s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 18h 43m 59s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 18h 58m 59s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 18h 58m 59s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 19h 14m 0s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 19h 14m 0s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 19h 29m 0s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 19h 29m 0s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 19h 44m 1s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 19h 44m 1s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 19h 59m 1s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 19h 59m 1s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 20h 14m 2s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 20h 14m 2s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 20h 29m 2s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 20h 29m 2s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 20h 44m 3s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 20h 44m 3s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 20h 59m 3s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 20h 59m 3s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 21h 14m 4s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 21h 14m 4s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 21h 29m 4s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 21h 29m 4s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 21h 44m 5s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 21h 44m 5s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 21h 59m 5s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 21h 59m 5s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 22h 14m 6s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 22h 14m 6s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 22h 29m 6s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 22h 29m 6s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 22h 44m 7s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 22h 44m 7s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 22h 59m 7s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 22h 59m 7s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 23h 14m 8s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 23h 14m 8s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 23h 29m 8s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 23h 29m 8s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 23h 44m 9s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 23h 44m 9s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 23h 59m 9s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 23h 59m 9s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 24h 14m 10s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 24h 14m 10s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 24h 29m 10s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 24h 29m 10s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 24h 44m 11s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 24h 44m 11s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 24h 59m 11s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 24h 59m 11s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 25h 14m 12s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 25h 14m 12s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 25h 29m 12s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 25h 29m 12s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 25h 44m 13s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 25h 44m 13s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 25h 59m 13s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 25h 59m 13s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 26h 14m 14s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 26h 14m 14s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 26h 29m 14s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 26h 29m 14s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 26h 44m 15s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 26h 44m 15s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 26h 59m 15s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 26h 59m 15s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 27h 14m 16s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 27h 14m 16s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 27h 29m 16s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 27h 29m 16s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 27h 44m 17s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 27h 44m 17s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 27h 59m 17s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 27h 59m 17s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 28h 14m 18s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 28h 14m 18s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 28h 29m 18s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 28h 29m 18s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 28h 44m 19s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 28h 44m 19s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 28h 59m 19s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 28h 59m 19s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 29h 14m 20s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 29h 14m 20s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 29h 29m 20s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 29h 29m 20s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 29h 44m 21s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 29h 44m 21s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 29h 59m 21s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 29h 59m 21s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 30h 14m 22s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 30h 14m 22s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 30h 29m 22s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 30h 29m 22s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 30h 44m 23s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 30h 44m 23s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 30h 59m 23s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 30h 59m 23s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 31h 14m 24s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 31h 14m 24s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 31h 29m 24s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 31h 29m 24s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 31h 44m 25s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 31h 44m 25s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 31h 59m 25s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 31h 59m 25s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 32h 14m 26s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 32h 14m 26s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 32h 29m 26s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 32h 29m 26s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 32h 44m 27s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 32h 44m 27s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 32h 59m 27s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 32h 59m 27s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 33h 14m 28s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 33h 14m 28s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 33h 29m 28s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 33h 29m 28s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 33h 44m 29s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 33h 44m 29s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 33h 59m 29s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 33h 59m 29s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 34h 14m 30s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 34h 14m 30s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 34h 29m 30s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 34h 29m 30s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 34h 44m 31s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 34h 44m 31s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 34h 59m 31s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 34h 59m 31s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 35h 14m 32s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 35h 14m 32s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 35h 29m 32s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 35h 29m 32s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 35h 44m 33s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 35h 44m 33s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 35h 59m 33s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 35h 59m 33s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 36h 14m 34s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 36h 14m 34s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 36h 29m 34s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 36h 29m 34s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 36h 44m 35s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 36h 44m 35s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 36h 59m 35s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 36h 59m 35s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 37h 14m 36s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 37h 14m 36s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 37h 29m 36s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 37h 29m 36s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 37h 44m 37s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 37h 44m 37s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 37h 59m 37s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 37h 59m 37s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 38h 14m 38s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 38h 14m 38s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 38h 29m 38s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 38h 29m 38s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 38h 44m 39s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 38h 44m 39s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 38h 59m 39s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 38h 59m 39s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 39h 14m 40s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 39h 14m 40s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 39h 29m 40s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 39h 29m 40s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 39h 44m 41s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 39h 44m 41s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 39h 59m 41s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 39h 59m 41s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 40h 14m 42s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 40h 14m 42s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 40h 29m 42s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 40h 29m 42s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 40h 44m 43s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 40h 44m 43s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 40h 59m 43s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 40h 59m 43s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 41h 14m 44s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 41h 14m 44s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 41h 29m 44s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 41h 29m 44s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 41h 44m 45s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 41h 44m 45s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 41h 59m 45s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 41h 59m 45s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 42h 14m 46s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 42h 14m 46s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 42h 29m 46s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 42h 29m 46s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 42h 44m 47s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 42h 44m 47s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 42h 59m 47s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 42h 59m 47s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 43h 14m 48s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 43h 14m 48s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 43h 29m 48s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 43h 29m 48s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 43h 44m 49s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 43h 44m 49s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 43h 59m 49s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 43h 59m 49s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 44h 14m 50s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 44h 14m 50s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 44h 29m 50s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 44h 29m 50s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 44h 44m 51s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 44h 44m 51s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 44h 59m 51s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 44h 59m 51s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 45h 14m 52s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 45h 14m 52s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 45h 29m 52s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 45h 29m 52s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 45h 44m 53s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 45h 44m 53s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 45h 59m 53s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 45h 59m 53s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 46h 14m 54s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 46h 14m 54s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 46h 29m 54s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 46h 29m 54s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 46h 44m 55s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 46h 44m 55s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 46h 59m 55s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 46h 59m 55s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 47h 14m 56s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 47h 14m 56s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 47h 29m 56s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 47h 29m 56s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 47h 44m 57s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 47h 44m 57s] ENTERING Challenge IC 10 Lv.2",
+    "[Time: 47h 59m 57s] ABORTED Challenge IC 10 Lv.2 (Stalled for 15 mins)",
+    "[Time: 47h 59m 57s] ENTERING Challenge IC 10 Lv.2"
+  ]
+}

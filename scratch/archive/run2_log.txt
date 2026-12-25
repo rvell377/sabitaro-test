@@ -1,0 +1,543 @@
+﻿[t=1s (0.0h)] P=9.7 | mass=0.30g (raw=13.2) | sac=10^0.0 | IP=-(e^Infinity)NaN | D0=0.9 | D7=-(e^Infinity)NaN
+[t=2s (0.0h)] P=20.9 | mass=0.56g (raw=11.7) | sac=10^0.0 | IP=-(e^Infinity)NaN | D0=15.6 | D7=-(e^Infinity)NaN
+[t=3s (0.0h)] P=11.0 | mass=0.79g (raw=10.3) | sac=10^6.2 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=0.3
+[t=4s (0.0h)] P=11.0 | mass=1.00g (raw=9.0) | sac=10^10.9 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=0.6
+[t=5s (0.0h)] P=11.0 | mass=1.18g (raw=7.8) | sac=10^21.0 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.0
+[t=6s (0.0h)] P=11.0 | mass=1.33g (raw=6.7) | sac=10^35.2 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.3
+[t=7s (0.0h)] P=11.0 | mass=1.46g (raw=5.5) | sac=10^51.8 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=8s (0.0h)] P=11.0 | mass=1.57g (raw=4.4) | sac=10^69.4 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=9s (0.0h)] P=11.0 | mass=1.65g (raw=3.3) | sac=10^75.5 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=10s (0.0h)] P=11.0 | mass=1.71g (raw=2.2) | sac=10^77.5 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=11s (0.0h)] P=11.0 | mass=1.75g (raw=1.1) | sac=10^78.4 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=12s (0.0h)] P=11.0 | mass=1.77g (raw=0.1) | sac=10^78.9 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=13s (0.0h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^78.9 | IP=-(e^Infinity)NaN | D0=396.6 | D7=1.5
+[t=14s (0.0h)] P=307.9 | mass=1.77g (raw=0.0) | sac=10^78.9 | IP=-(e^Infinity)NaN | D0=396.6 | D7=1.5
+[t=15s (0.0h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^78.9 | IP=-(e^Infinity)NaN | D0=396.6 | D7=1.5
+[t=16s (0.0h)] P=307.2 | mass=1.77g (raw=0.0) | sac=10^78.9 | IP=-(e^Infinity)NaN | D0=396.6 | D7=1.5
+[t=17s (0.0h)] P=307.7 | mass=1.77g (raw=0.0) | sac=10^78.9 | IP=-(e^Infinity)NaN | D0=396.6 | D7=1.5
+[t=18s (0.0h)] P=308.2 | mass=1.77g (raw=0.0) | sac=10^78.9 | IP=-(e^Infinity)NaN | D0=396.6 | D7=1.5
+[t=19s (0.0h)] P=11.0 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=-(e^Infinity)NaN
+[t=20s (0.0h)] P=9.8 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=-0.4 | D0=0.9 | D7=-(e^Infinity)NaN
+[t=21s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^5.9 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=0.3
+[t=22s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^15.9 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=0.8
+[t=23s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^36.5 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=1.3
+[t=24s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^58.1 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=1.5
+[t=25s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^77.4 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=1.5
+[t=26s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^82.3 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=1.5
+[t=27s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^83.9 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=1.5
+[t=28s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^84.6 | IP=-0.4 | D0=-(e^Infinity)NaN | D7=1.5
+[t=29s (0.0h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^84.6 | IP=-0.4 | D0=425.1 | D7=1.5
+[t=30s (0.0h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^84.6 | IP=-0.4 | D0=425.1 | D7=1.5
+[t=31s (0.0h)] P=308.1 | mass=1.77g (raw=0.0) | sac=10^84.6 | IP=-0.4 | D0=425.1 | D7=1.5
+[t=32s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=-(e^Infinity)NaN
+[t=33s (0.0h)] P=14.5 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=-(e^Infinity)NaN | D0=1.1 | D7=-(e^Infinity)NaN
+[t=34s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^9.8 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=0.6
+[t=35s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^28.4 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.2
+[t=36s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^51.5 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=37s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^78.0 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=38s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^86.0 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=39s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^88.4 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=40s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^89.3 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=41s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^89.9 | IP=-(e^Infinity)NaN | D0=-(e^Infinity)NaN | D7=1.5
+[t=42s (0.0h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^89.9 | IP=-(e^Infinity)NaN | D0=451.2 | D7=1.5
+[t=43s (0.0h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^89.9 | IP=-(e^Infinity)NaN | D0=451.2 | D7=1.5
+[t=44s (0.0h)] P=307.8 | mass=1.77g (raw=0.0) | sac=10^89.9 | IP=-(e^Infinity)NaN | D0=451.2 | D7=1.5
+[t=45s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=0.6 | D0=-(e^Infinity)NaN | D7=-(e^Infinity)NaN
+[t=46s (0.0h)] P=14.5 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=0.6 | D0=1.1 | D7=-(e^Infinity)NaN
+[t=47s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^9.8 | IP=0.6 | D0=-(e^Infinity)NaN | D7=0.6
+[t=48s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^28.4 | IP=0.6 | D0=-(e^Infinity)NaN | D7=1.2
+[t=49s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^51.5 | IP=0.6 | D0=-(e^Infinity)NaN | D7=1.5
+[t=50s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^78.0 | IP=0.6 | D0=-(e^Infinity)NaN | D7=1.5
+[t=51s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^86.0 | IP=0.6 | D0=-(e^Infinity)NaN | D7=1.5
+[t=52s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^88.4 | IP=0.6 | D0=-(e^Infinity)NaN | D7=1.5
+[t=53s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^89.3 | IP=0.6 | D0=-(e^Infinity)NaN | D7=1.5
+[t=54s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^89.9 | IP=0.6 | D0=-(e^Infinity)NaN | D7=1.5
+[t=55s (0.0h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^89.9 | IP=0.6 | D0=451.2 | D7=1.5
+[t=56s (0.0h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^89.9 | IP=0.6 | D0=451.2 | D7=1.5
+[t=57s (0.0h)] P=307.8 | mass=1.77g (raw=0.0) | sac=10^89.9 | IP=0.6 | D0=451.2 | D7=1.5
+[t=58s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=0.9 | D0=-(e^Infinity)NaN | D7=-(e^Infinity)NaN
+[t=59s (0.0h)] P=14.5 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=0.9 | D0=1.1 | D7=-(e^Infinity)NaN
+[t=60s (0.0h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^9.8 | IP=0.9 | D0=-(e^Infinity)NaN | D7=0.6
+[t=300s (0.1h)] P=14.5 | mass=1.77g (raw=0.0) | sac=10^0.0 | IP=2.4 | D0=1.1 | D7=-(e^Infinity)NaN
+[t=600s] ｩｸ Sacrifice executed! SacMult = 10^75.5
+[t=600s (0.2h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^75.5 | IP=2.2 | D0=-(e^Infinity)NaN | D7=1.5
+[t=900s] ｩｸ Sacrifice executed! SacMult = 10^43.6
+[t=900s (0.3h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^43.6 | IP=2.9 | D0=-(e^Infinity)NaN | D7=1.4
+[t=1200s (0.3h)] P=308.0 | mass=1.77g (raw=0.0) | sac=10^65.7 | IP=2.6 | D0=330.7 | D7=1.5
+[t=1500s (0.4h)] P=307.1 | mass=1.77g (raw=0.0) | sac=10^66.5 | IP=2.9 | D0=334.5 | D7=1.5
+[t=1800s (0.5h)] P=307.6 | mass=1.77g (raw=0.0) | sac=10^70.1 | IP=3.1 | D0=352.5 | D7=1.5
+[t=1909s] 血 INFINITY BROKEN!
+[t=1914s] 笞費ｸ・Starting IC1 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC1 t=1915s] P=14.63, D0_cnt=1.08, D0_mult=27.26, D7_cnt=-(e^Infinity)NaN, D7_mult=27.18
+[t=1916s] 醇 IC1 Lv.1 Cleared! (Reached P=149.8 / goal=16.0, sac=10^0.0, IP=4.3)
+[t=1916s] 笞費ｸ・Starting IC1 (Current Lv.1/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC1 t=1917s] P=14.63, D0_cnt=1.08, D0_mult=27.26, D7_cnt=-(e^Infinity)NaN, D7_mult=27.18
+[t=1918s] 醇 IC1 Lv.2 Cleared! (Reached P=149.8 / goal=50.0, sac=10^0.0, IP=4.3)
+[t=1918s] 笞費ｸ・Starting IC1 (Current Lv.2/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC1 t=1919s] P=14.63, D0_cnt=1.08, D0_mult=27.26, D7_cnt=-(e^Infinity)NaN, D7_mult=27.18
+[t=1920s] 醇 IC1 Lv.3 Cleared! (Reached P=149.8 / goal=100.0, sac=10^0.0, IP=4.3)
+[t=1920s] 笞費ｸ・Starting IC1 (Current Lv.3/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC1 t=1921s] P=14.63, D0_cnt=1.08, D0_mult=27.26, D7_cnt=-(e^Infinity)NaN, D7_mult=27.18
+  [IC1 t=1922s] P=149.85, D0_cnt=123.41, D0_mult=27.91, D7_cnt=1.11, D7_mult=23.75
+[t=1923s] 醇 IC1 Lv.4 Cleared! (Reached P=231.9 / goal=160.0, sac=10^24.7, IP=4.3)
+[t=1923s] 笞費ｸ・Starting IC1 (Current Lv.4/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC1 t=1924s] P=14.63, D0_cnt=1.08, D0_mult=27.26, D7_cnt=-(e^Infinity)NaN, D7_mult=27.18
+  [IC1 t=1925s] P=149.82, D0_cnt=123.20, D0_mult=27.92, D7_cnt=1.11, D7_mult=23.75
+  [IC1 t=1926s] P=231.44, D0_cnt=204.40, D0_mult=22.76, D7_cnt=1.34, D7_mult=42.86
+[t=1927s] 醇 IC1 Lv.5 Cleared! (Reached P=250.8 / goal=240.0, sac=10^40.9, IP=4.3)
+[t=1927s] 笞費ｸ・Starting IC1 (Current Lv.5/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC1 t=1928s] P=14.63, D0_cnt=1.08, D0_mult=27.26, D7_cnt=-(e^Infinity)NaN, D7_mult=27.18
+  [IC1 t=1929s] P=149.82, D0_cnt=123.20, D0_mult=27.92, D7_cnt=1.11, D7_mult=23.75
+  [IC1 t=1930s] P=231.44, D0_cnt=204.40, D0_mult=22.76, D7_cnt=1.34, D7_mult=42.86
+  [IC1 t=1931s] P=250.76, D0_cnt=222.82, D0_mult=21.08, D7_cnt=1.38, D7_mult=236.96
+  [IC1 t=1932s] P=254.30, D0_cnt=226.92, D0_mult=21.04, D7_cnt=1.40, D7_mult=240.49
+  [IC1 t=1933s] P=255.92, D0_cnt=228.14, D0_mult=20.91, D7_cnt=1.40, D7_mult=242.11
+  [IC1 t=1934s] P=256.00, D0_cnt=255.17, D0_mult=0.13, D7_cnt=1.40, D7_mult=242.19
+  [IC1 t=1935s] P=262.18, D0_cnt=234.99, D0_mult=20.63, D7_cnt=1.40, D7_mult=248.37
+  [IC1 t=1936s] P=262.26, D0_cnt=261.43, D0_mult=0.13, D7_cnt=1.40, D7_mult=248.45
+  [IC1 t=1937s] P=264.78, D0_cnt=236.84, D0_mult=20.43, D7_cnt=1.41, D7_mult=250.96
+  [IC1 t=1938s] P=264.86, D0_cnt=264.03, D0_mult=0.13, D7_cnt=1.41, D7_mult=251.04
+  [IC1 t=1939s] P=266.07, D0_cnt=237.78, D0_mult=20.34, D7_cnt=1.41, D7_mult=252.25
+  [IC1 t=1940s] P=266.15, D0_cnt=265.32, D0_mult=0.13, D7_cnt=1.41, D7_mult=252.33
+  [IC1 t=1941s] P=265.05, D0_cnt=265.67, D0_mult=-1.31, D7_cnt=1.41, D7_mult=251.22
+  [IC1 t=1942s] P=265.14, D0_cnt=265.68, D0_mult=-1.24, D7_cnt=1.41, D7_mult=251.31
+  [IC1 t=1943s] P=265.22, D0_cnt=265.71, D0_mult=-1.18, D7_cnt=1.41, D7_mult=251.39
+  [IC1 t=1944s] P=265.30, D0_cnt=265.73, D0_mult=-1.12, D7_cnt=1.41, D7_mult=251.48
+  [IC1 t=1945s] P=265.39, D0_cnt=265.76, D0_mult=-1.07, D7_cnt=1.41, D7_mult=251.56
+  [IC1 t=1946s] P=265.47, D0_cnt=265.79, D0_mult=-1.02, D7_cnt=1.41, D7_mult=251.64
+  [IC1 t=1947s] P=265.56, D0_cnt=265.83, D0_mult=-0.97, D7_cnt=1.41, D7_mult=251.73
+  [IC1 t=1948s] P=265.64, D0_cnt=265.87, D0_mult=-0.93, D7_cnt=1.41, D7_mult=251.81
+  [IC1 t=1949s] P=265.72, D0_cnt=265.91, D0_mult=-0.89, D7_cnt=1.41, D7_mult=251.90
+  [IC1 t=1950s] P=265.81, D0_cnt=265.96, D0_mult=-0.85, D7_cnt=1.41, D7_mult=251.98
+  [IC1 t=1951s] P=265.89, D0_cnt=266.01, D0_mult=-0.82, D7_cnt=1.41, D7_mult=252.06
+  [IC1 t=1952s] P=265.97, D0_cnt=266.07, D0_mult=-0.79, D7_cnt=1.41, D7_mult=252.15
+  [IC1 t=1953s] P=266.06, D0_cnt=266.13, D0_mult=-0.77, D7_cnt=1.41, D7_mult=252.23
+  [IC1 t=1954s] P=266.14, D0_cnt=266.19, D0_mult=-0.75, D7_cnt=1.41, D7_mult=252.31
+  [IC1 t=1955s] P=264.95, D0_cnt=266.26, D0_mult=-1.99, D7_cnt=1.41, D7_mult=251.12
+  [IC1 t=1956s] P=265.04, D0_cnt=266.26, D0_mult=-1.91, D7_cnt=1.41, D7_mult=251.21
+  [IC1 t=1957s] P=265.12, D0_cnt=266.26, D0_mult=-1.83, D7_cnt=1.41, D7_mult=251.30
+[t=1958s] 笞・・IC1 aborted (timeout, cooldown 1h)
+[t=1958s] 笞費ｸ・Starting IC2 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC2 t=1959s] P=14.50, D0_cnt=1.08, D0_mult=27.79, D7_cnt=-(e^Infinity)NaN, D7_mult=27.71
+[t=1960s] 醇 IC2 Lv.1 Cleared! (Reached P=152.8 / goal=25.0, sac=10^0.0, IP=4.3)
+[t=1960s] 笞費ｸ・Starting IC2 (Current Lv.1/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC2 t=1961s] P=14.50, D0_cnt=1.08, D0_mult=28.10, D7_cnt=-(e^Infinity)NaN, D7_mult=28.02
+[t=1962s] 醇 IC2 Lv.2 Cleared! (Reached P=155.0 / goal=65.0, sac=10^0.0, IP=4.3)
+[t=1962s] 笞費ｸ・Starting IC2 (Current Lv.2/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC2 t=1963s] P=14.50, D0_cnt=1.08, D0_mult=28.52, D7_cnt=-(e^Infinity)NaN, D7_mult=28.44
+[t=1964s] 醇 IC2 Lv.3 Cleared! (Reached P=156.8 / goal=120.0, sac=10^0.0, IP=4.3)
+[t=1964s] 笞費ｸ・Starting IC2 (Current Lv.3/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC2 t=1965s] P=14.50, D0_cnt=1.08, D0_mult=29.15, D7_cnt=-(e^Infinity)NaN, D7_mult=29.07
+  [IC2 t=1966s] P=160.76, D0_cnt=132.33, D0_mult=35.59, D7_cnt=1.15, D7_mult=31.13
+[t=1967s] 醇 IC2 Lv.4 Cleared! (Reached P=300.9 / goal=200.0, sac=10^26.5, IP=4.3)
+[t=1967s] 笞費ｸ・Starting IC2 (Current Lv.4/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC2 t=1968s] P=14.50, D0_cnt=1.08, D0_mult=29.89, D7_cnt=-(e^Infinity)NaN, D7_mult=29.81
+  [IC2 t=1969s] P=165.51, D0_cnt=136.00, D0_mult=36.36, D7_cnt=1.15, D7_mult=31.61
+[t=1970s] 醇 IC2 Lv.5 Cleared! (Reached P=309.4 / goal=308.0, sac=10^27.2, IP=4.3)
+[t=1970s] 笞費ｸ・Starting IC2 (Current Lv.5/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC2 t=1971s] P=14.50, D0_cnt=1.08, D0_mult=29.89, D7_cnt=-(e^Infinity)NaN, D7_mult=29.81
+  [IC2 t=1972s] P=165.51, D0_cnt=136.00, D0_mult=36.36, D7_cnt=1.15, D7_mult=31.61
+  [IC2 t=1973s] P=309.42, D0_cnt=272.70, D0_mult=33.87, D7_cnt=1.49, D7_mult=55.04
+  [IC2 t=1974s] P=400.71, D0_cnt=357.04, D0_mult=35.16, D7_cnt=1.61, D7_mult=84.01
+  [IC2 t=1975s] P=471.48, D0_cnt=420.35, D0_mult=34.56, D7_cnt=1.69, D7_mult=98.95
+[t=1976s] 醇 IC2 Lv.6 Cleared! (Reached P=515.4 / goal=500.0, sac=10^84.1, IP=4.3)
+[t=1976s] 笞費ｸ・Starting IC2 (Current Lv.6/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC2 t=1977s] P=14.50, D0_cnt=1.08, D0_mult=32.40, D7_cnt=-(e^Infinity)NaN, D7_mult=32.33
+  [IC2 t=1978s] P=180.63, D0_cnt=148.59, D0_mult=38.32, D7_cnt=1.20, D7_mult=33.27
+  [IC2 t=1979s] P=336.77, D0_cnt=297.95, D0_mult=39.10, D7_cnt=1.53, D7_mult=62.16
+  [IC2 t=1980s] P=450.13, D0_cnt=400.75, D0_mult=36.59, D7_cnt=1.66, D7_mult=89.47
+  [IC2 t=1981s] P=521.81, D0_cnt=465.96, D0_mult=35.93, D7_cnt=1.74, D7_mult=108.62
+  [IC2 t=1982s] P=568.04, D0_cnt=507.94, D0_mult=34.97, D7_cnt=1.78, D7_mult=120.66
+  [IC2 t=1983s] P=596.63, D0_cnt=534.21, D0_mult=34.22, D7_cnt=1.81, D7_mult=128.14
+  [IC2 t=1984s] P=611.56, D0_cnt=549.32, D0_mult=33.92, D7_cnt=1.82, D7_mult=132.95
+  [IC2 t=1985s] P=632.19, D0_cnt=569.26, D0_mult=33.16, D7_cnt=1.83, D7_mult=146.82
+  [IC2 t=1986s] P=644.02, D0_cnt=579.53, D0_mult=32.44, D7_cnt=1.84, D7_mult=150.55
+  [IC2 t=1987s] P=648.13, D0_cnt=583.30, D0_mult=31.88, D7_cnt=1.85, D7_mult=152.71
+  [IC2 t=1988s] P=647.97, D0_cnt=583.21, D0_mult=31.44, D7_cnt=1.85, D7_mult=153.17
+  [IC2 t=1989s] P=647.97, D0_cnt=583.21, D0_mult=30.96, D7_cnt=1.85, D7_mult=152.69
+  [IC2 t=1990s] P=647.97, D0_cnt=583.21, D0_mult=30.43, D7_cnt=1.85, D7_mult=152.16
+  [IC2 t=1991s] P=647.97, D0_cnt=583.21, D0_mult=29.85, D7_cnt=1.85, D7_mult=151.59
+  [IC2 t=1992s] P=647.97, D0_cnt=583.21, D0_mult=29.23, D7_cnt=1.85, D7_mult=150.97
+  [IC2 t=1993s] P=647.97, D0_cnt=583.21, D0_mult=28.57, D7_cnt=1.85, D7_mult=150.31
+  [IC2 t=1994s] P=647.97, D0_cnt=583.21, D0_mult=27.86, D7_cnt=1.85, D7_mult=149.60
+  [IC2 t=1995s] P=647.97, D0_cnt=583.21, D0_mult=27.11, D7_cnt=1.85, D7_mult=148.85
+  [IC2 t=1996s] P=647.97, D0_cnt=583.21, D0_mult=26.32, D7_cnt=1.85, D7_mult=148.06
+  [IC2 t=1997s] P=647.97, D0_cnt=583.21, D0_mult=25.48, D7_cnt=1.85, D7_mult=147.22
+  [IC2 t=1998s] P=647.97, D0_cnt=583.21, D0_mult=24.60, D7_cnt=1.85, D7_mult=146.34
+  [IC2 t=1999s] P=647.97, D0_cnt=583.21, D0_mult=23.68, D7_cnt=1.85, D7_mult=145.42
+  [IC2 t=2000s] P=647.97, D0_cnt=583.21, D0_mult=22.72, D7_cnt=1.85, D7_mult=144.46
+  [IC2 t=2001s] P=647.97, D0_cnt=583.21, D0_mult=21.72, D7_cnt=1.85, D7_mult=143.45
+  [IC2 t=2002s] P=647.97, D0_cnt=583.21, D0_mult=20.67, D7_cnt=1.85, D7_mult=142.40
+  [IC2 t=2003s] P=647.97, D0_cnt=583.21, D0_mult=19.58, D7_cnt=1.85, D7_mult=141.32
+  [IC2 t=2004s] P=647.97, D0_cnt=583.21, D0_mult=18.45, D7_cnt=1.85, D7_mult=140.18
+  [IC2 t=2005s] P=647.97, D0_cnt=583.21, D0_mult=17.27, D7_cnt=1.85, D7_mult=139.01
+  [IC2 t=2006s] P=647.97, D0_cnt=583.21, D0_mult=16.06, D7_cnt=1.85, D7_mult=137.80
+[t=2007s] 笞・・IC2 aborted (timeout, cooldown 1h)
+[t=2007s] 笞費ｸ・Starting IC3 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC3 t=2008s] P=14.72, D0_cnt=1.08, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=32.35
+[t=2009s] 醇 IC3 Lv.1 Cleared! (Reached P=121.8 / goal=20.0, sac=10^0.0, IP=4.3)
+[t=2009s] 笞費ｸ・Starting IC3 (Current Lv.1/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC3 t=2010s] P=14.72, D0_cnt=1.08, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=32.35
+[t=2011s] 醇 IC3 Lv.2 Cleared! (Reached P=121.8 / goal=60.0, sac=10^0.0, IP=4.3)
+[t=2011s] 笞費ｸ・Starting IC3 (Current Lv.2/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC3 t=2012s] P=14.72, D0_cnt=1.08, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=32.35
+[t=2013s] 醇 IC3 Lv.3 Cleared! (Reached P=121.8 / goal=110.0, sac=10^0.0, IP=4.3)
+[t=2013s] 笞費ｸ・Starting IC3 (Current Lv.3/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC3 t=2014s] P=14.72, D0_cnt=1.08, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=32.35
+  [IC3 t=2015s] P=121.83, D0_cnt=90.03, D0_mult=40.19, D7_cnt=-(e^Infinity)NaN, D7_mult=36.34
+  [IC3 t=2016s] P=145.77, D0_cnt=105.95, D0_mult=39.69, D7_cnt=-(e^Infinity)NaN, D7_mult=35.23
+  [IC3 t=2017s] P=146.05, D0_cnt=106.02, D0_mult=39.69, D7_cnt=-(e^Infinity)NaN, D7_mult=35.24
+  [IC3 t=2018s] P=145.46, D0_cnt=106.10, D0_mult=39.80, D7_cnt=-(e^Infinity)NaN, D7_mult=35.35
+  [IC3 t=2019s] P=146.15, D0_cnt=106.21, D0_mult=39.77, D7_cnt=-(e^Infinity)NaN, D7_mult=35.31
+  [IC3 t=2020s] P=144.93, D0_cnt=106.30, D0_mult=39.93, D7_cnt=-(e^Infinity)NaN, D7_mult=35.47
+  [IC3 t=2021s] P=146.41, D0_cnt=106.43, D0_mult=39.81, D7_cnt=-(e^Infinity)NaN, D7_mult=35.35
+  [IC3 t=2022s] P=146.32, D0_cnt=106.52, D0_mult=39.84, D7_cnt=-(e^Infinity)NaN, D7_mult=35.39
+  [IC3 t=2023s] P=146.29, D0_cnt=106.61, D0_mult=39.91, D7_cnt=-(e^Infinity)NaN, D7_mult=35.46
+  [IC3 t=2024s] P=146.82, D0_cnt=106.72, D0_mult=39.88, D7_cnt=-(e^Infinity)NaN, D7_mult=35.42
+  [IC3 t=2025s] P=147.08, D0_cnt=106.81, D0_mult=39.87, D7_cnt=-(e^Infinity)NaN, D7_mult=35.41
+  [IC3 t=2026s] P=147.26, D0_cnt=106.90, D0_mult=39.87, D7_cnt=-(e^Infinity)NaN, D7_mult=35.41
+  [IC3 t=2027s] P=146.51, D0_cnt=106.98, D0_mult=40.01, D7_cnt=-(e^Infinity)NaN, D7_mult=35.55
+  [IC3 t=2028s] P=147.22, D0_cnt=107.09, D0_mult=39.95, D7_cnt=-(e^Infinity)NaN, D7_mult=35.49
+  [IC3 t=2029s] P=146.40, D0_cnt=107.17, D0_mult=40.04, D7_cnt=-(e^Infinity)NaN, D7_mult=35.59
+  [IC3 t=2030s] P=147.39, D0_cnt=107.27, D0_mult=39.96, D7_cnt=-(e^Infinity)NaN, D7_mult=35.50
+  [IC3 t=2031s] P=147.66, D0_cnt=107.35, D0_mult=39.94, D7_cnt=-(e^Infinity)NaN, D7_mult=35.48
+  [IC3 t=2032s] P=147.85, D0_cnt=107.42, D0_mult=39.93, D7_cnt=-(e^Infinity)NaN, D7_mult=35.47
+  [IC3 t=2033s] P=147.15, D0_cnt=107.48, D0_mult=40.01, D7_cnt=-(e^Infinity)NaN, D7_mult=35.55
+  [IC3 t=2034s] P=147.73, D0_cnt=107.56, D0_mult=39.96, D7_cnt=-(e^Infinity)NaN, D7_mult=35.51
+  [IC3 t=2035s] P=147.98, D0_cnt=107.62, D0_mult=39.95, D7_cnt=-(e^Infinity)NaN, D7_mult=35.49
+  [IC3 t=2036s] P=147.45, D0_cnt=107.68, D0_mult=40.01, D7_cnt=-(e^Infinity)NaN, D7_mult=35.55
+  [IC3 t=2037s] P=147.98, D0_cnt=107.80, D0_mult=39.97, D7_cnt=-(e^Infinity)NaN, D7_mult=35.51
+  [IC3 t=2038s] P=147.15, D0_cnt=107.89, D0_mult=40.10, D7_cnt=-(e^Infinity)NaN, D7_mult=35.64
+  [IC3 t=2039s] P=148.17, D0_cnt=108.00, D0_mult=40.01, D7_cnt=-(e^Infinity)NaN, D7_mult=35.55
+  [IC3 t=2040s] P=148.44, D0_cnt=108.08, D0_mult=39.99, D7_cnt=-(e^Infinity)NaN, D7_mult=35.53
+  [IC3 t=2041s] P=148.13, D0_cnt=108.14, D0_mult=40.31, D7_cnt=-(e^Infinity)NaN, D7_mult=35.57
+  [IC3 t=2042s] P=148.69, D0_cnt=108.21, D0_mult=40.26, D7_cnt=-(e^Infinity)NaN, D7_mult=35.52
+  [IC3 t=2043s] P=148.93, D0_cnt=108.27, D0_mult=40.24, D7_cnt=-(e^Infinity)NaN, D7_mult=35.50
+[t=2044s] 笞・・IC3 aborted (timeout, cooldown 1h)
+[t=2044s] 笞費ｸ・Starting IC4 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC4 t=2045s] P=14.90, D0_cnt=1.08, D0_mult=32.44, D7_cnt=-(e^Infinity)NaN, D7_mult=32.36
+[t=2046s] 醇 IC4 Lv.1 Cleared! (Reached P=33.2 / goal=16.0, sac=10^0.0, IP=4.3)
+[t=2046s] 笞費ｸ・Starting IC4 (Current Lv.1/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC4 t=2047s] P=14.90, D0_cnt=1.08, D0_mult=32.44, D7_cnt=-(e^Infinity)NaN, D7_mult=32.36
+  [IC4 t=2048s] P=33.24, D0_cnt=1.45, D0_mult=34.89, D7_cnt=-(e^Infinity)NaN, D7_mult=33.59
+  [IC4 t=2049s] P=34.99, D0_cnt=1.49, D0_mult=35.29, D7_cnt=-(e^Infinity)NaN, D7_mult=33.71
+  [IC4 t=2050s] P=36.73, D0_cnt=1.49, D0_mult=35.38, D7_cnt=-(e^Infinity)NaN, D7_mult=33.78
+  [IC4 t=2051s] P=36.50, D0_cnt=1.49, D0_mult=35.42, D7_cnt=-(e^Infinity)NaN, D7_mult=33.82
+  [IC4 t=2052s] P=37.07, D0_cnt=1.49, D0_mult=35.45, D7_cnt=-(e^Infinity)NaN, D7_mult=33.85
+  [IC4 t=2053s] P=37.33, D0_cnt=1.49, D0_mult=35.48, D7_cnt=-(e^Infinity)NaN, D7_mult=33.88
+  [IC4 t=2054s] P=36.43, D0_cnt=1.51, D0_mult=35.49, D7_cnt=-(e^Infinity)NaN, D7_mult=33.90
+  [IC4 t=2055s] P=37.13, D0_cnt=1.51, D0_mult=35.53, D7_cnt=-(e^Infinity)NaN, D7_mult=33.92
+  [IC4 t=2056s] P=37.40, D0_cnt=1.51, D0_mult=35.55, D7_cnt=-(e^Infinity)NaN, D7_mult=33.95
+  [IC4 t=2057s] P=37.57, D0_cnt=1.51, D0_mult=35.57, D7_cnt=-(e^Infinity)NaN, D7_mult=33.97
+  [IC4 t=2058s] P=37.70, D0_cnt=1.51, D0_mult=35.59, D7_cnt=-(e^Infinity)NaN, D7_mult=33.99
+  [IC4 t=2059s] P=37.80, D0_cnt=1.51, D0_mult=35.61, D7_cnt=-(e^Infinity)NaN, D7_mult=34.00
+  [IC4 t=2060s] P=37.89, D0_cnt=1.51, D0_mult=35.62, D7_cnt=-(e^Infinity)NaN, D7_mult=34.02
+  [IC4 t=2061s] P=37.96, D0_cnt=1.51, D0_mult=35.64, D7_cnt=-(e^Infinity)NaN, D7_mult=34.03
+  [IC4 t=2062s] P=36.79, D0_cnt=1.51, D0_mult=35.68, D7_cnt=-(e^Infinity)NaN, D7_mult=34.08
+  [IC4 t=2063s] P=37.35, D0_cnt=1.51, D0_mult=35.70, D7_cnt=-(e^Infinity)NaN, D7_mult=34.10
+  [IC4 t=2064s] P=37.59, D0_cnt=1.51, D0_mult=35.71, D7_cnt=-(e^Infinity)NaN, D7_mult=34.11
+  [IC4 t=2065s] P=37.75, D0_cnt=1.51, D0_mult=35.73, D7_cnt=-(e^Infinity)NaN, D7_mult=34.12
+  [IC4 t=2066s] P=37.87, D0_cnt=1.51, D0_mult=35.74, D7_cnt=-(e^Infinity)NaN, D7_mult=34.13
+  [IC4 t=2067s] P=37.97, D0_cnt=1.51, D0_mult=35.75, D7_cnt=-(e^Infinity)NaN, D7_mult=34.14
+  [IC4 t=2068s] P=38.05, D0_cnt=1.51, D0_mult=35.76, D7_cnt=-(e^Infinity)NaN, D7_mult=34.15
+  [IC4 t=2069s] P=38.12, D0_cnt=1.51, D0_mult=35.77, D7_cnt=-(e^Infinity)NaN, D7_mult=34.16
+  [IC4 t=2070s] P=38.18, D0_cnt=1.51, D0_mult=35.78, D7_cnt=-(e^Infinity)NaN, D7_mult=34.17
+  [IC4 t=2071s] P=38.24, D0_cnt=1.51, D0_mult=35.79, D7_cnt=-(e^Infinity)NaN, D7_mult=34.18
+  [IC4 t=2072s] P=38.29, D0_cnt=1.51, D0_mult=35.79, D7_cnt=-(e^Infinity)NaN, D7_mult=34.19
+  [IC4 t=2073s] P=38.33, D0_cnt=1.51, D0_mult=35.80, D7_cnt=-(e^Infinity)NaN, D7_mult=34.19
+  [IC4 t=2074s] P=38.37, D0_cnt=1.51, D0_mult=35.81, D7_cnt=-(e^Infinity)NaN, D7_mult=34.20
+  [IC4 t=2075s] P=38.41, D0_cnt=1.51, D0_mult=35.82, D7_cnt=-(e^Infinity)NaN, D7_mult=34.21
+  [IC4 t=2076s] P=38.45, D0_cnt=1.51, D0_mult=35.82, D7_cnt=-(e^Infinity)NaN, D7_mult=34.22
+[t=2077s] 笞・・IC4 aborted (timeout, cooldown 1h)
+[t=2077s] 笞費ｸ・Starting IC5 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC5 t=2078s] P=14.81, D0_cnt=0.78, D0_mult=32.24, D7_cnt=-(e^Infinity)NaN, D7_mult=32.36
+[t=2079s] 醇 IC5 Lv.1 Cleared! (Reached P=180.8 / goal=30.0, sac=10^0.0, IP=4.3)
+[t=2079s] 笞費ｸ・Starting IC5 (Current Lv.1/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC5 t=2080s] P=14.85, D0_cnt=0.78, D0_mult=32.24, D7_cnt=-(e^Infinity)NaN, D7_mult=32.36
+[t=2081s] 醇 IC5 Lv.2 Cleared! (Reached P=181.2 / goal=75.0, sac=10^0.0, IP=4.3)
+[t=2081s] 笞費ｸ・Starting IC5 (Current Lv.2/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC5 t=2082s] P=14.54, D0_cnt=0.78, D0_mult=32.23, D7_cnt=-(e^Infinity)NaN, D7_mult=32.35
+[t=2083s] 醇 IC5 Lv.3 Cleared! (Reached P=179.4 / goal=140.0, sac=10^0.0, IP=4.3)
+[t=2083s] 笞費ｸ・Starting IC5 (Current Lv.3/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC5 t=2084s] P=14.52, D0_cnt=0.85, D0_mult=32.28, D7_cnt=-(e^Infinity)NaN, D7_mult=32.39
+  [IC5 t=2085s] P=180.23, D0_cnt=149.24, D0_mult=37.01, D7_cnt=0.95, D7_mult=33.64
+[t=2086s] 醇 IC5 Lv.4 Cleared! (Reached P=343.5 / goal=220.0, sac=10^29.8, IP=4.3)
+[t=2086s] 笞費ｸ・Starting IC5 (Current Lv.4/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC5 t=2087s] P=14.44, D0_cnt=0.85, D0_mult=32.32, D7_cnt=-(e^Infinity)NaN, D7_mult=32.44
+  [IC5 t=2088s] P=181.38, D0_cnt=149.45, D0_mult=37.22, D7_cnt=0.95, D7_mult=33.84
+[t=2089s] 醇 IC5 Lv.5 Cleared! (Reached P=345.7 / goal=308.0, sac=10^29.9, IP=4.3)
+[t=2089s] 笞費ｸ・Starting IC5 (Current Lv.5/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC5 t=2090s] P=14.70, D0_cnt=0.90, D0_mult=32.37, D7_cnt=-(e^Infinity)NaN, D7_mult=32.49
+  [IC5 t=2091s] P=180.95, D0_cnt=149.72, D0_mult=38.54, D7_cnt=1.00, D7_mult=35.18
+  [IC5 t=2092s] P=353.18, D0_cnt=312.42, D0_mult=36.92, D7_cnt=1.34, D7_mult=63.00
+  [IC5 t=2093s] P=475.22, D0_cnt=422.74, D0_mult=33.19, D7_cnt=1.49, D7_mult=92.52
+[t=2094s] 醇 IC5 Lv.6 Cleared! (Reached P=551.0 / goal=480.0, sac=10^84.5, IP=4.3)
+[t=2094s] 笞費ｸ・Starting IC5 (Current Lv.6/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC5 t=2095s] P=14.85, D0_cnt=0.90, D0_mult=32.42, D7_cnt=-(e^Infinity)NaN, D7_mult=32.54
+  [IC5 t=2096s] P=182.09, D0_cnt=149.97, D0_mult=39.40, D7_cnt=1.04, D7_mult=35.75
+  [IC5 t=2097s] P=359.69, D0_cnt=317.31, D0_mult=37.12, D7_cnt=1.38, D7_mult=62.97
+  [IC5 t=2098s] P=481.44, D0_cnt=428.01, D0_mult=33.53, D7_cnt=1.53, D7_mult=93.35
+  [IC5 t=2099s] P=555.16, D0_cnt=495.73, D0_mult=30.94, D7_cnt=1.60, D7_mult=113.66
+  [IC5 t=2100s] P=599.15, D0_cnt=536.37, D0_mult=29.43, D7_cnt=1.63, D7_mult=125.95
+[t=2100s] ｩｸ Sacrifice executed! SacMult = 10^107.3
+[t=2100s (0.6h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^107.3 | IP=4.3 | D0=-(e^Infinity)NaN | D7=1.6
+  [IC5 t=2101s] P=625.64, D0_cnt=560.78, D0_mult=28.67, D7_cnt=1.65, D7_mult=133.38
+  [IC5 t=2102s] P=653.76, D0_cnt=588.45, D0_mult=28.09, D7_cnt=1.68, D7_mult=149.66
+  [IC5 t=2103s] P=676.13, D0_cnt=607.61, D0_mult=27.37, D7_cnt=1.69, D7_mult=154.90
+  [IC5 t=2104s] P=688.72, D0_cnt=619.52, D0_mult=27.02, D7_cnt=1.70, D7_mult=159.07
+  [IC5 t=2105s] P=697.12, D0_cnt=627.38, D0_mult=26.54, D7_cnt=1.71, D7_mult=161.40
+  [IC5 t=2106s] P=702.39, D0_cnt=632.03, D0_mult=26.57, D7_cnt=1.71, D7_mult=163.00
+  [IC5 t=2107s] P=704.93, D0_cnt=635.23, D0_mult=26.47, D7_cnt=1.72, D7_mult=164.00
+  [IC5 t=2108s] P=707.94, D0_cnt=637.12, D0_mult=26.35, D7_cnt=1.72, D7_mult=164.64
+  [IC5 t=2109s] P=707.94, D0_cnt=637.12, D0_mult=26.39, D7_cnt=1.72, D7_mult=164.67
+  [IC5 t=2110s] P=707.94, D0_cnt=637.12, D0_mult=26.41, D7_cnt=1.72, D7_mult=164.70
+  [IC5 t=2111s] P=707.94, D0_cnt=637.12, D0_mult=26.44, D7_cnt=1.72, D7_mult=164.72
+  [IC5 t=2112s] P=707.94, D0_cnt=637.12, D0_mult=26.46, D7_cnt=1.72, D7_mult=164.74
+  [IC5 t=2113s] P=707.94, D0_cnt=637.12, D0_mult=26.48, D7_cnt=1.72, D7_mult=164.76
+  [IC5 t=2114s] P=707.94, D0_cnt=637.12, D0_mult=26.50, D7_cnt=1.72, D7_mult=164.78
+  [IC5 t=2115s] P=707.94, D0_cnt=637.12, D0_mult=26.51, D7_cnt=1.72, D7_mult=164.79
+  [IC5 t=2116s] P=707.94, D0_cnt=637.12, D0_mult=26.53, D7_cnt=1.72, D7_mult=164.81
+  [IC5 t=2117s] P=707.94, D0_cnt=637.12, D0_mult=26.54, D7_cnt=1.72, D7_mult=164.82
+  [IC5 t=2118s] P=707.94, D0_cnt=637.12, D0_mult=26.55, D7_cnt=1.72, D7_mult=164.83
+  [IC5 t=2119s] P=707.94, D0_cnt=637.12, D0_mult=26.56, D7_cnt=1.72, D7_mult=164.85
+  [IC5 t=2120s] P=707.94, D0_cnt=637.12, D0_mult=26.58, D7_cnt=1.72, D7_mult=164.86
+  [IC5 t=2121s] P=707.94, D0_cnt=637.12, D0_mult=26.59, D7_cnt=1.72, D7_mult=164.87
+  [IC5 t=2122s] P=707.94, D0_cnt=637.12, D0_mult=26.60, D7_cnt=1.72, D7_mult=164.88
+  [IC5 t=2123s] P=707.94, D0_cnt=637.12, D0_mult=26.61, D7_cnt=1.72, D7_mult=164.89
+  [IC5 t=2124s] P=707.94, D0_cnt=637.12, D0_mult=26.62, D7_cnt=1.72, D7_mult=164.90
+[t=2125s] 笞・・IC5 aborted (timeout, cooldown 1h)
+[t=2125s] 笞費ｸ・Starting IC6 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC6 t=2126s] P=14.70, D0_cnt=1.20, D0_mult=27.82, D7_cnt=-(e^Infinity)NaN, D7_mult=27.29
+[t=2127s] 醇 IC6 Lv.1 Cleared! (Reached P=154.2 / goal=35.0, sac=10^0.0, IP=4.3)
+[t=2127s] 笞費ｸ・Starting IC6 (Current Lv.1/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC6 t=2128s] P=14.70, D0_cnt=1.20, D0_mult=27.82, D7_cnt=-(e^Infinity)NaN, D7_mult=27.29
+[t=2129s] 醇 IC6 Lv.2 Cleared! (Reached P=154.2 / goal=85.0, sac=10^0.0, IP=4.3)
+[t=2129s] 笞費ｸ・Starting IC6 (Current Lv.2/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC6 t=2130s] P=14.70, D0_cnt=1.20, D0_mult=27.82, D7_cnt=-(e^Infinity)NaN, D7_mult=27.29
+  [IC6 t=2131s] P=154.24, D0_cnt=126.89, D0_mult=37.70, D7_cnt=1.23, D7_mult=31.67
+[t=2132s] 醇 IC6 Lv.3 Cleared! (Reached P=303.5 / goal=160.0, sac=10^25.4, IP=4.3)
+[t=2132s] 笞費ｸ・Starting IC6 (Current Lv.3/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC6 t=2133s] P=14.70, D0_cnt=1.20, D0_mult=27.82, D7_cnt=-(e^Infinity)NaN, D7_mult=27.29
+  [IC6 t=2134s] P=154.24, D0_cnt=126.89, D0_mult=37.70, D7_cnt=1.23, D7_mult=31.67
+[t=2135s] 醇 IC6 Lv.4 Cleared! (Reached P=303.5 / goal=250.0, sac=10^25.4, IP=4.3)
+[t=2135s] 笞費ｸ・Starting IC6 (Current Lv.4/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC6 t=2136s] P=14.70, D0_cnt=1.20, D0_mult=27.82, D7_cnt=-(e^Infinity)NaN, D7_mult=27.29
+  [IC6 t=2137s] P=154.24, D0_cnt=126.89, D0_mult=37.70, D7_cnt=1.23, D7_mult=31.67
+  [IC6 t=2138s] P=303.48, D0_cnt=267.68, D0_mult=34.91, D7_cnt=1.60, D7_mult=289.46
+[t=2139s] 醇 IC6 Lv.5 Cleared! (Reached P=396.1 / goal=308.0, sac=10^53.5, IP=4.3)
+[t=2139s] 笞費ｸ・Starting IC6 (Current Lv.5/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC6 t=2140s] P=14.70, D0_cnt=1.20, D0_mult=25.97, D7_cnt=-(e^Infinity)NaN, D7_mult=25.78
+  [IC6 t=2141s] P=142.60, D0_cnt=119.00, D0_mult=33.47, D7_cnt=1.20, D7_mult=29.25
+  [IC6 t=2142s] P=280.14, D0_cnt=247.99, D0_mult=31.24, D7_cnt=1.57, D7_mult=266.16
+  [IC6 t=2143s] P=362.28, D0_cnt=324.64, D0_mult=33.14, D7_cnt=1.69, D7_mult=75.36
+  [IC6 t=2144s] P=422.53, D0_cnt=378.39, D0_mult=32.93, D7_cnt=1.77, D7_mult=89.36
+  [IC6 t=2145s] P=461.43, D0_cnt=413.60, D0_mult=32.37, D7_cnt=1.81, D7_mult=99.11
+  [IC6 t=2146s] P=483.19, D0_cnt=434.48, D0_mult=32.04, D7_cnt=1.84, D7_mult=105.60
+  [IC6 t=2147s] P=496.80, D0_cnt=446.82, D0_mult=31.81, D7_cnt=1.85, D7_mult=109.64
+  [IC6 t=2148s] P=505.37, D0_cnt=454.35, D0_mult=31.61, D7_cnt=1.86, D7_mult=111.83
+  [IC6 t=2149s] P=510.70, D0_cnt=458.93, D0_mult=31.61, D7_cnt=1.86, D7_mult=113.19
+  [IC6 t=2150s] P=513.36, D0_cnt=461.89, D0_mult=31.48, D7_cnt=1.86, D7_mult=114.04
+  [IC6 t=2151s] P=514.95, D0_cnt=463.53, D0_mult=31.45, D7_cnt=1.87, D7_mult=114.66
+  [IC6 t=2152s] P=514.95, D0_cnt=463.53, D0_mult=31.46, D7_cnt=1.87, D7_mult=114.67
+  [IC6 t=2153s] P=514.95, D0_cnt=463.53, D0_mult=31.46, D7_cnt=1.87, D7_mult=114.67
+  [IC6 t=2154s] P=514.95, D0_cnt=463.53, D0_mult=31.47, D7_cnt=1.87, D7_mult=114.68
+  [IC6 t=2155s] P=514.95, D0_cnt=463.53, D0_mult=31.47, D7_cnt=1.87, D7_mult=114.68
+  [IC6 t=2156s] P=514.95, D0_cnt=463.53, D0_mult=31.47, D7_cnt=1.87, D7_mult=114.69
+  [IC6 t=2157s] P=514.95, D0_cnt=463.53, D0_mult=31.48, D7_cnt=1.87, D7_mult=114.69
+  [IC6 t=2158s] P=514.95, D0_cnt=463.53, D0_mult=31.48, D7_cnt=1.87, D7_mult=114.69
+  [IC6 t=2159s] P=514.95, D0_cnt=463.53, D0_mult=31.48, D7_cnt=1.87, D7_mult=114.70
+  [IC6 t=2160s] P=514.95, D0_cnt=463.53, D0_mult=31.49, D7_cnt=1.87, D7_mult=114.70
+  [IC6 t=2161s] P=514.95, D0_cnt=463.53, D0_mult=31.49, D7_cnt=1.87, D7_mult=114.70
+  [IC6 t=2162s] P=514.95, D0_cnt=463.53, D0_mult=31.49, D7_cnt=1.87, D7_mult=114.70
+  [IC6 t=2163s] P=514.95, D0_cnt=463.53, D0_mult=31.49, D7_cnt=1.87, D7_mult=114.71
+  [IC6 t=2164s] P=514.95, D0_cnt=463.53, D0_mult=31.50, D7_cnt=1.87, D7_mult=114.71
+  [IC6 t=2165s] P=514.95, D0_cnt=463.53, D0_mult=31.50, D7_cnt=1.87, D7_mult=114.71
+  [IC6 t=2166s] P=514.95, D0_cnt=463.53, D0_mult=31.50, D7_cnt=1.87, D7_mult=114.71
+  [IC6 t=2167s] P=514.95, D0_cnt=463.53, D0_mult=31.50, D7_cnt=1.87, D7_mult=114.71
+  [IC6 t=2168s] P=514.95, D0_cnt=463.53, D0_mult=31.50, D7_cnt=1.87, D7_mult=114.72
+  [IC6 t=2169s] P=514.95, D0_cnt=463.53, D0_mult=31.51, D7_cnt=1.87, D7_mult=114.72
+[t=2170s] 笞・・IC6 aborted (timeout, cooldown 1h)
+[t=2170s] 笞費ｸ・Starting IC7 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC7 t=2171s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.53
+[t=2172s] 醇 IC7 Lv.1 Cleared! (Reached P=182.2 / goal=30.0, sac=10^0.0, IP=4.3)
+[t=2172s] 笞費ｸ・Starting IC7 (Current Lv.1/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC7 t=2173s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.53
+[t=2174s] 醇 IC7 Lv.2 Cleared! (Reached P=182.2 / goal=80.0, sac=10^0.0, IP=4.3)
+[t=2174s] 笞費ｸ・Starting IC7 (Current Lv.2/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC7 t=2175s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.53
+[t=2176s] 醇 IC7 Lv.3 Cleared! (Reached P=182.2 / goal=150.0, sac=10^0.0, IP=4.3)
+[t=2176s] 笞費ｸ・Starting IC7 (Current Lv.3/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC7 t=2177s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.53
+  [IC7 t=2178s] P=182.25, D0_cnt=149.95, D0_mult=30.02, D7_cnt=1.32, D7_mult=23.84
+[t=2179s] 醇 IC7 Lv.4 Cleared! (Reached P=359.8 / goal=240.0, sac=10^30.0, IP=4.3)
+[t=2179s] 笞費ｸ・Starting IC7 (Current Lv.4/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC7 t=2180s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.53
+  [IC7 t=2181s] P=182.25, D0_cnt=149.95, D0_mult=40.43, D7_cnt=1.32, D7_mult=34.26
+[t=2182s] 醇 IC7 Lv.5 Cleared! (Reached P=359.8 / goal=308.0, sac=10^30.0, IP=4.3)
+[t=2182s] 笞費ｸ・Starting IC7 (Current Lv.5/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC7 t=2183s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.53
+  [IC7 t=2184s] P=182.25, D0_cnt=149.95, D0_mult=38.69, D7_cnt=1.32, D7_mult=32.52
+  [IC7 t=2185s] P=359.76, D0_cnt=317.87, D0_mult=42.75, D7_cnt=1.68, D7_mult=62.44
+  [IC7 t=2186s] P=481.90, D0_cnt=429.33, D0_mult=43.44, D7_cnt=1.83, D7_mult=94.76
+  [IC7 t=2187s] P=556.28, D0_cnt=497.17, D0_mult=43.22, D7_cnt=1.90, D7_mult=116.23
+[t=2188s] 醇 IC7 Lv.6 Cleared! (Reached P=601.4 / goal=600.0, sac=10^99.4, IP=4.3)
+[t=2188s] 笞費ｸ・Starting IC7 (Current Lv.6/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC7 t=2189s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.53
+  [IC7 t=2190s] P=182.25, D0_cnt=149.95, D0_mult=38.69, D7_cnt=1.32, D7_mult=32.52
+  [IC7 t=2191s] P=359.76, D0_cnt=317.87, D0_mult=42.75, D7_cnt=1.68, D7_mult=62.44
+  [IC7 t=2192s] P=481.90, D0_cnt=429.33, D0_mult=43.44, D7_cnt=1.83, D7_mult=94.76
+  [IC7 t=2193s] P=556.28, D0_cnt=497.17, D0_mult=43.22, D7_cnt=1.90, D7_mult=116.23
+  [IC7 t=2194s] P=601.37, D0_cnt=538.48, D0_mult=43.05, D7_cnt=1.93, D7_mult=129.34
+  [IC7 t=2195s] P=640.76, D0_cnt=575.52, D0_mult=43.43, D7_cnt=1.97, D7_mult=148.92
+  [IC7 t=2196s] P=668.31, D0_cnt=600.81, D0_mult=43.44, D7_cnt=1.99, D7_mult=156.58
+  [IC7 t=2197s] P=684.73, D0_cnt=616.82, D0_mult=43.41, D7_cnt=2.00, D7_mult=162.25
+  [IC7 t=2198s] P=697.13, D0_cnt=627.31, D0_mult=43.41, D7_cnt=2.01, D7_mult=165.47
+  [IC7 t=2199s] P=704.40, D0_cnt=633.90, D0_mult=43.42, D7_cnt=2.01, D7_mult=167.67
+  [IC7 t=2200s] P=707.41, D0_cnt=638.23, D0_mult=43.30, D7_cnt=2.02, D7_mult=169.12
+  [IC7 t=2201s] P=709.49, D0_cnt=640.41, D0_mult=43.64, D7_cnt=2.02, D7_mult=170.21
+  [IC7 t=2202s] P=709.49, D0_cnt=640.41, D0_mult=43.67, D7_cnt=2.02, D7_mult=170.24
+  [IC7 t=2203s] P=709.49, D0_cnt=640.41, D0_mult=43.70, D7_cnt=2.02, D7_mult=170.27
+  [IC7 t=2204s] P=709.49, D0_cnt=640.41, D0_mult=43.73, D7_cnt=2.02, D7_mult=170.30
+  [IC7 t=2205s] P=709.49, D0_cnt=640.41, D0_mult=43.75, D7_cnt=2.02, D7_mult=170.32
+  [IC7 t=2206s] P=709.49, D0_cnt=640.41, D0_mult=43.77, D7_cnt=2.02, D7_mult=170.34
+  [IC7 t=2207s] P=709.49, D0_cnt=640.41, D0_mult=43.79, D7_cnt=2.02, D7_mult=170.36
+  [IC7 t=2208s] P=709.49, D0_cnt=640.41, D0_mult=43.81, D7_cnt=2.02, D7_mult=170.37
+  [IC7 t=2209s] P=709.49, D0_cnt=640.41, D0_mult=43.82, D7_cnt=2.02, D7_mult=170.39
+  [IC7 t=2210s] P=709.49, D0_cnt=640.41, D0_mult=43.84, D7_cnt=2.02, D7_mult=170.40
+  [IC7 t=2211s] P=709.49, D0_cnt=640.41, D0_mult=43.85, D7_cnt=2.02, D7_mult=170.42
+  [IC7 t=2212s] P=709.49, D0_cnt=640.41, D0_mult=43.86, D7_cnt=2.02, D7_mult=170.43
+  [IC7 t=2213s] P=709.49, D0_cnt=640.41, D0_mult=43.87, D7_cnt=2.02, D7_mult=170.44
+  [IC7 t=2214s] P=709.49, D0_cnt=640.41, D0_mult=43.89, D7_cnt=2.02, D7_mult=170.45
+  [IC7 t=2215s] P=709.49, D0_cnt=640.41, D0_mult=43.90, D7_cnt=2.02, D7_mult=170.46
+  [IC7 t=2216s] P=709.49, D0_cnt=640.41, D0_mult=43.91, D7_cnt=2.02, D7_mult=170.47
+  [IC7 t=2217s] P=709.49, D0_cnt=640.41, D0_mult=43.92, D7_cnt=2.02, D7_mult=170.48
+  [IC7 t=2218s] P=709.49, D0_cnt=640.41, D0_mult=43.92, D7_cnt=2.02, D7_mult=170.49
+[t=2219s] 笞・・IC7 aborted (timeout, cooldown 1h)
+[t=2219s] 笞費ｸ・Starting IC8 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC8 t=2220s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.53
+[t=2221s] 醇 IC8 Lv.1 Cleared! (Reached P=182.2 / goal=35.0, sac=10^0.0, IP=4.3)
+[t=2221s] 笞費ｸ・Starting IC8 (Current Lv.1/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC8 t=2222s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.73
+[t=2223s] 醇 IC8 Lv.2 Cleared! (Reached P=182.2 / goal=90.0, sac=10^0.0, IP=4.3)
+[t=2223s] 笞費ｸ・Starting IC8 (Current Lv.2/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC8 t=2224s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=32.97
+[t=2225s] 醇 IC8 Lv.3 Cleared! (Reached P=182.2 / goal=170.0, sac=10^0.0, IP=4.3)
+[t=2225s] 笞費ｸ・Starting IC8 (Current Lv.3/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC8 t=2226s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=33.31
+  [IC8 t=2227s] P=182.25, D0_cnt=149.95, D0_mult=50.41, D7_cnt=1.32, D7_mult=45.01
+[t=2228s] 醇 IC8 Lv.4 Cleared! (Reached P=330.7 / goal=260.0, sac=10^30.0, IP=4.3)
+[t=2228s] 笞費ｸ・Starting IC8 (Current Lv.4/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC8 t=2229s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC8 t=2230s] P=182.25, D0_cnt=149.95, D0_mult=50.41, D7_cnt=1.32, D7_mult=45.34
+[t=2231s] 醇 IC8 Lv.5 Cleared! (Reached P=330.7 / goal=308.0, sac=10^30.0, IP=4.3)
+[t=2231s] 笞費ｸ・Starting IC8 (Current Lv.5/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC8 t=2232s] P=14.70, D0_cnt=1.20, D0_mult=32.61, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC8 t=2233s] P=182.25, D0_cnt=149.95, D0_mult=50.41, D7_cnt=1.32, D7_mult=45.34
+  [IC8 t=2234s] P=328.02, D0_cnt=286.50, D0_mult=66.47, D7_cnt=1.51, D7_mult=56.28
+  [IC8 t=2235s] P=394.49, D0_cnt=343.92, D0_mult=71.36, D7_cnt=1.42, D7_mult=58.38
+  [IC8 t=2236s] P=414.39, D0_cnt=362.30, D0_mult=73.28, D7_cnt=1.23, D7_mult=58.62
+  [IC8 t=2237s] P=419.13, D0_cnt=366.03, D0_mult=73.71, D7_cnt=0.93, D7_mult=58.50
+  [IC8 t=2238s] P=420.88, D0_cnt=366.98, D0_mult=73.83, D7_cnt=0.63, D7_mult=58.62
+  [IC8 t=2239s] P=480.98, D0_cnt=408.37, D0_mult=80.65, D7_cnt=1.15, D7_mult=63.21
+  [IC8 t=2240s] P=460.07, D0_cnt=400.48, D0_mult=79.95, D7_cnt=0.85, D7_mult=63.06
+  [IC8 t=2241s] P=521.16, D0_cnt=442.20, D0_mult=83.39, D7_cnt=1.12, D7_mult=64.57
+  [IC8 t=2242s] P=471.84, D0_cnt=411.47, D0_mult=81.72, D7_cnt=0.82, D7_mult=64.56
+  [IC8 t=2243s] P=534.44, D0_cnt=454.05, D0_mult=84.43, D7_cnt=0.98, D7_mult=64.77
+  [IC8 t=2244s] P=476.58, D0_cnt=415.21, D0_mult=82.53, D7_cnt=0.68, D7_mult=65.09
+  [IC8 t=2245s] P=538.47, D0_cnt=457.55, D0_mult=84.90, D7_cnt=0.68, D7_mult=64.98
+  [IC8 t=2246s] P=477.53, D0_cnt=416.47, D0_mult=82.74, D7_cnt=0.38, D7_mult=65.30
+  [IC8 t=2247s] P=540.19, D0_cnt=459.02, D0_mult=85.02, D7_cnt=0.38, D7_mult=65.09
+  [IC8 t=2248s] P=546.19, D0_cnt=462.27, D0_mult=85.69, D7_cnt=0.53, D7_mult=65.49
+  [IC8 t=2249s] P=482.50, D0_cnt=420.22, D0_mult=83.54, D7_cnt=0.23, D7_mult=65.83
+  [IC8 t=2250s] P=544.98, D0_cnt=462.54, D0_mult=85.72, D7_cnt=0.23, D7_mult=65.52
+  [IC8 t=2251s] P=549.39, D0_cnt=465.86, D0_mult=85.81, D7_cnt=0.43, D7_mult=65.60
+  [IC8 t=2252s] P=482.28, D0_cnt=421.06, D0_mult=83.68, D7_cnt=0.13, D7_mult=65.96
+  [IC8 t=2253s] P=545.89, D0_cnt=463.37, D0_mult=85.85, D7_cnt=0.13, D7_mult=65.64
+  [IC8 t=2254s] P=551.83, D0_cnt=466.81, D0_mult=86.24, D7_cnt=0.13, D7_mult=65.76
+  [IC8 t=2255s] P=553.09, D0_cnt=467.97, D0_mult=86.29, D7_cnt=0.13, D7_mult=65.81
+  [IC8 t=2256s] P=552.87, D0_cnt=468.77, D0_mult=86.31, D7_cnt=0.37, D7_mult=65.83
+  [IC8 t=2257s] P=485.31, D0_cnt=422.71, D0_mult=83.90, D7_cnt=0.07, D7_mult=66.19
+  [IC8 t=2258s] P=548.14, D0_cnt=464.87, D0_mult=86.07, D7_cnt=0.07, D7_mult=65.87
+  [IC8 t=2259s] P=553.67, D0_cnt=468.31, D0_mult=86.33, D7_cnt=0.07, D7_mult=65.85
+  [IC8 t=2260s] P=553.85, D0_cnt=469.05, D0_mult=86.43, D7_cnt=0.07, D7_mult=65.95
+  [IC8 t=2261s] P=554.71, D0_cnt=469.91, D0_mult=86.43, D7_cnt=0.07, D7_mult=65.95
+[t=2262s] 笞・・IC8 aborted (timeout, cooldown 1h)
+[t=2262s] 笞費ｸ・Starting IC9 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC9 t=2263s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2264s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2265s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2266s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2267s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2268s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2269s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2270s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2271s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2272s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2273s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2274s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2275s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2276s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2277s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2278s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2279s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2280s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2281s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2282s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2283s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2284s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2285s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2286s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2287s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2288s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2289s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2290s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2291s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+  [IC9 t=2292s] P=14.89, D0_cnt=-(e^Infinity)NaN, D0_mult=32.43, D7_cnt=-(e^Infinity)NaN, D7_mult=33.64
+[t=2293s] 笞・・IC9 aborted (timeout, cooldown 1h)
+[t=2293s] 笞費ｸ・Starting IC10 (Current Lv.0/8) - After start: P=15.0, D0=-(e^Infinity)NaN
+  [IC10 t=2294s] P=14.70, D0_cnt=1.20, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2295s] P=14.70, D0_cnt=1.21, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2296s] P=14.70, D0_cnt=1.21, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2297s] P=14.70, D0_cnt=1.21, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2298s] P=14.70, D0_cnt=1.21, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2299s] P=14.70, D0_cnt=1.22, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2300s] P=14.70, D0_cnt=1.22, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2301s] P=14.70, D0_cnt=1.22, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2302s] P=14.70, D0_cnt=1.22, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2303s] P=14.70, D0_cnt=1.22, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2304s] P=14.70, D0_cnt=1.23, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2305s] P=14.70, D0_cnt=1.23, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2306s] P=14.70, D0_cnt=1.23, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2307s] P=14.70, D0_cnt=1.23, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2308s] P=14.70, D0_cnt=1.24, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2309s] P=14.70, D0_cnt=1.24, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2310s] P=14.70, D0_cnt=1.24, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2311s] P=14.70, D0_cnt=1.24, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2312s] P=14.70, D0_cnt=1.25, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2313s] P=14.70, D0_cnt=1.25, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2314s] P=14.70, D0_cnt=1.25, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2315s] P=14.70, D0_cnt=1.25, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2316s] P=14.70, D0_cnt=1.26, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2317s] P=14.70, D0_cnt=1.26, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2318s] P=14.70, D0_cnt=1.26, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2319s] P=14.70, D0_cnt=1.26, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2320s] P=14.70, D0_cnt=1.26, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2321s] P=14.70, D0_cnt=1.27, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2322s] P=14.70, D0_cnt=1.27, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+  [IC10 t=2323s] P=14.70, D0_cnt=1.27, D0_mult=0.00, D7_cnt=-(e^Infinity)NaN, D7_mult=0.00
+[t=2324s] 笞・・IC10 aborted (timeout, cooldown 1h)
+[t=2404s (0.7h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^31.4 | IP=4.9 | D0=-(e^Infinity)NaN | D7=1.3
+[t=2704s (0.8h)] P=15.0 | mass=1.77g (raw=0.0) | sac=10^179.6 | IP=5.2 | D0=-(e^Infinity)NaN | D7=2.1
+Test result: {
+  cleared: true,
+  time: 2824,
+  pointsLog: 935.1487840369555,
+  crystalMass: {
+    goethite: 1.7714161257131698,
+    hematite: 1.374054456998793e-76,
+    magnetite: 1.1419010600604296e-8,
+    akaganeite: 0
+  },
+  prestigeCount: 0,
+  infinityCount: 115
+}

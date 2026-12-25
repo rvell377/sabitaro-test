@@ -1,0 +1,259 @@
+/**
+ * 超次元・錆び落とし職人・錆太郎 - autobuyer_logic.js
+ * 自動購入機（オートバイヤー）の制御ロジックを管理します。
+ */
+
+(function(window) {
+    const gameLogic = window.gameLogic || {};
+
+    // 安全数値パースヘルパー (NaN をガードし、デフォルト値を返す)
+    function safeParseFloat(val, def = 1) {
+        let parsed = parseFloat(val);
+        if (isNaN(parsed) || !isFinite(parsed)) return def;
+        return parsed;
+    }
+
+    const Auto = {
+        autobuyerLastRuns: {},
+        runAutobuyers: function(buyQuantity, currentTime) {
+            const isIC9_Lv6 = state.activeChallenge === 9 && ((state.challengeLevels && state.challengeLevels[9]) || 0) >= 5;
+            if (isIC9_Lv6) return;
+            if (state.infinityCount <= 0 && !state.eternalUpgrades.includes('inf_echo_2') && state.eternalCount <= 0) return;
+            const now = currentTime || Date.now();
+            
+            // auto_speed ("自動購入効率2倍") is applied by dividing interval by 2.
+            const hasAutoSpeed = state.infinityUpgrades.includes('auto_speed');
+            let biRustUpg3Scale = 1;
+            if (state.upgrades.includes('bi_rust_upg_3')) {
+                const ipVal = (typeof state.infinityPointsLog.toNumber === 'function') ? state.infinityPointsLog.toNumber() : Number(state.infinityPointsLog);
+                biRustUpg3Scale = 1 - 0.2 * Math.tanh(ipVal / 100);
+            }
+
+            let sculptureAutobuyerMult = 1.0;
+            if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_chronos_dial')) {
+                const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier('sc_chronos_dial') : 1.0;
+                sculptureAutobuyerMult *= Math.max(0.1, 1 - 0.35 * pMult);
+            }
+            if (typeof Calc !== 'undefined' && typeof Calc.hasExhibitionSynergy === 'function' && Calc.hasExhibitionSynergy('perpetual_chrono')) {
+                sculptureAutobuyerMult *= 0.8;
+            }
+
+            // Early exit optimization: Convert pointsLog to primitive number once
+            const pointsLogNum = (typeof state.pointsLog.toNumber === 'function') ? state.pointsLog.toNumber() : Number(state.pointsLog);
+
+            // CM2 & CM4 checks
+            const hasCM2 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_2');
+            const hasCM4 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_4');
+
+            for (let i = 0; i < 8; i++) { 
+                const chId = (i === 0) ? 4 : (i === 1 ? 3 : 9);
+                if (state.autobuyers[`d${i + 1}`] && (state.debugMode || (state.challengeLevels && state.challengeLevels[chId] >= 1) || state.eternalUpgrades.includes('inf_echo_2'))) {
+                    // Early exit check for dimension cost
+                    const costLog = state.dimensions[i] ? state.dimensions[i].costLog : null;
+                    if (costLog) {
+                        const costLogNum = (typeof costLog.toNumber === 'function') ? costLog.toNumber() : Number(costLog);
+                        if (costLogNum - pointsLogNum > 10) continue;
+                    }
+
+                    const reward = Calc.getChallengeReward(chId);
+                    let interval = state.debugMode ? 0 : ((typeof reward === 'number') ? reward * 1000 : (reward === 'max' ? 0 : 1000));
+                    if (hasAutoSpeed) interval /= 2;
+                    if (state.achievements.includes('inf_5')) interval *= 0.8;
+                    if (state.achievements.includes('ach_63')) interval *= 0.95;
+                    if (state.achievements.includes('ach_101')) interval /= 2.5;
+                    interval *= (biRustUpg3Scale * sculptureAutobuyerMult);
+                    if (hasCM2) interval *= 0.5;
+                    if (hasCM4) interval = 0;
+                    const dimKey = `d${i + 1}`;
+                    const dimMode = (state.autobuyers && state.autobuyers.dimBuyModes && state.autobuyers.dimBuyModes[dimKey])
+                        || (state.autobuyers && state.autobuyers.dimBuyMode)
+                        || 'max';
+                    let effectiveBuyQty;
+                    if (state.debugMode || reward === 'max' || hasCM4) {
+                        effectiveBuyQty = (dimMode === 'single') ? 1 : 'max';
+                    } else {
+                        effectiveBuyQty = (dimMode === 'single') ? 1 : buyQuantity;
+                    }
+                    if (interval === 0 || now - (this.autobuyerLastRuns[`d${i+1}`] || 0) >= interval) {
+                        Shop.buyDimension(i, effectiveBuyQty);
+                        this.autobuyerLastRuns[`d${i+1}`] = now;
+                    }
+                }
+            }
+            if (state.autobuyers.tick && (state.debugMode || (state.challengeLevels && state.challengeLevels[1] >= 1) || state.eternalUpgrades.includes('inf_echo_2'))) {
+                // Early exit check for tick cost
+                const tickCostLog = state.tickCostLog;
+                const tickCostLogNum = (typeof tickCostLog.toNumber === 'function') ? tickCostLog.toNumber() : Number(tickCostLog);
+                if (tickCostLogNum - pointsLogNum <= 10) {
+                    const reward = Calc.getChallengeReward(1);
+                    let interval = state.debugMode ? 0 : ((typeof reward === 'number') ? reward * 1000 : (reward === 'max' ? 0 : 1000));
+                    if (hasAutoSpeed) interval /= 2;
+                    if (state.achievements.includes('inf_5')) interval *= 0.8;
+                    if (state.achievements.includes('ach_63')) interval *= 0.95;
+                    if (state.achievements.includes('ach_101')) interval /= 2.5;
+                    interval *= (biRustUpg3Scale * sculptureAutobuyerMult);
+                    if (hasCM2) interval *= 0.5;
+                    if (hasCM4) interval = 0;
+                    const effectiveBuyQty = (state.debugMode || reward === 'max' || hasCM4) ? 'max' : buyQuantity;
+                    if (interval === 0 || now - (this.autobuyerLastRuns.tick || 0) >= interval) {
+                        Shop.buyTick(effectiveBuyQty);
+                        this.autobuyerLastRuns.tick = now;
+                    }
+                }
+            }
+            if (state.infinityUpgrades.includes('inf_auto_upg')) {
+                const totalUpgradesCount = (window.GAME_DATA && GAME_DATA.upgrades) ? GAME_DATA.upgrades.length : 0;
+                if (state.allUpgradesBought && state.upgrades.length < totalUpgradesCount) {
+                    state.allUpgradesBought = false;
+                }
+                if (!state.allUpgradesBought && totalUpgradesCount > 0) {
+                    let allBought = true;
+                    GAME_DATA.upgrades.forEach(u => {
+                        if (!state.upgrades.includes(u.id)) {
+                            allBought = false;
+                            const cost = Calc.getUpgradeCostLog(u, 'upg');
+                            if (decGte(state.pointsLog, cost)) Shop.buyUpgrade(u, 'upg', 'pointsLog');
+                        }
+                    });
+                    if (allBought) {
+                        state.allUpgradesBought = true;
+                    }
+                }
+            }
+            
+            // Crunch Autobuyer
+            if (state.autobuyers.crunch && (state.debugMode || (state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'))) {
+                const reward = Calc.getChallengeReward(6);
+                const settings = state.autobuyers.crunchSettings || { mode: "fixed", value: "308", peakThreshold: 0.8, minTimeLimit: 5, peakEffLog: new Decimal(-Infinity) };
+                const gain = Calc.getInfGainLog();
+                let shouldCrunch = false;
+
+                // 2-second / 0-IP trap check: gain must be >= 0 (IP >= 1) and not NaN/Infinity
+                let ipGainValid = true;
+                if (gain.toString() === "-Infinity" || !isFinite(gain.toNumber()) || gain.toString().includes("NaN") || decLt(gain, 0)) {
+                    ipGainValid = false;
+                }
+
+                if (ipGainValid) {
+                    if (reward === 'precision') {
+                        if (settings.mode === "fixed") { 
+                            const targetVal = safeParseFloat(settings.value, 308);
+                            if (decGte(state.pointsLog, targetVal)) shouldCrunch = true; 
+                        }
+                        else if (settings.mode === "relative") { 
+                            if (decGte(gain, Decimal.add(settings.lastCrunchGainLog || 0, Math.log10(safeParseFloat(settings.value, 2) || 1)))) shouldCrunch = true; 
+                        }
+                        else if (settings.mode === "time") { 
+                            if ((now - (state.lastCrunchTime || now)) / 1000 >= safeParseFloat(settings.value, 1)) shouldCrunch = true; 
+                        }
+                        else if (settings.mode === "peak") {
+                            const T = Math.max(0.001, (now - (state.lastCrunchTime || now)) / 1000);
+                            const minTime = settings.minTimeLimit !== undefined ? settings.minTimeLimit : 5;
+                            if (T >= minTime) {
+                                const ipsLog = gain.sub(Math.log10(T));
+                                if (!(settings.peakEffLog instanceof Decimal)) {
+                                    settings.peakEffLog = new Decimal(settings.peakEffLog || -Infinity);
+                                }
+                                if (decGt(ipsLog, settings.peakEffLog)) {
+                                    settings.peakEffLog = ipsLog;
+                                }
+                                const threshold = settings.peakThreshold !== undefined ? settings.peakThreshold : 0.8;
+                                const thresholdLog = Math.log10(threshold);
+                                if (decLt(ipsLog, Decimal.add(settings.peakEffLog, thresholdLog))) {
+                                    shouldCrunch = true;
+                                }
+                            }
+                        }
+                    } else {
+                        let interval = (typeof reward === 'number') ? reward * 1000 : 30000;
+                        if (hasAutoSpeed) interval /= 2;
+                        if (state.achievements.includes('inf_5')) interval *= 0.8;
+                        if (state.achievements.includes('ach_63')) interval *= 0.95;
+                        if (state.achievements.includes('ach_85')) interval *= 0.9;
+                        if (state.achievements.includes('ach_101')) interval /= 2.5;
+                        interval *= (biRustUpg3Scale * sculptureAutobuyerMult);
+                        if (hasCM2) interval *= 0.5;
+                        if (hasCM4) interval = 0;
+                        if (interval === 0 || now - (this.autobuyerLastRuns.crunch || 0) >= interval) shouldCrunch = true;
+                    }
+                }
+
+                if (shouldCrunch) { 
+                    if (settings) {
+                        settings.lastCrunchGainLog = gain.toString(); 
+                        settings.peakEffLog = new Decimal(-Infinity);
+                        if (settings.mode === "peak") {
+                            if (!state.lastPeakCrunches) state.lastPeakCrunches = [];
+                            state.lastPeakCrunches.push(now);
+                            state.lastPeakCrunches = state.lastPeakCrunches.filter(t => now - t <= 60000);
+                            if (state.lastPeakCrunches.length >= 3 && !state.achievements.includes('ach_85')) {
+                                state.achievements.push('ach_85');
+                                if (window.uiManager?.showToast) {
+                                    const ach = GAME_DATA.achievements.find(a => a.id === 'ach_85');
+                                    if (ach) window.uiManager.showToast(ach);
+                                }
+                            }
+                        }
+                    }
+                    state.infinityPointsLog = addLog(state.infinityPointsLog, gain); 
+                    Action.applyReset('infinity', false, true, now); 
+                    this.autobuyerLastRuns.crunch = now; 
+                }
+            }
+
+            // Prestige Autobuyer (moved to core loop runAutobuyers for headless evaluation)
+            if (state.infinityMilestones.includes('inf_mile_10') && state.autobuyers.prestige) {
+                const settings = state.autobuyers.prestigeSettings || { mode: "fixed", value: "20" };
+                const gain = Calc.getPrestigeGainLog();
+                let shouldPrestige = false;
+
+                // Fix the Auto-Prestige loop
+                let tooSmall = false;
+                if (decLt(gain, 0) || !isFinite(gain.toNumber()) || gain.toString().includes("NaN")) {
+                    tooSmall = true;
+                } else {
+                    // Enforce a 1-second interval guard instead of a strict gain percentage ceiling check
+                    if (now - state.lastPrestigeTime < 1000) {
+                        tooSmall = true;
+                    }
+                }
+
+                if (!tooSmall && decGte(gain, 0)) {
+                    if (settings.mode === "fixed") { 
+                        let targetLog;
+                        const rawNum = safeParseFloat(settings.value, 20);
+                        if (rawNum > 1000 || (typeof settings.value === 'string' && settings.value.toLowerCase().includes('e'))) {
+                            targetLog = Math.log10(rawNum);
+                        } else {
+                            targetLog = rawNum;
+                        }
+                        if (decGte(gain, targetLog)) shouldPrestige = true;
+                    }
+                    else if (settings.mode === "relative") { 
+                        const relMul = Math.max(1, safeParseFloat(settings.value, 2));
+                        if (decGte(gain, Decimal.add(settings.lastPrestigeGainLog || 0, Math.log10(relMul)))) shouldPrestige = true; 
+                    }
+                    else if (settings.mode === "time") { 
+                        let val = safeParseFloat(settings.value, 1);
+                        if (state.achievements.includes('ach_101')) val /= 2.5;
+                        if ((now - state.lastPrestigeTime) / 1000 >= val) shouldPrestige = true; 
+                    }
+                }
+
+                if (shouldPrestige) {
+                    if (settings) settings.lastPrestigeGainLog = gain.toString();
+                    state.prestigePointsLog = addLog(state.prestigePointsLog, gain);
+                    Action.applyReset('prestige', false, true, now);
+                }
+            }
+
+            if ((state.debugMode || Calc.getChallengeReward(8) === 'auto') && state.autobuyers.sacrifice) {
+                if (decGt(Decimal.mul(state.dimensions[0].countLog, 0.2), Decimal.add(state.sacrificeMultiplierLog, 0.04))) Action.sacrifice();
+            }
+        }
+    };
+
+    Object.assign(gameLogic, Auto);
+    window.gameLogic = gameLogic;
+    window.Auto = Auto;
+})(window);

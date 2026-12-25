@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>結晶格子ツリー (Lattice Maze) 63x84規模 プロトタイプ検証</title>
+    <style>
+        :root {
+            --color-bg: #0b0b0e;
+            --color-panel: rgba(20, 20, 27, 0.75);
+            --color-primary: #a26bfd;
+            --color-primary-glow: rgba(162, 107, 253, 0.4);
+            --color-text: #eee;
+            --color-text-dim: #888;
+            --grid-cols: 63;
+            --grid-rows: 84;
+            --cell-width: 140px;
+            --cell-height: 150px;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        header {
+            margin-bottom: 15px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            margin: 0 0 5px 0;
+            color: var(--color-primary);
+            text-shadow: 0 0 10px var(--color-primary-glow);
+        }
+
+        .header-title p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--color-text-dim);
+        }
+
+        .stats-badge {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .stats-badge span {
+            color: var(--color-primary);
+            font-weight: bold;
+        }
+
+        /* 縦横スクロール可能な外枠コンテナ */
+        .scroll-viewport {
+            flex-grow: 1;
+            width: 100%;
+            border: 1px solid #222;
+            border-radius: 8px;
+            background: #050508;
+            overflow: auto; /* 縦横スクロールを許可 */
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        /* 広大なCSS Gridコンテナ (63列 × 84行) */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--grid-cols), var(--cell-width));
+            grid-template-rows: repeat(var(--grid-rows), var(--cell-height));
+            gap: 45px 30px; /* 行間・列間のギャップ */
+            padding: 100px;  /* 周囲の十分な余白 */
+            position: relative;
+            width: max-content;
+            height: max-content;
+        }
+
+        /* 背景に配置するSVGコンテナ */
+        svg#connections-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 研究カードノード */
+        .study-node {
+            background: var(--color-panel);
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 10px;
+            box-sizing: border-box;
+            z-index: 2; /* SVGより手前に表示 */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            user-select: none;
+        }
+
+        .study-node:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 12px var(--color-primary-glow);
+            transform: scale(1.02);
+            background: rgba(162, 107, 253, 0.08);
+        }
+
+        .node-id {
+            font-size: 0.75rem;
+            color: var(--color-primary);
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .node-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .node-desc {
+            font-size: 0.7rem;
+            color: var(--color-text-dim);
+            line-height: 1.2;
+            flex-grow: 1;
+        }
+
+        .node-coord {
+            font-size: 0.65rem;
+            color: #555;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        /* SVGの接続線スタイル */
+        .connector-path {
+            stroke: #222;
+            stroke-width: 2;
+            fill: none;
+            transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s;
+            opacity: 0.35;
+        }
+
+        .connector-path.active {
+            stroke: #6c3fc6;
+            opacity: 0.8;
+            stroke-width: 2.5;
+        }
+
+        .connector-path.highlighted {
+            stroke: #a26bfd;
+            opacity: 1.0;
+            stroke-width: 5;
+            filter: drop-shadow(0 0 5px var(--color-primary));
+        }
+
+        .connector-path.loopback {
+            stroke-dasharray: 8,5;
+            stroke: #e74c3c;
+        }
+
+        .connector-path.loopback.highlighted {
+            stroke: #ff5e57;
+            filter: drop-shadow(0 0 5px rgba(231,76,60,0.8));
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">
+            <h1>🌀 結晶格子ツリー (Lattice Maze) 横63×縦84規模プロトタイプ</h1>
+            <p>
+                錆太郎_シルエット.png (150x199, 1:1.33) に基づき <b>横63列×縦84行</b> にスケーリング。縦横にスクロールして広さをご確認ください。
+            </p>
+        </div>
+        <div class="stats-badge">
+            グリッドサイズ: <span>63列 × 84行 (5,292マス)</span><br>
+            モックノード数: <span>33ノード</span> (スケルトン接続)
+        </div>
+    </header>
+
+    <!-- スクロール可能なビューポート -->
+    <div class="scroll-viewport" id="viewport">
+        <div class="grid-container" id="grid">
+            <!-- 接続線を描画するSVG -->
+            <svg id="connections-svg"></svg>
+            
+            <!-- JavaScriptでここにノードが動的生成されます -->
+        </div>
+    </div>
+
+    <script>
+        // --- 釘錆太郎のシルエット骨組みノード座標データ (63 x 84 用に再計算) ---
+        // 対称軸 col: 32 (中央)
+        const studyNodes = [
+            // Row 1 - 5 (既存ツリー：中央32に配置)
+            { id: 1, name: "格子初期化", row: 1, col: 32, desc: "初期ルート起点ノード" },
+            { id: 2, name: "構造安定化", row: 2, col: 32, desc: "結晶成長速度2倍" },
+            { id: 3, name: "熱力学拡張", row: 3, col: 32, desc: "可動域と成長倍率バフ" },
+            { id: 4, name: "触媒共鳴", row: 4, col: 32, desc: "リセットCP獲得量+1" },
+            { id: 51, name: "針鉄格子同調", row: 5, col: 24, desc: "Goethite RPSバフ" },
+            { id: 52, name: "赤鉄格子同調", row: 5, col: 32, desc: "Hematite PP/IPバフ" },
+            { id: 53, name: "磁鉄格子同調", row: 5, col: 40, desc: "Magnetite 速度バフ" },
+
+            // --- ここからシルエット迷路 (Row 6 - 84) ---
+            // 1. 釘の頭 (水平バー: Row 6〜14、横幅 col 13〜51)
+            { id: 100, name: "頭部・左上角", row: 6, col: 13, desc: "頭部左端上の角" },
+            { id: 101, name: "頭部・上面中央", row: 6, col: 32, desc: "頭部上面の中心" },
+            { id: 102, name: "頭部・右上角", row: 6, col: 51, desc: "頭部右端上の角" },
+            { id: 103, name: "頭部・左下端", row: 14, col: 13, desc: "頭部左端下の角" },
+            { id: 104, name: "頭部・左胴ジョイント", row: 14, col: 24, desc: "頭部左下と胴体の交点" },
+            { id: 105, name: "頭部・右胴ジョイント", row: 14, col: 40, desc: "頭部右下と胴体の交点" },
+            { id: 106, name: "頭部・右下端", row: 14, col: 51, desc: "頭部右端下の角" },
+
+            // 2. 釘の胴体 (Row 15〜68, 幅は col 24〜40 の 17列分)
+            { id: 110, name: "胴体・左上", row: 18, col: 24, desc: "胴体左側・上部" },
+            { id: 111, name: "胴体・右上", row: 18, col: 40, desc: "胴体右側・上部" },
+            { id: 112, name: "胴体・左中上", row: 30, col: 24, desc: "胴体左側・中上部" },
+            { id: 113, name: "胴体・右中上", row: 30, col: 40, desc: "胴体右側・中上部" },
+            { id: 114, name: "胴体・左中下", row: 44, col: 24, desc: "胴体左側・中下部" },
+            { id: 115, name: "胴体・右中下", row: 44, col: 40, desc: "胴体右側・中下部" },
+            { id: 116, name: "胴体・左下", row: 58, col: 24, desc: "胴体左側・下部" },
+            { id: 117, name: "胴体・右下", row: 58, col: 40, desc: "胴体右側・下部" },
+            { id: 118, name: "胴体・最下左", row: 68, col: 24, desc: "尖端開始の左側境界" },
+            { id: 119, name: "胴体・最下右", row: 68, col: 40, desc: "尖端開始の右側境界" },
+
+            // 3. 釘の尖端 (Row 69〜75)
+            { id: 120, name: "尖端の極点", row: 75, col: 32, desc: "釘の最下部尖端" },
+
+            // 4. 左右の腕と手 (Row 20〜45)
+            { id: 130, name: "左肩ジョイント", row: 24, col: 24, desc: "左腕の付け根" },
+            { id: 131, name: "左手 (丸手)", row: 38, col: 5, desc: "左側の丸い手の中心" },
+            { id: 132, name: "右肩ジョイント", row: 24, col: 40, desc: "右腕の付け根" },
+            { id: 133, name: "右手 (丸手)", row: 38, col: 59, desc: "右側の丸い手の中心" },
+
+            // 5. 左右の脚と足 (Row 52〜84)
+            { id: 140, name: "左腰ジョイント", row: 56, col: 24, desc: "左足の付け根" },
+            { id: 141, name: "左足先 (靴)", row: 82, col: 10, desc: "左足の楕円状の足先" },
+            { id: 142, name: "右腰ジョイント", row: 56, col: 40, desc: "右足の付け根" },
+            { id: 143, name: "右足先 (靴)", row: 82, col: 54, desc: "右足の楕円状の足先" }
+        ];
+
+        // --- 接続ライン定義 ---
+        const studyConnections = [
+            // 初期ツリー
+            { from: 1, to: 2 },
+            { from: 2, to: 3 },
+            { from: 3, to: 4 },
+            { from: 4, to: 51 },
+            { from: 4, to: 52 },
+            { from: 4, to: 53 },
+
+            // 頭部のアウトライン
+            { from: 51, to: 104 },
+            { from: 52, to: 101 },
+            { from: 53, to: 105 },
+            { from: 100, to: 101 },
+            { from: 101, to: 102 },
+            { from: 100, to: 103 },
+            { from: 102, to: 106 },
+            { from: 103, to: 104 },
+            { from: 105, to: 106 },
+
+            // 胴体のアウトラインと縦接続
+            { from: 104, to: 110 },
+            { from: 105, to: 111 },
+            { from: 110, to: 112 },
+            { from: 111, to: 113 },
+            { from: 112, to: 114 },
+            { from: 113, to: 115 },
+            { from: 114, to: 116 },
+            { from: 115, to: 117 },
+            { from: 116, to: 118 },
+            { from: 117, to: 119 },
+            { from: 118, to: 120 },
+            { from: 119, to: 120 },
+
+            // 胴体の横ばしご（迷路のショートカット/ゲート）
+            { from: 110, to: 111 },
+            { from: 112, to: 113 },
+            { from: 114, to: 115 },
+            { from: 116, to: 117 },
+            { from: 118, to: 119 },
+
+            // 腕 (二次ベジェ曲線: 大きめのたわみ)
+            { from: 130, to: 131, curve: "left-arm" },
+            { from: 132, to: 133, curve: "right-arm" },
+
+            // 脚 (二次ベジェ曲線: 緩やかなたわみ)
+            { from: 140, to: 141, curve: "left-leg" },
+            { from: 142, to: 143, curve: "right-leg" },
+
+            // ループバック（逆行フィードバック例）
+            { from: 120, to: 1, loopback: true },
+            { from: 131, to: 100, loopback: true },
+            { from: 133, to: 102, loopback: true }
+        ];
+
+        const grid = document.getElementById('grid');
+        const svg = document.getElementById('connections-svg');
+
+        // 1. ノードの動的生成と配置
+        studyNodes.forEach(node => {
+            const card = document.createElement('div');
+            card.className = 'study-node';
+            card.id = `node-${node.id}`;
+            card.style.gridRow = node.row;
+            card.style.gridColumn = node.col;
+
+            card.innerHTML = `
+                <div>
+                    <div class="node-id">No.${node.id}</div>
+                    <div class="node-title">${node.name}</div>
+                    <div class="node-desc">${node.desc}</div>
+                </div>
+                <div class="node-coord">R:${node.row} C:${node.col}</div>
+            `;
+
+            // ホバーイベント
+            card.addEventListener('mouseenter', () => highlightConnections(node.id, true));
+            card.addEventListener('mouseleave', () => highlightConnections(node.id, false));
+
+            grid.appendChild(card);
+        });
+
+        // 2. 境界接点判定 (Edge-to-Edge) の座標計算と描画
+        function drawConnections() {
+            svg.innerHTML = '';
+            const gridRect = grid.getBoundingClientRect();
+
+            studyConnections.forEach((conn) => {
+                const cardP = document.getElementById(`node-${conn.from}`);
+                const cardC = document.getElementById(`node-${conn.to}`);
+                if (!cardP || !cardC) return;
+
+                const rP = cardP.getBoundingClientRect();
+                const rC = cardC.getBoundingClientRect();
+
+                // グリッドコンテナ相対でのカードの中心・境界座標
+                const pCenterX = rP.left - gridRect.left + rP.width / 2;
+                const pCenterY = rP.top - gridRect.top + rP.height / 2;
+                const cCenterX = rC.left - gridRect.left + rC.width / 2;
+                const cCenterY = rC.top - gridRect.top + rC.height / 2;
+
+                const dx = cCenterX - pCenterX;
+                const dy = cCenterY - pCenterY;
+
+                let x1 = pCenterX, y1 = pCenterY;
+                let x2 = cCenterX, y2 = cCenterY;
+
+                // --- 接続点（フチ）の動的計算 ---
+                if (conn.loopback) {
+                    y1 = rP.top - gridRect.top; // 上端
+                    y2 = rC.bottom - gridRect.top; // 下端
+                } else if (Math.abs(dy) > Math.abs(dx)) {
+                    // 縦方向
+                    if (dy > 0) {
+                        y1 = rP.bottom - gridRect.top;
+                        y2 = rC.top - gridRect.top;
+                    } else {
+                        y1 = rP.top - gridRect.top;
+                        y2 = rC.bottom - gridRect.top;
+                    }
+                } else {
+                    // 横方向
+                    if (dx > 0) {
+                        x1 = rP.right - gridRect.left;
+                        x2 = rC.left - gridRect.left;
+                    } else {
+                        x1 = rP.left - gridRect.left;
+                        x2 = rC.right - gridRect.left;
+                    }
+                }
+
+                // SVGのパス要素を作成
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('id', `path-${conn.from}-${conn.to}`);
+                
+                let classes = 'connector-path active';
+                if (conn.loopback) classes += ' loopback';
+                path.setAttribute('class', classes);
+
+                // パス形状の決定（63x84用に制御点オフセットをスケーリング）
+                if (conn.curve === "left-arm") {
+                    // 左腕: 左に大きく膨らむ二次ベジェ
+                    const ctrlX = Math.min(x1, x2) - 320;
+                    const ctrlY = (y1 + y2) / 2;
+                    path.setAttribute('d', `M ${x1} ${y1} Q ${ctrlX} ${ctrlY} ${x2} ${y2}`);
+                } else if (conn.curve === "right-arm") {
+                    // 右腕: 右に大きく膨らむ二次ベジェ
+                    const ctrlX = Math.max(x1, x2) + 320;
+                    const ctrlY = (y1 + y2) / 2;
+                    path.setAttribute('d', `M ${x1} ${y1} Q ${ctrlX} ${ctrlY} ${x2} ${y2}`);
+                } else if (conn.curve === "left-leg") {
+                    // 左脚: 左下に膨らむ曲線
+                    const ctrlX = x1 - 180;
+                    const ctrlY = y2 - 100;
+                    path.setAttribute('d', `M ${x1} ${y1} Q ${ctrlX} ${ctrlY} ${x2} ${y2}`);
+                } else if (conn.curve === "right-leg") {
+                    // 右脚: 右下に膨らむ曲線
+                    const ctrlX = x1 + 180;
+                    const ctrlY = y2 - 100;
+                    path.setAttribute('d', `M ${x1} ${y1} Q ${ctrlX} ${ctrlY} ${x2} ${y2}`);
+                } else if (conn.loopback) {
+                    // 長距離ループバック: 画面の最端（左または右）を大きく迂回
+                    const isLeft = x1 < gridRect.width / 2;
+                    const ctrlX = isLeft ? 60 : gridRect.width - 60;
+                    const ctrlY = (y1 + y2) / 2;
+                    path.setAttribute('d', `M ${x1} ${y1} Q ${ctrlX} ${ctrlY} ${x2} ${y2}`);
+                } else {
+                    // 直線
+                    path.setAttribute('d', `M ${x1} ${y1} L ${x2} ${y2}`);
+                }
+
+                svg.appendChild(path);
+            });
+        }
+
+        // ホバーハイライト
+        function highlightConnections(nodeId, enable) {
+            studyConnections.forEach(conn => {
+                if (conn.from === nodeId || conn.to === nodeId) {
+                    const path = document.getElementById(`path-${conn.from}-${conn.to}`);
+                    if (path) {
+                        if (enable) {
+                            path.classList.add('highlighted');
+                        } else {
+                            path.classList.remove('highlighted');
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('load', () => {
+            drawConnections();
+            
+            // 初期表示位置を Row 1 / Col 32 (中央最上部) にスクロール
+            const viewport = document.getElementById('viewport');
+            if (viewport) {
+                viewport.scrollLeft = (grid.scrollWidth - viewport.clientWidth) / 2;
+                viewport.scrollTop = 0;
+            }
+        });
+
+        // リサイズ
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                drawConnections();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

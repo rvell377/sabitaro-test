@@ -1,0 +1,15 @@
+# Large backup / archive directories (local only)
+back_ups/
+past_files/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+
+# Temp / Logs
+*.log
+npm-debug.log*
+scratch/qa_independent_audit_v016_results.json
