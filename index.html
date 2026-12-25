@@ -13,7 +13,7 @@
 
     <!-- オフライン報告モーダル (v0.1.5 貯蔵システム対応) -->
     <div id="offline-modal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
-        <div class="modal-content" style="background: #1a1a1a; padding: 2rem; border-radius: 12px; border: 2px solid var(--color-primary); max-width: 400px; width: 90%; text-align: center; box-shadow: 0 0 30px rgba(0,0,0,0.5);">
+        <div class="modal-content" style="background: #1a1a1a; padding: 2rem; border-radius: 12px; border: 2px solid var(--color-primary); max-width: 400px; width: 90%; text-align: center; box-shadow: 0 0 30px rgba(0,0,0,0.5); box-sizing: border-box; max-height: 88vh; overflow-y: auto;">
             <h2 style="color: var(--color-primary); margin-top: 0;">⏳ 貯蔵された時間</h2>
             <p id="offline-time-text" style="color: #888; font-size: 0.9rem; margin-bottom: 1.5rem;"></p>
             <div id="offline-summary-container" style="display: none; background: rgba(0,0,0,0.4); border-radius: 8px; padding: 12px; margin-bottom: 1.5rem; text-align: left; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.1);"></div>
@@ -48,7 +48,7 @@
                 <div class="points-display"><span id="point-count">0</span> <span id="resource-unit">錆</span></div>
                 <div class="rps-display" id="dynamic-status-line">毎秒(RPS): <span id="rps-count">0</span></div>
             </div>
-            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 4px; align-items: center;">
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 4px; align-items: center; flex-wrap: wrap; padding: 0 8px;">
                 <div id="rust-points-tiny" style="color: #f1c40f; font-size: 0.75rem; font-weight: bold; display: none;"></div>
                 <div id="prestige-points-tiny" style="color: var(--color-prestige); font-size: 0.75rem; font-weight: bold;"></div>
                 <div id="infinity-points-tiny" style="color: var(--color-infinity); font-size: 0.75rem; font-weight: bold;"></div>
@@ -504,7 +504,7 @@
                                 </div>
                             </div>
 
-                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px;">
                                 <!-- Column 1: Ostwald Warm-Bath Ripening -->
                                 <div class="ostwald-sub-card" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255, 215, 0, 0.2); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;">
                                     <div>
@@ -754,7 +754,7 @@
                     <!-- Sculpture Catalog Card -->
                     <div class="upgrade-card" style="margin-bottom: 15px;">
                         <h4 style="margin: 0 0 10px 0; color: #a26bfd;">彫刻目録 (Sculpture Catalog)</h4>
-                        <div id="gallery-catalog-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                        <div id="gallery-catalog-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 15px;">
                             <!-- Dynamically generated sculpture entries -->
                         </div>
                     </div>
@@ -851,7 +851,7 @@
                     </div>
 
                     <!-- Trials List -->
-                    <div id="cryst-trials-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                    <div id="cryst-trials-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 15px;">
                         <!-- JSで動的に生成されます -->
                     </div>
                 </div>
@@ -1369,7 +1369,7 @@
                     
                     <select id="report-category" style="width: 100%; padding: 6px; background: rgba(0,0,0,0.5); color: white; border: 1px solid rgba(255,255,255,0.15); margin-bottom: 8px; border-radius: 4px; font-family: monospace; font-size: 0.75rem;">
                         <option value="none">問題のカテゴリを選択</option>
-                        <option value="purchase">問題のカテゴリを選択 (ロードエラー)</option>
+                        <option value="load_error">問題のカテゴリを選択 (ロードエラー)</option>
                         <option value="purchase">購入できない</option>
                         <option value="display">表示がおかしい</option>
                         <option value="balance">数値・バランスの異常</option>
@@ -1415,7 +1415,7 @@
         <!-- Overlay Body (Scrollable Container) -->
         <div class="cryst-lattice-overlay-body">
             <!-- Studies Container relocated inside the overlay -->
-            <div id="cryst-studies-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+            <div id="cryst-studies-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 15px;">
                 <!-- JSで動的に生成されます -->
             </div>
         </div>
@@ -1445,9 +1445,12 @@
                 <button id="tutorial-skip-btn" class="tutorial-btn tutorial-btn-skip">スキップ</button>
                 <button id="tutorial-action-btn" class="tutorial-btn tutorial-btn-action">閉じる</button>
             </div>
+        </div>
+    </div>
+
     <!-- 彫刻展示スロット入替モーダル -->
     <div id="modal-sculpture-replace" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); z-index: 10000; justify-content: center; align-items: center;">
-        <div style="background: #1c1c24; border: 2px solid #a26bfd; border-radius: 8px; max-width: 480px; width: 90%; padding: 20px; box-shadow: 0 0 25px rgba(162, 107, 253, 0.5); color: #fff;">
+        <div style="background: #1c1c24; border: 2px solid #a26bfd; border-radius: 8px; max-width: 480px; width: 90%; padding: 20px; box-shadow: 0 0 25px rgba(162, 107, 253, 0.5); color: #fff; box-sizing: border-box; max-height: 88vh; overflow-y: auto;">
             <h3 style="margin-top: 0; color: #a26bfd; display: flex; align-items: center; gap: 8px;">🔄 展示スロットの入替</h3>
             <p id="modal-sculpture-replace-desc" style="font-size: 0.9rem; color: #ccc;">展示スロットが満杯です。交代して展示を解除する彫刻を選択してください：</p>
             <div id="modal-sculpture-replace-list" style="display: flex; flex-direction: column; gap: 10px; margin: 15px 0;">
@@ -1460,7 +1463,7 @@
     </div>
     <!-- 結晶格子プリセット読込確認モーダル -->
     <div id="modal-preset-load-confirm" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); z-index: 10000; justify-content: center; align-items: center;">
-        <div style="background: #1c1c24; border: 2px solid #a26bfd; border-radius: 8px; max-width: 460px; width: 90%; padding: 20px; box-shadow: 0 0 25px rgba(162, 107, 253, 0.5); color: #fff;">
+        <div style="background: #1c1c24; border: 2px solid #a26bfd; border-radius: 8px; max-width: 460px; width: 90%; padding: 20px; box-shadow: 0 0 25px rgba(162, 107, 253, 0.5); color: #fff; box-sizing: border-box; max-height: 88vh; overflow-y: auto;">
             <h3 style="margin-top: 0; color: #a26bfd; display: flex; align-items: center; gap: 8px;">⚛️ 結晶格子プリセット読込</h3>
             <p id="modal-preset-load-desc" style="font-size: 0.9rem; color: #ccc; line-height: 1.5;">
                 プリセットを読み込む方法を選択してください：
@@ -1469,7 +1472,7 @@
                 <div style="margin-bottom: 8px;"><b style="color: #e67e22;">【リスペックして適用】</b> 現在の研究を全返還（CP返金）した上で、プリセット通りに再習得します。</div>
                 <div><b style="color: #2ecc71;">【差分のみ追加】</b> 現在の研究を維持したまま、未習得のプリセット研究のみを追加習得します。</div>
             </div>
-            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;">
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px; flex-wrap: wrap;">
                 <button id="modal-preset-cancel-btn" class="modern-btn" style="padding: 7px 14px; background: #555; color: #fff; border: none; border-radius: 4px; cursor: pointer;">キャンセル</button>
                 <button id="modal-preset-diff-btn" class="modern-btn" style="padding: 7px 14px; background: rgba(46, 204, 113, 0.25); border: 1px solid #2ecc71; color: #2ecc71; border-radius: 4px; cursor: pointer; font-weight: bold;">差分のみ追加</button>
                 <button id="modal-preset-respec-btn" class="modern-btn" style="padding: 7px 14px; background: rgba(230, 126, 34, 0.25); border: 1px solid #e67e22; color: #e67e22; border-radius: 4px; cursor: pointer; font-weight: bold;">リスペックして適用</button>

@@ -3211,36 +3211,40 @@ window.currentTab = "dimensions";
                 let startX, startY;
                 let startLeft, startTop;
 
-                // Load initial position
-                if (state.debugWindowPos) {
-                    win.style.left = state.debugWindowPos.x + 'px';
-                    win.style.top = state.debugWindowPos.y + 'px';
+                const clampDebugWindowPos = () => {
+                    if (!state.debugWindowPos) return;
+                    const rect = win.getBoundingClientRect();
+                    const w = rect.width || (win.classList.contains('minimized') ? Math.min(260, window.innerWidth - 16) : Math.min(640, window.innerWidth - 16));
+                    const h = rect.height || (win.classList.contains('minimized') ? 42 : Math.min(400, window.innerHeight - 100));
+                    const clampedX = Math.max(0, Math.min(Math.max(0, window.innerWidth - w), state.debugWindowPos.x));
+                    const clampedY = Math.max(0, Math.min(Math.max(0, window.innerHeight - h), state.debugWindowPos.y));
+                    win.style.left = clampedX + 'px';
+                    win.style.top = clampedY + 'px';
                     win.style.bottom = 'auto';
                     win.style.right = 'auto';
+                };
+
+                // Load initial position (clamped to current viewport)
+                if (state.debugWindowPos) {
+                    clampDebugWindowPos();
                 }
 
-                handle.addEventListener('mousedown', (e) => {
-                    if (e.button !== 0) return;
-                    if (e.target && e.target.closest('.debug-control-btn')) return;
-                    
+                window.addEventListener('resize', clampDebugWindowPos);
+
+                const beginDrag = (clientX, clientY) => {
                     isDragging = true;
-                    startX = e.clientX;
-                    startY = e.clientY;
+                    startX = clientX;
+                    startY = clientY;
 
                     const rect = win.getBoundingClientRect();
                     startLeft = rect.left;
                     startTop = rect.top;
+                };
 
-                    document.addEventListener('mousemove', onMouseMove);
-                    document.addEventListener('mouseup', onMouseUp);
-                    
-                    e.preventDefault();
-                });
-
-                function onMouseMove(e) {
+                const moveDrag = (clientX, clientY) => {
                     if (!isDragging) return;
-                    let dx = e.clientX - startX;
-                    let dy = e.clientY - startY;
+                    const dx = clientX - startX;
+                    const dy = clientY - startY;
 
                     let newLeft = startLeft + dx;
                     let newTop = startTop + dy;
@@ -3249,29 +3253,72 @@ window.currentTab = "dimensions";
                     const winWidth = rect.width;
                     const winHeight = rect.height;
 
-                    newLeft = Math.max(0, Math.min(window.innerWidth - winWidth, newLeft));
-                    newTop = Math.max(0, Math.min(window.innerHeight - winHeight, newTop));
+                    newLeft = Math.max(0, Math.min(Math.max(0, window.innerWidth - winWidth), newLeft));
+                    newTop = Math.max(0, Math.min(Math.max(0, window.innerHeight - winHeight), newTop));
 
                     win.style.left = newLeft + 'px';
                     win.style.top = newTop + 'px';
                     win.style.bottom = 'auto';
                     win.style.right = 'auto';
+                };
+
+                const endDrag = () => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    const rect = win.getBoundingClientRect();
+                    state.debugWindowPos = {
+                        x: Math.max(0, Math.min(Math.max(0, window.innerWidth - rect.width), rect.left)),
+                        y: Math.max(0, Math.min(Math.max(0, window.innerHeight - rect.height), rect.top))
+                    };
+                    saveGame();
+                };
+
+                function onMouseMove(e) {
+                    moveDrag(e.clientX, e.clientY);
                 }
 
                 function onMouseUp() {
-                    if (isDragging) {
-                        isDragging = false;
-                        document.removeEventListener('mousemove', onMouseMove);
-                        document.removeEventListener('mouseup', onMouseUp);
-
-                        const rect = win.getBoundingClientRect();
-                        state.debugWindowPos = {
-                            x: rect.left,
-                            y: rect.top
-                        };
-                        saveGame();
-                    }
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                    endDrag();
                 }
+
+                function onTouchMove(e) {
+                    if (!isDragging) return;
+                    const touch = e.touches && e.touches[0];
+                    if (!touch) return;
+                    if (e.cancelable) e.preventDefault();
+                    moveDrag(touch.clientX, touch.clientY);
+                }
+
+                function onTouchEnd() {
+                    document.removeEventListener('touchmove', onTouchMove);
+                    document.removeEventListener('touchend', onTouchEnd);
+                    document.removeEventListener('touchcancel', onTouchEnd);
+                    endDrag();
+                }
+
+                handle.addEventListener('mousedown', (e) => {
+                    if (e.button !== 0) return;
+                    if (e.target && e.target.closest('.debug-control-btn')) return;
+
+                    beginDrag(e.clientX, e.clientY);
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp);
+                    e.preventDefault();
+                });
+
+                handle.addEventListener('touchstart', (e) => {
+                    if (e.target && e.target.closest('.debug-control-btn')) return;
+                    const touch = e.touches && e.touches[0];
+                    if (!touch) return;
+
+                    beginDrag(touch.clientX, touch.clientY);
+                    document.addEventListener('touchmove', onTouchMove, { passive: false });
+                    document.addEventListener('touchend', onTouchEnd);
+                    document.addEventListener('touchcancel', onTouchEnd);
+                    if (e.cancelable) e.preventDefault();
+                }, { passive: false });
             }
 
             // --- 2. Minimize & Close (Hide) ---

@@ -716,6 +716,7 @@
                 row.style.display = 'flex';
                 row.style.justifyContent = 'space-between';
                 row.style.alignItems = 'center';
+                row.style.gap = '10px';
                 row.style.background = 'rgba(255, 255, 255, 0.05)';
                 row.style.padding = '10px 14px';
                 row.style.borderRadius = '6px';
@@ -724,9 +725,9 @@
                 row.innerHTML = `
                     <div>
                         <div style="font-weight: bold; color: #e0d0ff; font-size: 0.95rem;">台座 #${slotIdx + 1}: ${curName}</div>
-                        <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 2px;">${curSc ? curSc.effect : '（空き台座）'}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 2px;">${curSc ? (curSc.effectDesc || curSc.desc || '') : '（空き台座）'}</div>
                     </div>
-                    <button class="modern-btn replace-slot-btn" style="padding: 6px 14px; background: #a26bfd; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s;">ここに展示</button>
+                    <button class="modern-btn replace-slot-btn" style="padding: 6px 14px; background: #a26bfd; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s; flex-shrink: 0; white-space: nowrap; min-height: 44px;">ここに展示</button>
                 `;
 
                 const btn = row.querySelector('.replace-slot-btn');
@@ -742,7 +743,7 @@
                                     name: `🔄 展示交代: ${newName}`,
                                     icon: '🏛️',
                                     desc: `台座 #${slotIdx + 1} に「${newName}」を展示しました！`,
-                                    effect: newSc ? newSc.effect : ''
+                                    effect: newSc ? (newSc.effectDesc || newSc.desc || '') : ''
                                 });
                             }
                         }
@@ -756,6 +757,11 @@
                     modal.style.display = 'none';
                 };
             }
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            };
             modal.style.display = 'flex';
         },
 
@@ -789,8 +795,9 @@
                     const displayName = sculpture ? sculpture.name : sculptureId;
                     const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier(sculptureId) : 1.0;
                     const pData = (state.sculpturePolish && state.sculpturePolish[sculptureId]) || { level: 0 };
+                    const dragAttr = (state.uiMode !== 'mobile') ? ' draggable="true"' : '';
                     slotsHTML += `
-                        <div class="gallery-pedestal-card" data-slot-idx="${slotIdx}" draggable="true" data-sculpture-id="${sculptureId}" style="min-height: 140px;">
+                        <div class="gallery-pedestal-card" data-slot-idx="${slotIdx}"${dragAttr} data-sculpture-id="${sculptureId}" style="min-height: 140px;">
                             <div>
                                 <span class="brass-plaque" style="font-size: 0.65rem; margin-bottom: 8px;">PEDESTAL #${slotIdx + 1}</span>
                                 <div style="font-weight: bold; color: #e0d0ff; font-size: 1.05rem; text-shadow: 0 0 10px rgba(162, 107, 253, 0.5); margin: 6px 0;">${displayName}</div>
@@ -821,7 +828,7 @@
                     }).join(' + ');
 
                     synHTML += `
-                        <div style="flex: 1 1 calc(50% - 10px); min-width: 260px; background: ${isActive ? 'rgba(162, 107, 253, 0.15)' : 'rgba(0,0,0,0.25)'}; border: 1px solid ${isActive ? '#ffd700' : 'rgba(255,255,255,0.1)'}; border-radius: 6px; padding: 10px 14px; box-shadow: ${isActive ? '0 0 10px rgba(255, 215, 0, 0.25)' : 'none'};">
+                        <div style="flex: 1 1 calc(50% - 10px); min-width: min(260px, 100%); background: ${isActive ? 'rgba(162, 107, 253, 0.15)' : 'rgba(0,0,0,0.25)'}; border: 1px solid ${isActive ? '#ffd700' : 'rgba(255,255,255,0.1)'}; border-radius: 6px; padding: 10px 14px; box-shadow: ${isActive ? '0 0 10px rgba(255, 215, 0, 0.25)' : 'none'};">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                 <span style="font-weight: bold; color: ${isActive ? '#ffd700' : '#888'}; font-size: 0.95rem;">${syn.name}</span>
                                 <span style="font-size: 0.7rem; padding: 2px 6px; border-radius: 3px; font-weight: bold; background: ${isActive ? '#ffd700' : '#444'}; color: #000;">${isActive ? 'RESONATING' : 'INACTIVE'}</span>
@@ -927,7 +934,7 @@
                     `;
                 }
 
-                const dragAttrs = (isCrafted && !isExhibited)
+                const dragAttrs = (isCrafted && !isExhibited && state.uiMode !== 'mobile')
                     ? ` draggable="true" data-sculpture-id="${sc.id}"`
                     : '';
                 catalogHTML += `
@@ -1816,11 +1823,15 @@
 
                     const cleanup = () => {
                         modal.style.display = 'none';
+                        modal.onclick = null;
                         if (cancelBtn) cancelBtn.onclick = null;
                         if (diffBtn) diffBtn.onclick = null;
                         if (respecBtn) respecBtn.onclick = null;
                     };
 
+                    modal.onclick = (e) => {
+                        if (e.target === modal) cleanup();
+                    };
                     if (cancelBtn) cancelBtn.onclick = () => cleanup();
                     if (diffBtn) diffBtn.onclick = () => {
                         cleanup();
@@ -1874,7 +1885,7 @@
                                     name: `🎨 彫刻完成: ${sc ? sc.name : id}`,
                                     icon: '🗿',
                                     desc: sc ? sc.desc : '新たな彫刻をクラフトしました！',
-                                    effect: sc ? sc.effect : ''
+                                    effect: sc ? (sc.effectDesc || sc.desc || '') : ''
                                 });
                             }
                         } else {
@@ -1933,7 +1944,7 @@
                                     name: `🏛️ 展示開始: ${sc ? sc.name : id}`,
                                     icon: '🏛️',
                                     desc: '彫刻を台座に展示し、効果が発動しました！',
-                                    effect: sc ? sc.effect : ''
+                                    effect: sc ? (sc.effectDesc || sc.desc || '') : ''
                                 });
                             }
                         } else {
@@ -2107,7 +2118,7 @@
                                 name: `🏛️ 展示開始: ${sc ? sc.name : sculptureId}`,
                                 icon: '🏛️',
                                 desc: `台座 #${targetSlotIdx + 1} に展示し、効果が発動しました！`,
-                                effect: sc ? sc.effect : ''
+                                effect: sc ? (sc.effectDesc || sc.desc || '') : ''
                             });
                         }
                     }
