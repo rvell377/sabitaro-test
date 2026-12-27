@@ -155,7 +155,9 @@
                     currentLvl = Math.max(currentLvl, 5);
                 }
                 if (chId >= 5 && chId <= 8 && state.crystalMilestones.includes('cryst_mile_8')) {
-                    currentLvl = Math.max(currentLvl, 8);
+                    const ch = (window.GAME_DATA && GAME_DATA.challenges) ? GAME_DATA.challenges.find(c => c.id === chId) : null;
+                    const capLvl = (ch && (ch.maxLevel || (ch.goalLogs && ch.goalLogs.length))) || 8;
+                    currentLvl = Math.max(currentLvl, Math.min(8, capLvl));
                 }
             }
             if (currentLvl === 0) return null;
@@ -267,7 +269,7 @@
 
                 // 3. 全CM達成後の最優先目標: 超次元彫刻の完成、または結晶質量50,000g
                 if (window.GAME_DATA && GAME_DATA.sculptures) {
-                    const uncrafted = GAME_DATA.sculptures.find(sc => !(s.craftedSculptures && s.craftedSculptures.includes(sc.id)));
+                    const uncrafted = GAME_DATA.sculptures.find(sc => !(s.unlockedSculptures && s.unlockedSculptures.includes(sc.id)));
                     if (uncrafted) {
                         return {
                             name: `🏛️ 超次元彫刻を彫成せよ: ${uncrafted.name}`,
@@ -322,7 +324,7 @@
             if ((s.infinityCount || 0) > 0 && GAME_DATA.challenges) {
                 let nextCh = null, minLvl = Infinity;
                 GAME_DATA.challenges.forEach(c => { const lvl = (s.challengeLevels && s.challengeLevels[c.id]) || 0; if (lvl < minLvl) { minLvl = lvl; nextCh = c; } });
-                const maxLvl = nextCh.goalLogs.length;
+                const maxLvl = nextCh ? (nextCh.maxLevel || nextCh.goalLogs.length) : 0;
                 if (nextCh && minLvl < maxLvl) {
                     const targetLvl = minLvl + 1, goalLog = this.getChallengeGoalLog(nextCh.id);
                     const progress = Decimal.fromValue_noAlloc(s.pointsLog).div(goalLog).mul(100).min(100).max(0).toNumber();
@@ -568,17 +570,17 @@
                 gain = gain.mul(plateBonus);
             }
 
-            // Pre-Crystallization Post-BI IP Pacing Curve (strictly crystCount === 0 && isInfinityBroken && R > 308.25)
+            // Pre-Crystallization Post-BI IP Pacing Curve (strictly crystCount === 0 && isInfinityBroken && R >= 308.25)
             // Keeps BI (1e6 IP) -> First Crystallization (e924.75) in the 150-300h (1-2 weeks) target band
+            // Strictly monotonically non-decreasing across R in [308.25, 924.75] for any rawBonus
             const crystCount = (typeof state !== 'undefined' && state && state.crystallizationCount) || 0;
-            if (crystCount === 0 && state.isInfinityBroken && decGt(state.pointsLog, DecimalCache.limitLog)) {
+            if (crystCount === 0 && state.isInfinityBroken && decGte(state.pointsLog, numberLimitMinusEps)) {
                 const R = state.pointsLog.toNumber();
                 const excessR = Math.max(0, R - NUMBER_LIMIT_LOG);
                 const rawBonus = Math.max(0, gain.toNumber());
                 const bonusTerm = 1.20 + Math.log10(1 + rawBonus) * 0.95;
                 const preCrystGain = excessR * 0.0302 + bonusTerm;
-                const blend = Math.min(1.0, excessR / 60.0);
-                gain = new Decimal((1.0 - blend) * rawBonus + blend * preCrystGain);
+                gain = new Decimal(preCrystGain);
             }
 
             return gain.max(0);
@@ -709,6 +711,18 @@
                 if (uId === 'ach_scent') l = l.add(state.achievements.length * 0.01); 
                 if (uId === 'rust_chain_2' && id > 0) l = l.add(DecimalCache.log10_1_2.mul(Math.floor(state.dimensions[id-1].bought / 1000)));
                 if (uId === 'pre_boost' && (Date.now() - state.lastPrestigeTime < 60000)) l = l.add(Math.log10(2));
+                if (uId === 'invest_re' && state.dimensions && state.dimensions.length > 0) {
+                    let maxBought = 0;
+                    let minBought = Infinity;
+                    for (let di = 0; di < state.dimensions.length; di++) {
+                        const b = state.dimensions[di].bought || 0;
+                        if (b > maxBought) maxBought = b;
+                        if (b < minBought) minBought = b;
+                    }
+                    if (maxBought > 0 && (state.dimensions[id].bought || 0) === minBought) {
+                        l = l.add(Math.log10(1 + Math.log10(maxBought + 1) * 0.25));
+                    }
+                }
             });
             if (state.upgrades.includes('bi_rust_upg_1')) {
                 l = l.add(Decimal.max(state.pointsLog, DecimalCache.one).log10().mul(1.2));
@@ -828,6 +842,8 @@
                 if (state.achievements.includes('ach_80')) l = l.add(Math.log10(1.3));
                 if (state.isInfinityBroken && state.achievements.includes('ach_83')) l = l.add(Math.log10(1.3));
                 if (state.achievements.includes('ach_88')) l = l.add(Math.log10(1.3));
+                if (state.achievements.includes('ach_89')) l = l.add(Math.log10(1.15));
+                if (state.achievements.includes('ach_ic_downshift')) l = l.add(Math.log10(1.1));
                 if (state.achievements.includes('ach_92')) l = l.add(Math.log10(300.0));
                 if (state.achievements.includes('ach_97')) l = l.add(5.0);
                 if (state.achievements.includes('ach_105')) l = l.add(15.0);
@@ -976,39 +992,21 @@
             const pNum = p.toNumber();
 
             if (trialId === 1) {
-                // CT1: pointsLog > 150 超過分に 0.75乗、pointsLog > 250 超過分に 0.5乗
+                // CT1 (goal=e350): pointsLog > 150 超過分に 0.72乗 (raw ~e1720で達成、e500は<e250)
                 if (pNum <= 150) return p;
-                let res = 150;
-                if (pNum <= 250) {
-                    res += Math.pow(pNum - 150, 0.75);
-                } else {
-                    res += Math.pow(100, 0.75) + Math.pow(pNum - 250, 0.5);
-                }
-                return new Decimal(res);
+                return new Decimal(150 + Math.pow(pNum - 150, 0.72));
             }
 
             if (trialId === 3) {
-                // CT3: pointsLog > 600 超過分に 0.7乗、pointsLog > 1000 超過分に 0.5乗
+                // CT3 (goal=e1400): pointsLog > 600 超過分に 0.705乗 (raw ~e13700で達成、e5000は<e1100)
                 if (pNum <= 600) return p;
-                let res = 600;
-                if (pNum <= 1000) {
-                    res += Math.pow(pNum - 600, 0.7);
-                } else {
-                    res += Math.pow(400, 0.7) + Math.pow(pNum - 1000, 0.5);
-                }
-                return new Decimal(res);
+                return new Decimal(600 + Math.pow(pNum - 600, 0.705));
             }
 
             if (trialId === 4) {
-                // CT4: 対数圧縮 (e600 超過分に 0.7乗、e1200 超過分に 0.5乗)
+                // CT4 (goal=e2200): pointsLog > 600 超過分に 0.73乗 (raw ~e25127で達成、e10000は<e1500)
                 if (pNum <= 600) return p;
-                let res = 600;
-                if (pNum <= 1200) {
-                    res += Math.pow(pNum - 600, 0.7);
-                } else {
-                    res += Math.pow(600, 0.7) + Math.pow(pNum - 1200, 0.5);
-                }
-                return new Decimal(res);
+                return new Decimal(600 + Math.pow(pNum - 600, 0.73));
             }
 
             return p;
@@ -1050,6 +1048,7 @@
                 const u = GAME_DATA.upgrades.find(x => x.id === uId);
                 if (u?.type === 'click') l = l.add(Math.log10(u.effect));
                 if (u?.type === 'click_total') l = l.add(Math.log10(1 + state.totalClicks / 1000));
+                if (uId === 'click_combo') l = l.add(Math.log10(1 + Math.sqrt(state.totalClicks || 0) * 0.2));
             });
             state.infinityUpgrades.forEach(uId => {
                 const u = GAME_DATA.infinityUpgrades.find(x => x.id === uId);
@@ -1210,7 +1209,9 @@
         },
 
         calculateOfflineProgress: function(offlineSeconds) {
-            const sec = Math.max(0, offlineSeconds || 0);
+            const rawSec = Math.max(0, offlineSeconds || 0);
+            const autoRefineMult = (typeof state !== 'undefined' && state && state.upgrades && state.upgrades.includes('auto_refine')) ? 1.15 : 1.0;
+            const sec = rawSec * autoRefineMult;
             const summary = {
                 rustGainedLog: new Decimal(-Infinity),
                 ppGainedLog: new Decimal(-Infinity),
@@ -1224,12 +1225,18 @@
             }
 
             // 1. RPS & Rust Gain (if un-crunched)
-            if (state.dimensions && state.dimensions[0] && decGt(state.dimensions[0].countLog, -Infinity)) {
-                const countLog = state.dimensions[0].countLog;
-                const baseProdLog = Math.log10(state.dimensions[0].baseProduction || 1);
+            const trialId = state.activeCrystalTrial || null;
+            const rustProducerId = (trialId === 3) ? 4 : 0;
+            const canProduceRust = (typeof this.isDimensionActive === 'function')
+                ? this.isDimensionActive(rustProducerId)
+                : true;
+
+            if (canProduceRust && state.dimensions && state.dimensions[rustProducerId] && decGt(state.dimensions[rustProducerId].countLog, -Infinity)) {
+                const countLog = state.dimensions[rustProducerId].countLog;
+                const baseProdLog = Math.log10(state.dimensions[rustProducerId].baseProduction || 1);
                 const multLog = (typeof gameLogic !== 'undefined' && typeof gameLogic.getDimMultLog === 'function')
-                    ? gameLogic.getDimMultLog(0)
-                    : (typeof this.getDimMultLog === 'function' ? this.getDimMultLog(0) : new Decimal(0));
+                    ? gameLogic.getDimMultLog(rustProducerId)
+                    : (typeof this.getDimMultLog === 'function' ? this.getDimMultLog(rustProducerId) : new Decimal(0));
                 let rawRateLog = Decimal.add(countLog, baseProdLog).add(multLog);
 
                 const softcapLimit = (typeof this.getRustSoftcapLimit === 'function') ? this.getRustSoftcapLimit() : 10000.0;
@@ -1252,8 +1259,20 @@
 
                 if (decGt(effRateLog, -Infinity)) {
                     const rustGainLog = effRateLog.add(Math.log10(sec));
-                    summary.rustGainedLog = rustGainLog;
-                    state.pointsLog = addLog(state.pointsLog, rustGainLog);
+                    if (trialId) {
+                        if (state.trialRawPointsLog === undefined || state.trialRawPointsLog === null) {
+                            state.trialRawPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
+                        }
+                        state.trialRawPointsLog = addLog(state.trialRawPointsLog, rustGainLog);
+                        const compressedPoints = (typeof this.applyTrialLogCompression === 'function')
+                            ? this.applyTrialLogCompression(state.trialRawPointsLog, trialId)
+                            : state.trialRawPointsLog;
+                        state.pointsLog = compressedPoints;
+                        summary.rustGainedLog = compressedPoints;
+                    } else {
+                        summary.rustGainedLog = rustGainLog;
+                        state.pointsLog = addLog(state.pointsLog, rustGainLog);
+                    }
                     if (!state.isInfinityBroken && decGte(state.pointsLog, NUMBER_LIMIT_LOG)) {
                         state.pointsLog = new Decimal(NUMBER_LIMIT_LOG);
                     }

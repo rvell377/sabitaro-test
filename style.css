@@ -112,6 +112,16 @@ img, .metal-object, .achievement-card i, .achievement-card div:first-child, .new
     overflow: hidden;
     white-space: nowrap;
     border-bottom: 1px solid #222;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.news-ticker:hover,
+.news-ticker:focus-visible {
+    background: #141109;
+    border-bottom-color: rgba(241, 196, 15, 0.55);
+    box-shadow: inset 0 0 14px rgba(241, 196, 15, 0.28), 0 0 10px rgba(241, 196, 15, 0.22);
+    outline: none;
 }
 
 .news-content {
@@ -4279,4 +4289,337 @@ body.ui-mode-mobile #tutorial-guide-bubble {
     top: auto !important;
     width: calc(100vw - 24px) !important;
     max-width: 390px !important;
+}
+
+/* Mobile tap-target accessibility for Challenge buttons */
+.challenge-btn,
+[id^="handle-ch-"] {
+    min-height: 44px;
+}
+
+/* ============================================================================
+ * Phase C (v0.1.6.10): New Features Styles
+ * 1. Newspaper Article Modal ("超次元錆日報")
+ * 2. Sabitaro Reset Visual Transformation Aura & Animations
+ * 3. Options Tab Mobile Touch Targets
+ * ============================================================================ */
+
+/* --- Feature 1: 超次元錆日報 モーダル --- */
+.news-article-modal-card {
+    background: linear-gradient(165deg, rgba(28, 25, 21, 0.97), rgba(16, 15, 19, 0.98));
+    border: 2px solid rgba(241, 196, 15, 0.55);
+    border-radius: 10px;
+    max-width: 620px;
+    width: 94%;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 22px 24px;
+    color: #efe9dc;
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.75), 0 0 28px rgba(241, 196, 15, 0.18);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Georgia", serif;
+}
+
+.news-article-masthead {
+    border-bottom: 3px double rgba(241, 196, 15, 0.65);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.news-article-masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.news-article-edition {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: #d4b978;
+    font-family: sans-serif;
+}
+
+.news-article-close-x {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ddd;
+    font-size: 1.4rem;
+    line-height: 1;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.news-article-close-x:hover {
+    background: rgba(241, 196, 15, 0.2);
+    color: #fff;
+}
+
+.news-article-paper-title {
+    font-size: 1.85rem;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    color: #f6d573;
+    text-shadow: 0 2px 10px rgba(241, 196, 15, 0.3);
+    margin: 2px 0;
+}
+
+.news-article-paper-subtitle {
+    font-size: 0.68rem;
+    letter-spacing: 0.26em;
+    color: #a89f8d;
+    font-family: sans-serif;
+    margin-bottom: 10px;
+}
+
+.news-article-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid rgba(241, 196, 15, 0.3);
+    padding-top: 8px;
+    font-size: 0.78rem;
+    color: #c8beaa;
+    font-family: sans-serif;
+}
+
+.news-article-category-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(241, 196, 15, 0.18);
+    border: 1px solid rgba(241, 196, 15, 0.55);
+    color: #f6d573;
+    font-weight: bold;
+    font-size: 0.74rem;
+}
+
+.news-article-headline {
+    margin: 0 0 12px 0;
+    font-size: 1.32rem;
+    line-height: 1.45;
+    color: #fff7e2;
+    border-left: 4px solid #f1c40f;
+    padding-left: 12px;
+}
+
+.news-article-lead {
+    margin: 0 0 14px 0;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    font-weight: bold;
+    color: #e6dcc4;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+.news-article-body p {
+    margin: 0 0 12px 0;
+    font-size: 0.92rem;
+    line-height: 1.78;
+    color: #d8d0c0;
+    text-indent: 1em;
+    font-family: sans-serif;
+}
+
+.news-article-column-box {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: rgba(241, 196, 15, 0.07);
+    border: 1px dashed rgba(241, 196, 15, 0.45);
+    border-radius: 6px;
+    font-family: sans-serif;
+}
+
+.news-article-column-title {
+    font-size: 0.84rem;
+    font-weight: bold;
+    color: #f6d573;
+    margin-bottom: 6px;
+}
+
+.news-article-column-text {
+    margin: 0 0 8px 0;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #dfd6c3;
+}
+
+.news-article-reporter {
+    text-align: right;
+    font-size: 0.76rem;
+    color: #b0a692;
+    font-style: italic;
+}
+
+.news-article-footer {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: sans-serif;
+}
+
+.news-article-read-count {
+    font-size: 0.82rem;
+    color: #d4b978;
+    font-weight: bold;
+}
+
+.news-article-close-btn {
+    padding: 8px 18px;
+    min-height: 40px;
+}
+
+/* --- Feature 2: リセット時の錆太郎変身演出 --- */
+.metal-object.sabitaro-transform-active #sabitaro-unhappy,
+.metal-object.sabitaro-transform-active #sabitaro-bikkuri {
+    opacity: 0 !important;
+}
+
+.metal-object.sabitaro-transform-active #sabitaro-smile {
+    z-index: 5;
+    opacity: 1 !important;
+}
+
+.sabitaro-transform-prestige {
+    border-color: #f39c12 !important;
+    animation: sabitaroTransformPrestige 1s ease-in-out forwards;
+}
+
+@keyframes sabitaroTransformPrestige {
+    0% {
+        transform: scale(1) translateY(0);
+        box-shadow: 0 0 20px rgba(241, 196, 15, 0.4);
+        filter: brightness(1);
+    }
+    40% {
+        transform: scale(1.12) translateY(-10px);
+        box-shadow: 0 0 52px rgba(243, 156, 18, 0.95), 0 0 90px rgba(241, 196, 15, 0.65);
+        filter: brightness(1.35) drop-shadow(0 0 14px #f1c40f);
+    }
+    100% {
+        transform: scale(1) translateY(0);
+        box-shadow: 0 0 25px rgba(241, 196, 15, 0.35);
+        filter: brightness(1);
+    }
+}
+
+.sabitaro-transform-infinity {
+    border-color: #00d2ff !important;
+    animation: sabitaroTransformInfinity 1s ease-in-out forwards;
+}
+
+@keyframes sabitaroTransformInfinity {
+    0% {
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 0 20px rgba(0, 210, 255, 0.45);
+        filter: brightness(1);
+    }
+    35% {
+        transform: scale(0.86) rotate(-8deg);
+        box-shadow: 0 0 65px rgba(0, 210, 255, 1), inset 0 0 30px rgba(0, 210, 255, 0.8);
+        filter: brightness(1.6) saturate(1.4);
+    }
+    65% {
+        transform: scale(1.14) rotate(5deg);
+        box-shadow: 0 0 75px rgba(0, 180, 255, 0.95);
+        filter: brightness(1.35) contrast(1.15);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+        filter: brightness(1);
+    }
+}
+
+.sabitaro-transform-crystallization {
+    border-color: #a26bfd !important;
+    animation: sabitaroTransformCrystallization 1.05s ease-in-out forwards;
+}
+
+@keyframes sabitaroTransformCrystallization {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(162, 107, 253, 0.45);
+        filter: brightness(1);
+    }
+    40% {
+        transform: scale(1.08) skewX(3deg);
+        box-shadow: 0 0 60px rgba(162, 107, 253, 0.95), inset 0 0 26px rgba(224, 176, 255, 0.8);
+        filter: brightness(1.45) hue-rotate(12deg) contrast(1.25);
+    }
+    60% {
+        transform: scale(0.94) skewX(-3deg);
+        box-shadow: 0 0 75px rgba(190, 120, 255, 1);
+        filter: brightness(1.65) saturate(1.5);
+    }
+    100% {
+        transform: scale(1) skewX(0deg);
+        box-shadow: 0 0 24px rgba(162, 107, 253, 0.35);
+        filter: brightness(1);
+    }
+}
+
+.sabitaro-transform-eternity {
+    border-color: #9b59b6 !important;
+    animation: sabitaroTransformEternity 1s ease-in-out forwards;
+}
+
+@keyframes sabitaroTransformEternity {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(155, 89, 182, 0.5);
+        filter: brightness(1);
+    }
+    50% {
+        transform: scale(1.12);
+        box-shadow: 0 0 70px rgba(155, 89, 182, 0.95), 0 0 110px rgba(243, 156, 18, 0.5);
+        filter: brightness(1.4) saturate(1.35);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 24px rgba(155, 89, 182, 0.35);
+        filter: brightness(1);
+    }
+}
+
+/* --- Feature 3: Options tab mobile touch targets --- */
+body.ui-mode-mobile .option-touch-toggle,
+body.ui-mode-mobile #toggle-reset-transform-btn,
+body.ui-mode-mobile #toggle-hold-confirm-btn {
+    min-height: 44px;
+    justify-content: center;
+}
+
+@media (max-width: 600px) {
+    .option-touch-toggle,
+    #toggle-reset-transform-btn,
+    #toggle-hold-confirm-btn {
+        min-height: 44px;
+        justify-content: center;
+    }
+
+    .news-article-modal-card {
+        padding: 16px;
+    }
+
+    .news-article-paper-title {
+        font-size: 1.45rem;
+        letter-spacing: 0.14em;
+    }
 }

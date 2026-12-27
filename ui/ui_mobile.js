@@ -103,24 +103,40 @@
         setupHoldOrConfirm: function(btn, action, confirmMsg) {
             if (!btn) return;
 
-            // 1. Classic desktop behavior
+            const getState = () => (window.state || (typeof state !== 'undefined' ? state : null));
+            const isHoldRequired = () => {
+                const s = getState();
+                return (s && s.settings && s.settings.holdToConfirmReset === false) ? false : true;
+            };
+
+            // 1. Desktop confirm OR Mobile one-tap (when holdToConfirmReset === false)
             addEv(btn, 'click', () => {
-                if (state.uiMode === 'mobile') return;
+                const s = getState();
+                if (btn.disabled) return;
+                if (s && s.uiMode === 'mobile') {
+                    if (!isHoldRequired()) {
+                        if (window.SoundManager) SoundManager.play('click');
+                        action();
+                    }
+                    return;
+                }
                 if (window.SoundManager) SoundManager.play('click');
                 if (confirm(confirmMsg)) {
                     action();
                 }
             });
 
-            // 2. Mobile hold-to-confirm behavior
+            // 2. Mobile hold-to-confirm behavior (when holdToConfirmReset !== false)
             let holdTimer = null;
             let startTimestamp = null;
             const holdDuration = 1000; // 1 second
             let isHolding = false;
 
             const startHold = (e) => {
+                const s = getState();
                 if (isHolding) return;
-                if (state.uiMode !== 'mobile') return;
+                if (!s || s.uiMode !== 'mobile') return;
+                if (!isHoldRequired()) return;
                 if (btn.disabled) return;
 
                 isHolding = true;

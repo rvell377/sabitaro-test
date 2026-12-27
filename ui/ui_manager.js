@@ -92,8 +92,48 @@ window.currentTab = "dimensions";
     let isToastShowing = false;
 
 
+    // Phase C (v0.1.6.10): Extensible Reset Visual Transformation Config Table
+    const RESET_TRANSFORM_CONFIG = {
+        prestige: {
+            src: 'images/錆太郎_smile2.png',
+            className: 'sabitaro-transform-prestige',
+            duration: 1000
+        },
+        infinity: {
+            src: 'images/錆太郎_bikkuri2.png',
+            className: 'sabitaro-transform-infinity',
+            duration: 1000
+        },
+        crystallization: {
+            src: 'images/錆太郎_bikkuri.png',
+            secondSrc: 'images/錆太郎_シルエット.png',
+            secondDelay: 450,
+            className: 'sabitaro-transform-crystallization',
+            duration: 1050
+        },
+        eternity: {
+            src: 'images/錆太郎_iei.png',
+            className: 'sabitaro-transform-eternity',
+            duration: 1000
+        }
+    };
+
+    const ALL_RESET_TRANSFORM_CLASSES = [
+        'sabitaro-transform-active',
+        'sabitaro-transform-prestige',
+        'sabitaro-transform-infinity',
+        'sabitaro-transform-crystallization',
+        'sabitaro-transform-eternity'
+    ];
+
     const uiManager = {
         elements: {},
+        RESET_TRANSFORM_CONFIG: RESET_TRANSFORM_CONFIG,
+        currentNewsIndex: 0,
+        currentNewsText: '',
+        _resetTransformTimer: null,
+        _resetTransformMidTimer: null,
+        _resetTransformOrigSrc: null,
         buyQuantity: '1',
         lastActiveTabByGroup: {
             operations: 'dimensions',
@@ -118,6 +158,7 @@ window.currentTab = "dimensions";
                     achievementList: getEl('achievement-list'),
                     statContainer: getEl('stat-container'),
                     metalObject: getEl('rust-click-btn') || getEl('metal-object'),
+                    layerSmile: getEl('sabitaro-smile'),
                     layerUnhappy: getEl('sabitaro-unhappy'),
                     layerBikkuri: getEl('sabitaro-bikkuri'),
                     tickBtn: getEl('tick-btn'),
@@ -211,6 +252,13 @@ window.currentTab = "dimensions";
                     seVolumeValue: getEl('se-volume-value'),
                     toggleAutoSoundBtn: getEl('toggle-auto-sound-btn'),
                     autoSoundSettingsRow: getEl('auto-sound-settings-row'),
+                    toggleResetTransformBtn: getEl('toggle-reset-transform-btn'),
+                    toggleHoldConfirmBtn: getEl('toggle-hold-confirm-btn'),
+                    newsTicker: getEl('news-ticker'),
+                    newsTickerContent: getEl('news-ticker-content'),
+                    modalNewsArticle: getEl('modal-news-article'),
+                    closeNewsArticleBtn: getEl('close-news-article-btn'),
+                    closeNewsArticleFooterBtn: getEl('close-news-article-footer-btn'),
                     debugSpeedStatus: getEl('debug-speed-status'),
                     debugSpeedInput: getEl('debug-speed-input'),
                     debugSpeedApplyBtn: getEl('debug-speed-apply-btn'),
@@ -2180,6 +2228,12 @@ window.currentTab = "dimensions";
         },
 
         checkMajorUpdatePopup: function() {
+            if (window.stateManager && window.stateManager.isFreshSave) {
+                if (typeof state !== 'undefined' && state) {
+                    state.lastSeenMajorUpdateVersion = '0.1.7';
+                }
+                return;
+            }
             if (typeof state !== 'undefined' && state.lastSeenMajorUpdateVersion !== '0.1.7') {
                 this.showMajorUpdatePopup(false);
             }
@@ -2472,11 +2526,11 @@ window.currentTab = "dimensions";
                     else if (typeof saveGame === 'function') saveGame(true);
                     return;
                 }
-                if (pts >= 12) {
+                if (pts >= 20) {
                     isAmber = true;
                     targetEl = document.getElementById('prestige-btn') || document.getElementById('tab-btn-prestige');
                     if (titleEl) titleEl.textContent = '🔰 見習い職人ガイド: STEP 5 (転生準備完了！)';
-                    if (textEl) textEl.textContent = '錆が 1.00e12 に達しました！「錆転生 (Prestige)」を行って「錆の記憶」を獲得し、新たな次元へ進みましょう！';
+                    if (textEl) textEl.textContent = '錆が 1.00e20 に達しました！「錆転生 (Prestige)」を行って「錆の記憶」を獲得し、新たな次元へ進みましょう！';
                 } else {
                     if (curTab !== 'dimensions') {
                         targetEl = document.getElementById('tab-btn-dimensions') || document.querySelector('[data-tab="dimensions"]');
@@ -2484,7 +2538,7 @@ window.currentTab = "dimensions";
                         targetEl = document.getElementById('buy-dim-1') || document.getElementById('prestige-btn');
                     }
                     if (titleEl) titleEl.textContent = '🔰 見習い職人ガイド: STEP 5 (転生への道)';
-                    if (textEl) textEl.textContent = '次元を買い進めて生産力を高め、錆 1.00e12（1兆）に到達して錆転生を目指しましょう！';
+                    if (textEl) textEl.textContent = '次元を買い進めて生産力を高め、錆 1.00e20 に到達して錆転生を目指しましょう！';
                 }
                 if (indicatorEl) indicatorEl.textContent = '5/5';
                 if (actionBtn) actionBtn.textContent = isReview ? '完了' : '閉じる';
@@ -2796,23 +2850,27 @@ window.currentTab = "dimensions";
                 state.prestigePointsLog = addLog(state.prestigePointsLog, gameLogic.getPrestigeGainLog()); 
                 gameLogic.applyReset('prestige', false, false); 
                 if (window.gameLogic && gameLogic.checkMilestones) gameLogic.checkMilestones(); // 即時判定
+                this.triggerResetTransformEffect('prestige');
                 this.update(true); 
             }, '転生？');
 
             this.setupHoldOrConfirm(this.elements.infinityBtn, () => {
                 state.infinityPointsLog = addLog(state.infinityPointsLog, gameLogic.getInfGainLog());
                 gameLogic.applyReset('infinity', false, false);
+                this.triggerResetTransformEffect('infinity');
                 this.update(true);
             }, 'BC?');
 
             this.setupHoldOrConfirm(this.elements.eternityBtn, () => {
                 state.eternityPointsLog = addLog(state.eternityPointsLog, gameLogic.getEternalGainLog());
                 gameLogic.applyReset('eternity', false, false);
+                this.triggerResetTransformEffect('eternity');
                 this.update(true);
             }, 'Eternity?');
             
             this.setupHoldOrConfirm(this.elements.crystResetBtn, () => {
                 gameLogic.applyReset('crystallization', false, false);
+                this.triggerResetTransformEffect('crystallization');
                 this.update(true);
             }, 'Crystallize?');
             
@@ -2870,6 +2928,28 @@ window.currentTab = "dimensions";
                 }
                 this.update(true);
                 saveGame();
+            });
+
+            // Phase C: リセット時の錆太郎変身演出トグル
+            const toggleResetTransformBtn = this.elements.toggleResetTransformBtn || document.getElementById('toggle-reset-transform-btn');
+            addEv(toggleResetTransformBtn, 'click', () => {
+                if (!state.settings) state.settings = {};
+                const currentlyOn = state.settings.resetTransformEffect !== false;
+                state.settings.resetTransformEffect = !currentlyOn;
+                if (window.SoundManager) SoundManager.play('click');
+                this.update(true);
+                if (typeof saveGame === 'function') saveGame();
+            });
+
+            // Phase C: リセットボタン長押し必須 (モバイル) トグル
+            const toggleHoldConfirmBtn = this.elements.toggleHoldConfirmBtn || document.getElementById('toggle-hold-confirm-btn');
+            addEv(toggleHoldConfirmBtn, 'click', () => {
+                if (!state.settings) state.settings = {};
+                const currentlyOn = state.settings.holdToConfirmReset !== false;
+                state.settings.holdToConfirmReset = !currentlyOn;
+                if (window.SoundManager) SoundManager.play('click');
+                this.update(true);
+                if (typeof saveGame === 'function') saveGame();
             });
 
             document.querySelectorAll('.qty-btn').forEach(btn => {
@@ -2938,7 +3018,18 @@ window.currentTab = "dimensions";
             addEv(this.elements.debugStatApplyBtn, 'click', () => { this.applyDebugStatInputs(); });
             addEv(this.elements.debugStatRefreshBtn, 'click', () => { this.syncDebugStatEditor(); });
             addEv(this.elements.debugDisableBtn, 'click', () => { if (window.debug && typeof debug.disable === 'function') debug.disable(); });
-            addEv(this.elements.exportSaveBtn, 'click', () => { const code = stateManager.exportSave(); navigator.clipboard.writeText(code).then(() => alert("Copied")); });
+            addEv(this.elements.exportSaveBtn, 'click', () => {
+                const code = stateManager.exportSave();
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(code).then(() => {
+                        this.showToast({ name: 'セーブ出力', icon: '📋', desc: 'セーブコードをコピーしました' });
+                    }).catch(() => {
+                        prompt("セーブデータをコピーしてください:", code);
+                    });
+                } else {
+                    prompt("セーブデータをコピーしてください:", code);
+                }
+            });
             addEv(this.elements.importSaveBtn, 'click', () => { const code = prompt("Code:"); if (stateManager.importSave(code)) location.reload(); });
             addEv(this.elements.hardResetBtn, 'click', (e) => {
                 e.preventDefault();
@@ -2963,13 +3054,13 @@ window.currentTab = "dimensions";
 
             addEv(this.elements.skipOfflineBtn, 'click', () => {
                 if (state.storedOfflineTime > 0) {
-                    // スキップ処理 (簡易計算: RPS * 時間 * 効率50%)
-                    const rpsLog = (state.dimensions[0]) ? (decGt(state.dimensions[0].countLog, -Infinity) ? Decimal.add(state.dimensions[0].countLog, Math.log10(state.dimensions[0].baseProduction)).add(gameLogic.getDimMultLog(0)) : new Decimal(-Infinity)) : new Decimal(-Infinity);
-                    if (decGt(rpsLog, -Infinity)) {
-                        const gainLog = rpsLog.add(Math.log10(state.storedOfflineTime)).add(Math.log10(0.5));
-                        state.pointsLog = addLog(state.pointsLog, gainLog);
+                    // スキップ処理 (効率50%で Calc.calculateOfflineProgress を1回のみ適用し、CT圧縮やソフトキャップを厳格遵守)
+                    const effectiveSec = state.storedOfflineTime * 0.5;
+                    if (typeof Calc !== 'undefined' && typeof Calc.calculateOfflineProgress === 'function') {
+                        state.lastOfflineSummary = Calc.calculateOfflineProgress(effectiveSec);
                     }
                     state.storedOfflineTime = 0;
+                    state.hasOfflineTime = false;
                     this.closeOfflineModal();
                     this.update(true);
                     if (this.showToast) this.showToast({ name: 'スキップ完了', icon: '⏭️', desc: '期待獲得量を付与しました。', effect: '効率 50% で計算' });
@@ -3210,6 +3301,47 @@ window.currentTab = "dimensions";
                 });
             }
 
+            // Phase C: Clickable News Ticker -> Newspaper Article Modal ("超次元錆日報")
+            const newsTickerEl = this.elements.newsTicker || document.getElementById('news-ticker');
+            if (newsTickerEl) {
+                addEv(newsTickerEl, 'click', () => {
+                    if (window.SoundManager) SoundManager.play('click');
+                    self.openNewsArticle();
+                });
+                addEv(newsTickerEl, 'keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (window.SoundManager) SoundManager.play('click');
+                        self.openNewsArticle();
+                    }
+                });
+            }
+
+            const closeNewsBtn = this.elements.closeNewsArticleBtn || document.getElementById('close-news-article-btn');
+            if (closeNewsBtn) {
+                addEv(closeNewsBtn, 'click', () => self.closeNewsArticle());
+            }
+            const closeNewsFooterBtn = this.elements.closeNewsArticleFooterBtn || document.getElementById('close-news-article-footer-btn');
+            if (closeNewsFooterBtn) {
+                addEv(closeNewsFooterBtn, 'click', () => self.closeNewsArticle());
+            }
+            const newsModalEl = this.elements.modalNewsArticle || document.getElementById('modal-news-article');
+            if (newsModalEl) {
+                addEv(newsModalEl, 'click', (e) => {
+                    if (e.target === newsModalEl) {
+                        self.closeNewsArticle();
+                    }
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const modal = self.elements.modalNewsArticle || document.getElementById('modal-news-article');
+                    if (modal && modal.style.display !== 'none') {
+                        self.closeNewsArticle();
+                    }
+                }
+            });
+
             // Resize event listener for responsive UI switching (Phase 3)
             window.addEventListener('resize', () => {
                 if (!state.hasExplicitlySetUiMode) {
@@ -3221,6 +3353,303 @@ window.currentTab = "dimensions";
                     }
                 }
             });
+        },
+
+        // =========================================================================
+        // Phase C (v0.1.6.10): Feature 1 - 超次元錆日報 (Newspaper Article Modal)
+        // =========================================================================
+        setCurrentNews: function(index, text) {
+            const newsList = (window.GAME_DATA && Array.isArray(window.GAME_DATA.news)) ? window.GAME_DATA.news : [];
+            const safeIndex = (typeof index === 'number' && index >= 0 && index < newsList.length)
+                ? Math.floor(index)
+                : 0;
+            const resolvedText = (typeof text === 'string' && text.length > 0)
+                ? text
+                : (newsList[safeIndex] || '');
+
+            this.currentNewsIndex = safeIndex;
+            this.currentNewsText = resolvedText;
+
+            const contentEl = (this.elements && this.elements.newsTickerContent) || document.getElementById('news-ticker-content');
+            if (contentEl && resolvedText) {
+                contentEl.textContent = resolvedText;
+            }
+        },
+
+        generateNewsArticle: function(index, headlineText) {
+            const newsList = (window.GAME_DATA && Array.isArray(window.GAME_DATA.news)) ? window.GAME_DATA.news : [];
+            const safeIndex = (typeof index === 'number' && index >= 0) ? Math.floor(index) : 0;
+            const headline = (typeof headlineText === 'string' && headlineText.trim().length > 0)
+                ? headlineText.trim()
+                : (newsList[safeIndex] || '超次元・錆太郎 稼働中！');
+
+            const issueNo = `第${String(safeIndex + 1).padStart(4, '0')}号`;
+            const months = ['錆月', '鉄月', '磨月', '晶月', '限月', '永月'];
+            const dateStr = `超次元暦 2026年 ${months[safeIndex % months.length]}${(safeIndex % 28) + 1}日`;
+
+            // 1. Check curated rich articles in GAME_DATA.newsArticles
+            const curated = window.GAME_DATA && window.GAME_DATA.newsArticles && window.GAME_DATA.newsArticles[safeIndex];
+            if (curated) {
+                return {
+                    index: safeIndex,
+                    headline: headline,
+                    category: curated.category || '特集',
+                    issueNo: curated.issueNo || issueNo,
+                    date: curated.date || dateStr,
+                    lead: curated.lead,
+                    paragraphs: Array.isArray(curated.paragraphs) ? curated.paragraphs : [],
+                    reporter: curated.reporter || '超次元錆日報 編集部',
+                    columnTitle: curated.columnTitle || '【編集長コラム】',
+                    columnText: curated.columnText || ''
+                };
+            }
+
+            // 2. Smart keyword/category generator for all other news headlines
+            const categoryRules = [
+                {
+                    key: 'crystallization',
+                    name: '結晶科学',
+                    pattern: /結晶|針鉄|赤鉄|磁鉄|彫刻|共鳴|蒸気|熱水|過飽和|ギャラリー/,
+                    reporter: '結晶科学部 記者・晶野 研磨',
+                    columnTitle: '【結晶炉メモ】',
+                    columnText: '温度・湿度・pH・エアレーションの微妙なバランスが、思わぬ名作結晶を生み出す。今日も炉の計器から目が離せない。',
+                    lead: `「${headline}」――結晶化時代の幕開けとともに注目を集める本件について、超次元結晶研究所の最新レポートが公開された。`,
+                    paragraphs: [
+                        `結晶炉の運用が本格化して以降、単なる研磨では到達できなかった相転移現象が各地の工房で報告されている。今回の「${headline}」も、鉄酸化物が高純度な結晶格子へと再構成される過程で観測された象徴的な出来事とされる。`,
+                        `研究チームの分析では、彫刻ギャラリーの展示シナジーと結晶研究ツリーの組み合わせにより、生産効率は従来の想定を大きく上回る伸びを示している。職人たちの間でも最適な炉セッティングを巡る情報交換が活発化している。`,
+                        `超次元工房協会は「結晶の育成には焦り禁物。時には温浴熟成（オストワルド熟成）でじっくりと種結晶を育てる余裕も大切だ」とコメントを寄せた。`
+                    ]
+                },
+                {
+                    key: 'space',
+                    name: '宇宙・次元',
+                    pattern: /次元|宇宙|無限|∞|BIG CRUNCH|ビッグクランチ|クランチ|永錆|永久|Eternity|限界突破|特異点|ブラックホール|ワープ|第[1-8]次元|残響|供犠/,
+                    reporter: '宇宙次元部 記者・時空 越え郎',
+                    columnTitle: '【次元観測日誌】',
+                    columnText: '上位次元が下位次元を増やし、やがて宇宙そのものを塗り替える。指数関数の坂道は今日も果てしなく続いている。',
+                    lead: `「${headline}」――多次元宇宙の果てから届いたこの速報は、前線で研磨を続ける全職人の間に大きな衝撃と興奮をもたらした。`,
+                    paragraphs: [
+                        `超次元観測局の報告によると、第1次元から第8次元に至る生産連鎖が臨界点へ近づくにつれ、時空のあちこちで従来の常識を覆す現象が相次いでいる。「${headline}」もその最前線で捉えられた注目事案の一つだ。`,
+                        `特にビッグクランチや次元供犠といった大規模リセットを経験した熟練職人からは、「最初は途方もなく見えた壁も、記憶と強化を積み重ねれば驚くほど軽やかに越えられる」と前向きな証言が多数寄せられている。`,
+                        `観測局は今後も24時間体制で各次元の揺らぎを監視し、新たな突破口が見つかり次第、号外で速報する方針だ。`
+                    ]
+                },
+                {
+                    key: 'economy',
+                    name: '錆経済',
+                    pattern: /投資|経済|オートバイヤー|自動|効率|年収|販売|価格|値段|課金|ガチャ|商店街|シェア|利益|賭博|コンサル|コスト|前月比|市場/,
+                    reporter: '経済部 記者・自動 買太郎',
+                    columnTitle: '【本日の錆相場】',
+                    columnText: '10個まとめ買いの倍率ボーナスを制する者が市場を制す。自動購入の設定見直しは、思わぬ利益を生む近道だ。',
+                    lead: `「${headline}」――超次元錆市場の最新動向を象徴するこのトピックが、投資家およびベテラン職人の間で熱い議論を呼んでいる。`,
+                    paragraphs: [
+                        `近年の自動化インフラとオートバイヤー網の普及により、工房の生産スケールは従来の数桁先へと急拡大した。今回の「${headline}」は、そうした超高速経済圏ならではの象徴的なトピックとして各メディアでも大きく取り上げられている。`,
+                        `市場アナリストは「単一のアップグレードに固執するよりも、処理速度（Tick）と各次元のまとめ買い倍率をバランス良く伸ばすポートフォリオが最も安定する」と分析。転生タイミングの見極めが収益を左右するという。`,
+                        `なお、工房労働組合からは「自動化に任せきりにせず、たまには手動クリックの温もりも思い出してほしい」との提言も出されている。`
+                    ]
+                },
+                {
+                    key: 'science',
+                    name: '超次元科学',
+                    pattern: /科学|対数|数学|e1|1e|レーザー|ナノマシン|プラズマ|転換液|物理学|AI|意識|微粒子|培養|理論|バグ|クラウド|セーブ|脳科学/,
+                    reporter: '科学部 記者・対数 満',
+                    columnTitle: '【科学の豆知識】',
+                    columnText: '対数スケールに慣れてしまうと、日常の「100倍」がほんの誤差に見えてくるから不思議なものだ。',
+                    lead: `「${headline}」――超次元科学会議で発表された最新の検証結果が、理論家と現場職人の双方から大きな注目を集めている。`,
+                    paragraphs: [
+                        `精密な対数演算と極微細シミュレーションを駆使した今回の調査では、「${headline}」の背景にある物理的・数学的メカニズムの一端が初めて明らかになった。`,
+                        `研究チームのリーダーは「通常の直感が通用しない超巨大数の領域では、まず現象を丁寧に観測し、再現可能な法則へ落とし込むことが不可欠だ」と強調。実際に最新の計測機器にもこの知見が組み込まれつつある。`,
+                        `学会誌に掲載された論文の末尾には「※なお、実験中にスクレイパーを3本ほど摩耗させた」との微笑ましい謝辞が添えられていた。`
+                    ]
+                },
+                {
+                    key: 'craftsman',
+                    name: '職人列伝',
+                    pattern: /錆太郎|職人|スクレイパー|修行|転生|実績|チャレンジ|挑戦|マスター|弟子|伝説|研磨|無心|心|極意/,
+                    reporter: '特集班 記者・心磨 きよし',
+                    columnTitle: '【職人の格言】',
+                    columnText: '『一回のクリックに魂を込めよ。されど、自動化が解禁されたら素直に頼れ』――超次元職人教本・第3章より。',
+                    lead: `「${headline}」――錆と向き合い続ける職人たちの矜持が垣間見えるこの話題が、工房街で静かな反響を広げている。`,
+                    paragraphs: [
+                        `幾度もの転生と試練（チャレンジ）を乗り越えてきた熟練職人たちは、口を揃えて「最後にものを言うのは、地道に磨き続ける姿勢だ」と語る。今回の「${headline}」も、そんな職人魂の結晶として多くの共感を集めた。`,
+                        `若手見習いたちからは「先輩方の記録や実績を見るたびに、自分ももっと先へ進めるという勇気が湧く」との声が上がっており、工房の活気は日増しに高まっている。`,
+                        `超次元職人ギルドは、今後も優れた技術と物語を次世代へ継承していくため、記録の保存と交流イベントの開催を続けていく予定だ。`
+                    ]
+                },
+                {
+                    key: 'daily',
+                    name: '職人の日常',
+                    pattern: /.*/,
+                    reporter: '生活文化部 記者・研ぎ澄 まし子',
+                    columnTitle: '【編集部・今日のひと息】',
+                    columnText: '数字がぐんぐん伸びるのを眺めながら飲む熱いお茶は格別。たまにはニュース欄をクリックして息抜きしよう。',
+                    lead: `「${headline}」――そんなちょっと気になる話題が、今日の超次元工房街の茶の間を賑わせている。`,
+                    paragraphs: [
+                        `普段は膨大な数字と効率計算に追われがちな職人たちだが、休憩時間に交わされるこうした小話こそが、長い旅路を楽しく続ける秘訣になっている。今回の「${headline}」についても、SNSや掲示板で様々な考察やツッコミが飛び交った。`,
+                        `工房の常連客の一人は「効率ばかり気にしていると息が詰まる。たまにはこういうニュースを笑い飛ばしながら、のんびり錆を眺めるのも悪くない」と笑顔を見せる。`,
+                        `編集部は今後も、宇宙の重大事件から工房のほのぼのとした日常まで、あらゆる「錆ニュース」を休まずお届けしていく。`
+                    ]
+                }
+            ];
+
+            const matched = categoryRules.find(rule => rule.pattern.test(headline)) || categoryRules[categoryRules.length - 1];
+            return {
+                index: safeIndex,
+                headline: headline,
+                category: matched.name,
+                issueNo: issueNo,
+                date: dateStr,
+                lead: matched.lead,
+                paragraphs: matched.paragraphs,
+                reporter: matched.reporter,
+                columnTitle: matched.columnTitle,
+                columnText: matched.columnText
+            };
+        },
+
+        openNewsArticle: function(indexOpt, textOpt) {
+            const newsList = (window.GAME_DATA && Array.isArray(window.GAME_DATA.news)) ? window.GAME_DATA.news : [];
+            const idx = (typeof indexOpt === 'number' && indexOpt >= 0)
+                ? Math.floor(indexOpt)
+                : (typeof this.currentNewsIndex === 'number' ? this.currentNewsIndex : 0);
+            const text = (typeof textOpt === 'string' && textOpt.length > 0)
+                ? textOpt
+                : (this.currentNewsText || newsList[idx] || '');
+
+            const article = this.generateNewsArticle(idx, text);
+
+            // Track seenNewsIds (deduplicated)
+            if (typeof state !== 'undefined' && state) {
+                if (!Array.isArray(state.seenNewsIds)) state.seenNewsIds = [];
+                if (!state.seenNewsIds.includes(article.index)) {
+                    state.seenNewsIds.push(article.index);
+                }
+                if (typeof saveGame === 'function') saveGame();
+            }
+
+            const modal = (this.elements && this.elements.modalNewsArticle) || document.getElementById('modal-news-article');
+            if (!modal) return article;
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setText('news-article-issue', article.issueNo);
+            setText('news-article-date', article.date);
+            setText('news-article-category', article.category);
+            setText('news-article-headline', article.headline);
+            setText('news-article-lead', article.lead);
+            setText('news-article-column-title', article.columnTitle);
+            setText('news-article-column-text', article.columnText);
+            setText('news-article-reporter', `執筆：${article.reporter}`);
+
+            const bodyEl = document.getElementById('news-article-body');
+            if (bodyEl) {
+                bodyEl.innerHTML = '';
+                article.paragraphs.forEach(pText => {
+                    const p = document.createElement('p');
+                    p.textContent = pText;
+                    bodyEl.appendChild(p);
+                });
+            }
+
+            const seenCount = (typeof state !== 'undefined' && state && Array.isArray(state.seenNewsIds))
+                ? state.seenNewsIds.length
+                : 0;
+            const totalCount = newsList.length || 1;
+            setText('news-article-read-count', `既読記事: ${seenCount} / ${totalCount}`);
+
+            modal.style.display = 'flex';
+            return article;
+        },
+
+        closeNewsArticle: function() {
+            const modal = (this.elements && this.elements.modalNewsArticle) || document.getElementById('modal-news-article');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        },
+
+        // =========================================================================
+        // Phase C (v0.1.6.10): Feature 2 - リセット時の錆太郎変身演出
+        // =========================================================================
+        triggerResetTransformEffect: function(type) {
+            if (typeof state !== 'undefined' && state && state.settings && state.settings.resetTransformEffect === false) {
+                return false;
+            }
+            const cfg = RESET_TRANSFORM_CONFIG[type];
+            if (!cfg) return false;
+
+            const container = (this.elements && this.elements.metalObject) || document.getElementById('rust-click-btn') || document.getElementById('metal-object');
+            const img = (this.elements && this.elements.layerSmile)
+                || document.getElementById('sabitaro-smile')
+                || (container && container.querySelector ? container.querySelector('img') : null);
+
+            if (!container && !img) return false;
+
+            // Cancel any prior transform timers safely
+            if (this._resetTransformTimer) {
+                clearTimeout(this._resetTransformTimer);
+                this._resetTransformTimer = null;
+            }
+            if (this._resetTransformMidTimer) {
+                clearTimeout(this._resetTransformMidTimer);
+                this._resetTransformMidTimer = null;
+            }
+
+            // Capture original image src only if not already mid-transform
+            if (img && this._resetTransformOrigSrc === null) {
+                const attrSrc = (typeof img.getAttribute === 'function') ? img.getAttribute('src') : null;
+                this._resetTransformOrigSrc = attrSrc || img.src || 'images/錆太郎_default.png';
+            }
+
+            // Clear existing transform classes
+            ALL_RESET_TRANSFORM_CLASSES.forEach(cls => {
+                if (container && container.classList) container.classList.remove(cls);
+                if (img && img.classList) img.classList.remove(cls);
+            });
+
+            // Apply new transformed image & animation classes
+            if (img) {
+                img.src = cfg.src;
+                if (img.classList) {
+                    img.classList.add('sabitaro-transform-active');
+                    img.classList.add(cfg.className);
+                }
+            }
+            if (container && container.classList) {
+                container.classList.add('sabitaro-transform-active');
+                container.classList.add(cfg.className);
+            }
+
+            // Optional two-stage image swap (e.g. crystallization: bikkuri -> silhouette)
+            if (cfg.secondSrc && img) {
+                this._resetTransformMidTimer = setTimeout(() => {
+                    this._resetTransformMidTimer = null;
+                    img.src = cfg.secondSrc;
+                }, cfg.secondDelay || 450);
+            }
+
+            // Auto-revert to original image & clean up classes
+            const duration = cfg.duration || 1000;
+            this._resetTransformTimer = setTimeout(() => {
+                this._resetTransformTimer = null;
+                if (this._resetTransformMidTimer) {
+                    clearTimeout(this._resetTransformMidTimer);
+                    this._resetTransformMidTimer = null;
+                }
+                if (img && this._resetTransformOrigSrc !== null) {
+                    img.src = this._resetTransformOrigSrc;
+                }
+                this._resetTransformOrigSrc = null;
+                ALL_RESET_TRANSFORM_CLASSES.forEach(cls => {
+                    if (container && container.classList) container.classList.remove(cls);
+                    if (img && img.classList) img.classList.remove(cls);
+                });
+            }, duration);
+
+            return true;
         },
 
         setupFloatingDebugWindow: function() {

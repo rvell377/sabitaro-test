@@ -1,7 +1,7 @@
 /**
  * Feature Request #22: Version & Asset Integrity Test
  * Verifies:
- *  1. core/state_manager.js CURRENT_VERSION ("0.1.6.09"), toInternalVersion, toPublicVersion, createInitialState().version
+ *  1. core/state_manager.js CURRENT_VERSION ("0.1.6.10"), toInternalVersion, toPublicVersion, createInitialState().version
  *  2. core/state_migrations.js migration & version normalization behavior (including loadGame version upgrade)
  *  3. All local <script src="..."> and <link rel="stylesheet" href="..."> assets in index.html exist on disk
  */
@@ -93,34 +93,34 @@ console.log('=== Version & Asset Integrity Test (Feature Request #22) ===');
 const sandbox = createSandbox();
 const stateManagerSrc = fs.readFileSync(path.join(ROOT, 'core/state_manager.js'), 'utf8');
 
-test('core/state_manager.js defines CURRENT_VERSION === "0.1.6.09"', () => {
+test('core/state_manager.js defines CURRENT_VERSION === "0.1.6.10"', () => {
     const match = stateManagerSrc.match(/const\s+CURRENT_VERSION\s*=\s*["']([^"']+)["']/);
     assert(match, 'CURRENT_VERSION constant not found in core/state_manager.js');
-    assert.strictEqual(match[1], '0.1.6.09');
+    assert.strictEqual(match[1], '0.1.6.10');
 });
 
-test('createInitialState().version === "0.1.6.09"', () => {
+test('createInitialState().version === "0.1.6.10"', () => {
     const init = sandbox.createInitialState();
     assert(init && typeof init === 'object', 'createInitialState() must return an object');
-    assert.strictEqual(init.version, '0.1.6.09');
+    assert.strictEqual(init.version, '0.1.6.10');
 });
 
 test('stateManager.toInternalVersion normalizes version strings properly', () => {
     const sm = sandbox.stateManager;
-    assert.strictEqual(sm.toInternalVersion(), '0.1.6.09');
-    assert.strictEqual(sm.toInternalVersion(''), '0.1.6.09');
+    assert.strictEqual(sm.toInternalVersion(), '0.1.6.10');
+    assert.strictEqual(sm.toInternalVersion(''), '0.1.6.10');
     assert.strictEqual(sm.toInternalVersion('v0.1.6'), '0.1.6.00');
     assert.strictEqual(sm.toInternalVersion('0.1.6'), '0.1.6.00');
-    assert.strictEqual(sm.toInternalVersion('v0.1.6.09'), '0.1.6.09');
-    assert.strictEqual(sm.toInternalVersion('0.1.6.09'), '0.1.6.09');
+    assert.strictEqual(sm.toInternalVersion('v0.1.6.10'), '0.1.6.10');
+    assert.strictEqual(sm.toInternalVersion('0.1.6.10'), '0.1.6.10');
     assert.strictEqual(sm.toInternalVersion('  v0.1.5  '), '0.1.5.00');
 });
 
 test('stateManager.toPublicVersion returns "v0.1.6" for current internal version', () => {
     const sm = sandbox.stateManager;
     assert.strictEqual(sm.toPublicVersion(), 'v0.1.6');
-    assert.strictEqual(sm.toPublicVersion('0.1.6.09'), 'v0.1.6');
-    assert.strictEqual(sm.toPublicVersion('v0.1.6.09'), 'v0.1.6');
+    assert.strictEqual(sm.toPublicVersion('0.1.6.10'), 'v0.1.6');
+    assert.strictEqual(sm.toPublicVersion('v0.1.6.10'), 'v0.1.6');
     assert.strictEqual(sm.toPublicVersion('0.1.6'), 'v0.1.6');
     assert.strictEqual(sm.toPublicVersion('v0.1.6'), 'v0.1.6');
 });
@@ -149,7 +149,7 @@ test('core/state_migrations.js migrates legacy saves cleanly and normalizes vers
     assert.strictEqual(sm.toInternalVersion(legacy.version), '0.1.3.00');
     assert.strictEqual(sm.toPublicVersion(legacy.version), 'v0.1.3');
 
-    // Verify loadGame updates loaded version to CURRENT_VERSION ("0.1.6.09")
+    // Verify loadGame updates loaded version to CURRENT_VERSION ("0.1.6.10")
     const legacySavePayload = JSON.stringify({
         version: 'v0.1.5',
         pointsLog: '5',
@@ -159,7 +159,7 @@ test('core/state_migrations.js migrates legacy saves cleanly and normalizes vers
     sandbox.state = sandbox.createInitialState();
     const loadedOk = sm.loadGame();
     assert.strictEqual(loadedOk, true, 'loadGame() should return true on valid legacy save');
-    assert.strictEqual(sandbox.state.version, '0.1.6.09');
+    assert.strictEqual(sandbox.state.version, '0.1.6.10');
     assert.strictEqual(sm.toPublicVersion(sandbox.state.version), 'v0.1.6');
 });
 

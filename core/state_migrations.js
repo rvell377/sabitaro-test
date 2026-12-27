@@ -73,6 +73,11 @@
 
             if (!loaded.helpItemsViewed) loaded.helpItemsViewed = [];
             if (!loaded.newsSeen) loaded.newsSeen = 0;
+            if (!Array.isArray(loaded.seenNewsIds)) {
+                loaded.seenNewsIds = [];
+            } else {
+                loaded.seenNewsIds = [...new Set(loaded.seenNewsIds.map(id => Number(id)).filter(id => Number.isInteger(id) && id >= 0))];
+            }
             if (!['classic', 'horizontal', 'modern', 'mobile'].includes(loaded.uiMode)) {
                 loaded.uiMode = initialState.uiMode;
             }
@@ -99,13 +104,23 @@
                 if (!loaded.historyLog.eternity) loaded.historyLog.eternity = [];
             }
             if (!loaded.settings) {
-                loaded.settings = { soundEnabled: true, autoSoundEnabled: false, bgmEnabled: true, seVolumePercent: 50, bgmVolumePercent: 50 };
+                loaded.settings = {
+                    soundEnabled: true,
+                    autoSoundEnabled: false,
+                    bgmEnabled: true,
+                    seVolumePercent: 50,
+                    bgmVolumePercent: 50,
+                    resetTransformEffect: true,
+                    holdToConfirmReset: true
+                };
             } else {
                 if (loaded.settings.soundEnabled === undefined) loaded.settings.soundEnabled = true;
                 if (loaded.settings.autoSoundEnabled === undefined) loaded.settings.autoSoundEnabled = false;
                 if (loaded.settings.bgmEnabled === undefined) loaded.settings.bgmEnabled = true;
                 if (loaded.settings.seVolumePercent === undefined) loaded.settings.seVolumePercent = 50;
                 if (loaded.settings.bgmVolumePercent === undefined) loaded.settings.bgmVolumePercent = 50;
+                if (loaded.settings.resetTransformEffect === undefined) loaded.settings.resetTransformEffect = true;
+                if (loaded.settings.holdToConfirmReset === undefined) loaded.settings.holdToConfirmReset = true;
             }
 
             // v0.1.6.01 Crystallization state migration & QoL check

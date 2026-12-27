@@ -202,7 +202,7 @@
             }
 
             // Prestige Autobuyer (moved to core loop runAutobuyers for headless evaluation)
-            if (state.infinityMilestones.includes('inf_mile_10') && state.autobuyers.prestige) {
+            if (Calc.hasInfinityMilestone('inf_mile_10') && state.autobuyers.prestige) {
                 const settings = state.autobuyers.prestigeSettings || { mode: "fixed", value: "20" };
                 const gain = Calc.getPrestigeGainLog();
                 let shouldPrestige = false;

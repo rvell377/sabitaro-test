@@ -43,7 +43,7 @@
 
         getBreakInfinityCostLog: function() {
             let costLog = new Decimal(6); // 1.00e6 IP
-            if (state.infinityMilestones.includes('inf_mile_50')) costLog = costLog.add(Math.log10(0.5));
+            if (Calc.hasInfinityMilestone('inf_mile_50')) costLog = costLog.add(Math.log10(0.5));
             return costLog;
         },
 
@@ -86,6 +86,7 @@
             let mult = DIMENSION_COST_MULTIPLIERS[id];
             if (state.upgrades.includes('eff_invest')) mult = Math.pow(mult, 0.9);
             if (state.upgrades.includes('rusty_gear')) mult = Math.pow(mult, 0.95);
+            if (id === 0 && state.achievements.includes('t1_100')) mult = Math.pow(mult, 0.9);
             if (state.activeChallenge === 5) mult = Math.pow(mult, 2.0); 
             if (state.activeChallenge === 9) {
                 const power = ((state.challengeLevels && state.challengeLevels[9]) || 0) >= 5 ? 3.0 : 2.0;
@@ -138,6 +139,7 @@
             let mult = DIMENSION_COST_MULTIPLIERS[id];
             if (state.upgrades.includes('eff_invest')) mult = Math.pow(mult, 0.9);
             if (state.upgrades.includes('rusty_gear')) mult = Math.pow(mult, 0.95);
+            if (id === 0 && state.achievements.includes('t1_100')) mult = Math.pow(mult, 0.9);
             if (state.activeChallenge === 5) mult = Math.pow(mult, 2.0);
             if (state.activeChallenge === 9) {
                 const power = ((state.challengeLevels && state.challengeLevels[9]) || 0) >= 5 ? 3.0 : 2.0;
@@ -203,6 +205,8 @@
             state.pointsLog = subLog(state.pointsLog, cL);
             state.tickReductionCount += actualN;
             let mult = 10; if (state.upgrades.includes('eff_invest')) mult = 8; if (state.upgrades.includes('rusty_gear')) mult = 7;
+            const ic5Reward = Calc.getChallengeReward(5);
+            if (Calc.isPostBC() && typeof ic5Reward === 'number') mult = Math.pow(mult, ic5Reward);
             let m = Math.log10(mult);
             if (state.upgrades.includes('bi_rust_upg_2')) m *= 0.95;
             state.tickCostLog = Decimal.add(state.tickCostLog, Decimal.mul(m, actualN));
@@ -225,6 +229,7 @@
             if (seconds <= 0) return;
             const simSeconds = Math.min(seconds, 86400), steps = 500, dt = simSeconds / steps;
             let efficiency = state.upgrades.includes('offline_gear') ? 0.8 : 0.5;
+            if (state.upgrades.includes('auto_refine')) efficiency += 0.15;
             if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_chronos_dial')) {
                 const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier('sc_chronos_dial') : 1.0;
                 efficiency += 0.30 * pMult;
@@ -458,7 +463,8 @@
             const gainLog = this.getInfGainLog();
             let ipsPassiveLog = new Decimal(-Infinity);
             if (state.infinityUpgrades.includes('passive_crunch') && decGt(gainLog, -Infinity)) {
-                ipsPassiveLog = gainLog.sub(1.0);
+                const passiveMult = state.achievements.includes('ach_84') ? 0.3 : 0.1;
+                ipsPassiveLog = gainLog.add(Math.log10(passiveMult));
             }
 
             let ipsActiveLog = new Decimal(-Infinity);

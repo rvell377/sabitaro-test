@@ -28,7 +28,7 @@
             const nowTime = virtualTime || Date.now();
             if (layer === 'prestige') {
                 const elapsed = nowTime - state.lastPrestigeTime;
-                if (isAuto && elapsed < 1000) {
+                if (isAuto && elapsed <= 1500) {
                     state.fastPrestigeStreak = (state.fastPrestigeStreak || 0) + 1;
                     if (state.fastPrestigeStreak >= 10 && !state.achievements.includes('ach_77')) {
                         state.achievements.push('ach_77');
@@ -54,7 +54,7 @@
                     state.ach87BoostEndTime = nowTime + 15000;
                 }
             } else if (layer === 'eternity') {
-                if (state.infinityMilestones.includes('inf_mile_50') &&
+                if (Calc.hasInfinityMilestone('inf_mile_50') &&
                     !state.upgrades.includes('mem_echo') &&
                     !state.upgrades.includes('mem_refine') &&
                     !state.upgrades.includes('dim_resonance') &&
@@ -94,8 +94,8 @@
             }
             let startPointsLog = new Decimal(1); 
             if (state.prestigeMilestones.includes('pre_pp_4')) startPointsLog = new Decimal(6);
-            if (Calc.isPostBC() && state.infinityMilestones.includes('inf_mile_1')) startPointsLog = new Decimal(6);
-            if (Calc.isPostBC() && state.infinityMilestones.includes('inf_mile_4')) startPointsLog = new Decimal(10);
+            if (Calc.isPostBC() && Calc.hasInfinityMilestone('inf_mile_1')) startPointsLog = new Decimal(6);
+            if (Calc.isPostBC() && Calc.hasInfinityMilestone('inf_mile_4')) startPointsLog = new Decimal(10);
             if (state.achievements.includes('ach_77')) startPointsLog = startPointsLog.add(5);
 
             if (!state.activeChallenge && !isChallengeStart) {
@@ -346,6 +346,10 @@
                 }
             }
 
+            if (state.activeCrystalTrial !== null && state.activeCrystalTrial !== undefined) {
+                state.activeCrystalTrial = null;
+                state.trialRawPointsLog = null;
+            }
             state.activeChallenge = chId;
             state.challengeStartTime = now;
             Challenge.applyReset('infinity', true, false);

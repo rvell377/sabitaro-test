@@ -34,7 +34,7 @@
     </div>
 
     <header class="fixed-header">
-        <div class="news-ticker">
+        <div class="news-ticker" id="news-ticker" title="クリックして記事を読む" role="button" tabindex="0">
             <div class="news-content" id="news-ticker-content">
                 超次元・錆太郎 v0.1.7 稼働中！ | 結晶化 (Crystallization) 正式開幕！ | 宇宙の果ての錆まで削り落とせ
             </div>
@@ -253,7 +253,7 @@
             <div id="infinity-tab" class="tab-content">
                 <div style="text-align: center; margin-bottom: 1.5rem;">
                     <button id="break-infinity-btn" class="special-btn" style="background: #e74c3c; color: white; display: none; margin: 0 auto;">
-                        限界突破 (BREAK INFINITY)<br><small>コスト: 100 ∞錆</small>
+                        限界突破 (BREAK INFINITY)<br><small>コスト: 1.00e6 ∞錆</small>
                     </button>
                     <div id="broken-infinity-status" style="display: none; color: #e74c3c; font-weight: bold; margin-top: 5px;">∞ 限界突破済み ∞</div>
                 </div>
@@ -311,8 +311,8 @@
                             <span class="guide-accordion-icon" style="font-size: 0.85rem; color: #888;">▼ クリックで展開</span>
                         </summary>
                         <div class="guide-accordion-body" style="padding-top: 10px; font-size: 0.85rem; line-height: 1.6; color: #ddd; border-top: 1px dashed rgba(162, 107, 253, 0.2); margin-top: 8px;">
-                            <p style="margin: 4px 0;"><b>① 溶質蓄積と環境調律:</b> 粗結晶が溶質として溜まり過飽和度 $\sigma$ が上昇。温度・湿度・pH・曝気弁を動かして目的の結晶相の「適合度（Fitness）」を最大化します。</p>
-                            <p style="margin: 4px 0;"><b>② 結晶サージ (Surge):</b> 過飽和度 $\sigma \ge 100\%$ で「⚡ 結晶サージ発動！」ボタンが点灯。一撃で溶質を結晶化し、研磨粉末を入手できます（150%で自発核生成）。</p>
+                            <p style="margin: 4px 0;"><b>① 溶質蓄積と環境調律:</b> 粗結晶が溶質として溜まり過飽和度 σ が上昇。温度・湿度・pH・曝気弁を動かして目的の結晶相の「適合度（Fitness）」を最大化します。</p>
+                            <p style="margin: 4px 0;"><b>② 結晶サージ (Surge):</b> 過飽和度 σ ≥ 100% で「⚡ 結晶サージ発動！」ボタンが点灯。一撃で溶質を結晶化し、研磨粉末を入手できます（150%で自発核生成）。</p>
                             <p style="margin: 4px 0;"><b>③ 水熱過圧と吹鳴急冷:</b> 100℃以上の蒸気圧で成長速度最大5〜10倍！100%過圧吹鳴（急冷ペナルティ）を避けるため、手動「排気（VENT）」で適正圧力を維持しましょう。</p>
                             <p style="margin: 4px 0;"><b>④ 温浴熟成 ＆ 種母岩:</b> 60〜80℃の温浴モードで不純物を主相へ相転移。母岩刻印で次周以降の恒久倍率を刻み込みます。</p>
                         </div>
@@ -349,7 +349,7 @@
                             <div class="alchemical-slider-group">
                                 <div class="alchemical-slider-header">
                                     <span style="color: var(--text-dim);" title="酸化還元電位(Eh)を制御する気体曝気バルブ。脱気で嫌気性マグネタイトを促進、酸素曝気で好気性ゲータイトを促進します。">🌬️ 曝気バルブ (Aeration Valve)</span>
-                                    <span class="alchemical-badge"><span id="reactor-aeration-val">0</span> %</span>
+                                    <span class="alchemical-badge"><span id="reactor-aeration-val">0%</span></span>
                                 </div>
                                 <input type="range" id="reactor-aeration-slider" class="cryst-meter-slider aeration-slider" min="-100" max="100" step="1" value="0">
                                 <div class="aeration-labels" style="display: flex; justify-content: space-between; font-size: 0.72rem; margin-top: 3px;">
@@ -621,7 +621,7 @@
 
                                 <!-- Akaganeite -->
                                 <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 4px solid #9b59b6;">
-                                    <div style="font-weight: bold; color: #9b59b6; margin-bottom: 4px;">アカガネアイト (Akaganeite)</div>
+                                    <div style="font-weight: bold; color: #9b59b6; margin-bottom: 4px;">アカガネイト (Akaganeite)</div>
                                     <div style="font-size: 0.85rem; color: var(--text-dim);">質量: <span id="crystal-mass-akaganeite" style="color: #fff; font-weight: bold;">0.00</span> g</div>
                                     <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px;">適合度: なし</div>
                                 </div>
@@ -973,12 +973,30 @@
                         <button id="toggle-bg-sim-btn" class="shop-btn" style="min-width: 80px;">ON</button>
                     </div>
 
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-bottom: 10px;">
                         <div>
                             <div style="font-size: 0.9rem; font-weight: bold;">右側統計パネルの表示 (Modern)</div>
                             <div style="font-size: 0.7rem; color: #888;">Modernモード時、画面右端に常時統計パネルを表示します。</div>
                         </div>
                         <button id="toggle-side-panel-btn" class="shop-btn" style="min-width: 80px;">ON</button>
+                    </div>
+
+                    <!-- リセット時の錆太郎変身演出 -->
+                    <div id="reset-transform-settings-row" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">リセット時の錆太郎変身演出</div>
+                            <div style="font-size: 0.7rem; color: #888;">転生・BIG CRUNCH・結晶化・永久腐食の手動リセット時に錆太郎アイコンが一時変身します。</div>
+                        </div>
+                        <button id="toggle-reset-transform-btn" class="shop-btn option-touch-toggle" style="min-width: 80px;">ON</button>
+                    </div>
+
+                    <!-- リセットボタン長押し必須 (モバイル) -->
+                    <div id="hold-to-confirm-settings-row" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px;">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">リセットボタン長押し必須 (モバイル)</div>
+                            <div style="font-size: 0.7rem; color: #888;">モバイルUI時、リセットボタンを1秒長押しで実行します。OFF時は確認なしでワンタップ即時実行します。</div>
+                        </div>
+                        <button id="toggle-hold-confirm-btn" class="shop-btn option-touch-toggle" style="min-width: 80px;">ON</button>
                     </div>
                 </div>
 
@@ -1148,7 +1166,7 @@
                         🔴 <b>板相 (Hematite)</b>: 高温乾燥・酸性。高い熱耐久性と加速力。<br>
                         ⚫ <b>八相 (Magnetite)</b>: 中温アルカリ・脱気。強大な磁性と自動化の要。</p>
                         <p style="margin-bottom: 4px;"><b>4. 過飽和度 (σ) と結晶サージ:</b><br>
-                        溶質が溜まり過飽和度 $\sigma \ge 100\%$ に達すると<b>「⚡ 結晶サージ」</b>が発動可能！一瞬で大量の結晶を析出させ、貴重な「結晶研磨粉末」を獲得できます。</p>
+                        溶質が溜まり過飽和度 σ ≥ 100% に達すると<b>「⚡ 結晶サージ」</b>が発動可能！一瞬で大量の結晶を析出させ、貴重な「結晶研磨粉末」を獲得できます。</p>
                     </div>
                 </div>
 
@@ -1476,6 +1494,42 @@
                 <button id="modal-preset-cancel-btn" class="modern-btn" style="padding: 7px 14px; background: #555; color: #fff; border: none; border-radius: 4px; cursor: pointer;">キャンセル</button>
                 <button id="modal-preset-diff-btn" class="modern-btn" style="padding: 7px 14px; background: rgba(46, 204, 113, 0.25); border: 1px solid #2ecc71; color: #2ecc71; border-radius: 4px; cursor: pointer; font-weight: bold;">差分のみ追加</button>
                 <button id="modal-preset-respec-btn" class="modern-btn" style="padding: 7px 14px; background: rgba(230, 126, 34, 0.25); border: 1px solid #e67e22; color: #e67e22; border-radius: 4px; cursor: pointer; font-weight: bold;">リスペックして適用</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 超次元錆日報 新聞記事モーダル -->
+    <div id="modal-news-article" class="news-article-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 10050; justify-content: center; align-items: center; padding: 16px; box-sizing: border-box; backdrop-filter: blur(5px);">
+        <div class="news-article-modal-card" role="dialog" aria-modal="true" aria-labelledby="news-article-headline" style="box-sizing: border-box; max-height: 88vh; overflow-y: auto;">
+            <div class="news-article-masthead">
+                <div class="news-article-masthead-top">
+                    <span class="news-article-edition">超次元公式・朝刊</span>
+                    <button id="close-news-article-btn" class="news-article-close-x" type="button" aria-label="閉じる">&times;</button>
+                </div>
+                <div class="news-article-paper-title">超次元錆日報</div>
+                <div class="news-article-paper-subtitle">THE HYPERDIMENSIONAL RUST DAILY</div>
+                <div class="news-article-meta-bar">
+                    <span id="news-article-issue">第0001号</span>
+                    <span id="news-article-date">超次元暦 2026年</span>
+                    <span id="news-article-category" class="news-article-category-badge">特集</span>
+                </div>
+            </div>
+
+            <div class="news-article-content">
+                <h2 id="news-article-headline" class="news-article-headline">見出し</h2>
+                <p id="news-article-lead" class="news-article-lead"></p>
+                <div id="news-article-body" class="news-article-body"></div>
+
+                <aside id="news-article-column" class="news-article-column-box">
+                    <div id="news-article-column-title" class="news-article-column-title">【編集長コラム】</div>
+                    <p id="news-article-column-text" class="news-article-column-text"></p>
+                    <div id="news-article-reporter" class="news-article-reporter">担当記者</div>
+                </aside>
+            </div>
+
+            <div class="news-article-footer">
+                <div id="news-article-read-count" class="news-article-read-count">既読記事: 0 / 0</div>
+                <button id="close-news-article-footer-btn" class="shop-btn news-article-close-btn" type="button">記事を閉じる</button>
             </div>
         </div>
     </div>

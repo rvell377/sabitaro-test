@@ -217,10 +217,10 @@ assert(ppGainWithCT2.gt(ppGainWithoutCT2), 'CT2 passive boosts Hematite PP gain 
 // 1.8 Reset Hierarchy
 state.pointsLog = new Decimal(50);
 state.trialRawPointsLog = 50;
-state.tempSetting = 20;
+state.reactorSettings.temperature = 20;
 Action.startTrial(1);
 assert(state.activeCrystalTrial === 1, 'Active trial is 1 after startTrial');
-assert(state.tempSetting === 0, 'CT1 temperature forced to 0');
+assert(state.reactorSettings.temperature === 0, 'CT1 temperature forced to 0');
 assert(state.pointsLog.toNumber() <= 1, 'startTrial resets points to base (<= 1)');
 assert(state.trialRawPointsLog === null, 'startTrial resets trialRawPointsLog to null');
 

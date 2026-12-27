@@ -329,7 +329,7 @@
             }
             // 112: 胴体下部 (結晶量ベースボーナスCP)
             if (state.unlockedStudies && state.unlockedStudies.includes(112)) {
-                const rawC = state.rawCrystallon || 0;
+                const rawC = Math.max(state.rawCrystallon || 0, (typeof Calc.getTotalCrystalMass === 'function') ? Calc.getTotalCrystalMass() : 0);
                 const bonus = Math.floor(Math.pow(rawC, 0.25));
                 cpGain += bonus;
             }
@@ -501,7 +501,7 @@
                     if (converted > 0) {
                         let calcPh = (state.reactorSettings && state.reactorSettings.ph !== undefined) ? state.reactorSettings.ph : 7.0;
                         let calcAer = (state.reactorSettings && state.reactorSettings.aeration !== undefined) ? state.reactorSettings.aeration : 0;
-                        if (state.activeCrystalTrial === 2) calcPh = 7.0;
+                        if (state.activeCrystalTrial === 2) calcPh = 1.0;
 
                         const fitG = (typeof Calc.getCrystalFitness === 'function') ? Calc.getCrystalFitness('goethite', calcTemp, calcHum, calcPh, calcAer) : 1.0;
                         const fitH = (typeof Calc.getCrystalFitness === 'function') ? Calc.getCrystalFitness('hematite', calcTemp, calcHum, calcPh, calcAer) : 1.0;
@@ -635,6 +635,9 @@
 
             const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
             const remainingCap = Math.max(0, cap - totalMass);
+            if (remainingCap <= 0) {
+                return 0;
+            }
 
             if (dC > remainingCap) {
                 const scale = remainingCap / dC;
@@ -734,6 +737,9 @@
         startTrial: function(id) {
             id = Number(id);
             if (state.activeCrystalTrial === id) return false;
+            if (state.activeChallenge) {
+                state.activeChallenge = null;
+            }
             if (window.gameLogic && typeof window.gameLogic.applyReset === 'function') {
                 window.gameLogic.applyReset('infinity', true);
             } else if (typeof Challenge !== 'undefined' && typeof Challenge.applyReset === 'function') {
@@ -742,13 +748,11 @@
             state.activeCrystalTrial = id;
             state.trialRawPointsLog = null;
 
-            // 試練突入時の環境制約強制適用
-            if (id === 1) {
-                state.tempSetting = 0; // CT1: 0℃ 固定
-            } else if (id === 2) {
-                state.phSetting = 1.0; // CT2: pH 1.0 固定
-            } else if (id === 3) {
-                state.humSetting = 0; // CT3: 湿度 0% 固定
+            // 試練突入時の環境制約を reactorSettings へ反映
+            if (state.reactorSettings) {
+                if (id === 1) state.reactorSettings.temperature = 0; // CT1: 0℃ 固定
+                else if (id === 2) state.reactorSettings.ph = 1.0;   // CT2: pH 1.0 固定
+                else if (id === 3) state.reactorSettings.humidity = 0; // CT3: 湿度 0% 固定
             }
 
             if (typeof saveGame === 'function') saveGame();
@@ -1322,6 +1326,9 @@
 
             const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
             const remainingCap = Math.max(0, cap - totalMass);
+            if (remainingCap <= 0) {
+                return false;
+            }
 
             let surgedMass = 0;
             if (dC > remainingCap) {

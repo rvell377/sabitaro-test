@@ -30,10 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     stateManager.loadGame(); 
     initDimensions(); 
 
-    // オフライン追いつき進行の計算 (初期ロード時)
-    if (state.hasOfflineTime && state.lastOfflineSeconds > 60 && typeof Calc !== 'undefined' && typeof Calc.calculateOfflineProgress === 'function') {
-        state.lastOfflineSummary = Calc.calculateOfflineProgress(state.lastOfflineSeconds);
-    }
+    // オフライン時間は state.storedOfflineTime に貯蔵され、モーダルから高速処理またはスキップ実行時に1回のみ計算される
     
     // uiManagerの存在チェックとリトライ
     const startUI = () => {
@@ -132,11 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-            // 特定到達点の通知 (高速処理中はスキップ)
-            if (decGte(state.pointsLog, 23) && !state.prestigeMilestones.includes('pre_25') && !state.milestoneNotice23 && !state.isProcessingOfflineTime) {
-                state.milestoneNotice23 = true;
-                alert("【観測】1e25 錆に到達して転生すると、何かが『覚醒』しそうです。");
-            }
+            // (旧1e25到達時ブロッキングalertは削除済み)
         }
     };
 
@@ -200,9 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 state.storedOfflineTime = Math.min(MAX_STORED, (state.storedOfflineTime || 0) + gap);
                 state.hasOfflineTime = true;
                 state.lastOfflineSeconds = gap;
-                if (typeof Calc !== 'undefined' && typeof Calc.calculateOfflineProgress === 'function') {
-                    state.lastOfflineSummary = Calc.calculateOfflineProgress(gap);
-                }
+                state.lastOfflineSummary = null;
                 if (window.uiManager && window.uiManager.showOfflineReport) {
                     uiManager.showOfflineReport();
                 }
@@ -212,13 +203,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ニュース更新
-    const updateNews = () => { 
-        let el = document.getElementById('news-ticker-content'); 
-        if (el) { 
-            el.textContent = GAME_DATA.news[Math.floor(Math.random() * GAME_DATA.news.length)]; 
-            state.newsSeen++; 
-        } 
+    const updateNews = () => {
+        if (!window.GAME_DATA || !Array.isArray(GAME_DATA.news) || GAME_DATA.news.length === 0) return;
+        const idx = Math.floor(Math.random() * GAME_DATA.news.length);
+        const text = GAME_DATA.news[idx];
+        if (window.uiManager && typeof uiManager.setCurrentNews === 'function') {
+            uiManager.setCurrentNews(idx, text);
+        } else {
+            const el = document.getElementById('news-ticker-content');
+            if (el) el.textContent = text;
+        }
+        state.newsSeen++;
     };
+    if (window.uiManager && typeof uiManager.setCurrentNews === 'function' && window.GAME_DATA && Array.isArray(GAME_DATA.news) && GAME_DATA.news.length > 0) {
+        uiManager.setCurrentNews(0, GAME_DATA.news[0]);
+    }
     setInterval(updateNews, 30000);
 
     console.log("System Ready. Logic & UI Decoupled.");

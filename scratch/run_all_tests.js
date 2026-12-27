@@ -19,7 +19,10 @@ const TEST_SUITES = [
     'scratch/test_step4_scale_audit.js',
     'scratch/qa_independent_audit_v016.js',
     'scratch/test_phase2_ui_bugfixes.js',
-    'scratch/test_phase3_pre_cryst_pacing.js'
+    'scratch/test_phase3_pre_cryst_pacing.js',
+    'scratch/test_phaseA_p0_audit_fixes.js',
+    'scratch/test_phaseB_p1_audit_fixes.js',
+    'scratch/test_phaseC_new_features.js'
 ];
 
 console.log('========================================================================');

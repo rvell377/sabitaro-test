@@ -321,12 +321,24 @@
             const surgeBtn = document.getElementById('btn-trigger-surge');
             const surgeLabel = document.getElementById('btn-surge-label');
             if (surgeBtn) {
-                if (supersatVal >= 100.0) {
+                const totalMassForSurge = (typeof Calc !== 'undefined' && typeof Calc.getTotalCrystalMass === 'function')
+                    ? Calc.getTotalCrystalMass()
+                    : ((state.crystalMass ? ((state.crystalMass.goethite || 0) + (state.crystalMass.hematite || 0) + (state.crystalMass.magnetite || 0) + (state.crystalMass.akaganeite || 0)) : 0));
+                const capForSurge = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
+                const remainingCapForSurge = Math.max(0, capForSurge - totalMassForSurge);
+
+                if (remainingCapForSurge <= 0) {
+                    surgeBtn.disabled = true;
+                    surgeBtn.classList.remove('ready');
+                    if (surgeLabel) {
+                        surgeLabel.textContent = '⚠️ 結晶質量上限のため獲得量 0';
+                    }
+                } else if (supersatVal >= 100.0) {
                     surgeBtn.disabled = false;
                     surgeBtn.classList.add('ready');
                     const bonusMult = 1 + Math.pow(Math.min(200.0, supersatVal) / 100.0, 1.8) * 0.75;
                     const bonusPct = Math.round((bonusMult - 1) * 100);
-                    const estMass = dissolvedSolute * bonusMult;
+                    const estMass = Math.min(remainingCapForSurge, dissolvedSolute * bonusMult);
                     const estPowder = Math.floor(estMass * 0.1);
                     if (surgeLabel) {
                         surgeLabel.textContent = `⚡ 結晶サージ発動！ (+${bonusPct}% 成長 / 研磨粉 +${estPowder})`;
@@ -857,7 +869,7 @@
                     const nameJP = resource === 'goethite' ? '針鉄鉱' :
                                    resource === 'hematite' ? '赤鉄鉱' :
                                    resource === 'magnetite' ? '磁鉄鉱' :
-                                   resource === 'akaganeite' ? 'アカガネアイト' : resource;
+                                   resource === 'akaganeite' ? 'アカガネイト' : resource;
                     const hasEnough = playerAmt >= amt;
                     if (!hasEnough) canAfford = false;
                     costTexts.push(`<span style="color: ${hasEnough ? '#2ecc71' : '#e74c3c'};">${nameJP}: ${playerAmt.toFixed(2)} / ${amt}g</span>`);
@@ -1317,7 +1329,7 @@
                 return;
             }
 
-            // 接続情報の構築 (reqに基づくもの + 逆行フィードバックループ)
+            // 接続情報の構築 (reqに基づくもの + visualLoopbacksによる逆行フィードバックループ)
             const connections = [];
             GAME_DATA.crystalStudies.forEach(study => {
                 if (study.req && study.req.length > 0) {
@@ -1325,11 +1337,12 @@
                         connections.push({ from: pId, to: study.id, isLoopback: false });
                     });
                 }
+                if (study.visualLoopbacks && study.visualLoopbacks.length > 0) {
+                    study.visualLoopbacks.forEach(targetId => {
+                        connections.push({ from: study.id, to: targetId, isLoopback: true });
+                    });
+                }
             });
-
-            // 逆行強化ループを追加
-            connections.push({ from: 82, to: 2, isLoopback: true });
-            connections.push({ from: 83, to: 3, isLoopback: true });
 
             // 曲線タイプのマッピングデータベース (docs/lattice_maze_coordinates_v1.7.mdに基づく)
             const curveMap = {
@@ -1501,9 +1514,12 @@
                         connections.push({ from: pId, to: study.id });
                     });
                 }
+                if (study.visualLoopbacks && study.visualLoopbacks.length > 0) {
+                    study.visualLoopbacks.forEach(targetId => {
+                        connections.push({ from: study.id, to: targetId });
+                    });
+                }
             });
-            connections.push({ from: 82, to: 2 });
-            connections.push({ from: 83, to: 3 });
 
             connections.forEach(conn => {
                 if (conn.from === nodeId || conn.to === nodeId) {

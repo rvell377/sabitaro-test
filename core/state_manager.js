@@ -4,7 +4,7 @@
  */
 
 (function(window) {
-    const CURRENT_VERSION = "0.1.6.09";
+    const CURRENT_VERSION = "0.1.6.10";
     const SAVE_KEY = 'sabitaro-save-v010'; // 互換性のため一旦既存のキーを使用
 
     // セーブデータ署名用 Salt
@@ -97,6 +97,7 @@
         tickReductionCount: 0, 
         sacrificeMultiplierLog: new Decimal(0), 
         newsSeen: 0, 
+        seenNewsIds: [],
         helpItemsViewed: [], 
         hasOfflineTime: false,
         showSidePanel: true, // 右側統計パネルの表示設定
@@ -133,7 +134,9 @@
             autoSoundEnabled: false,
             bgmEnabled: true,
             seVolumePercent: 50,
-            bgmVolumePercent: 50
+            bgmVolumePercent: 50,
+            resetTransformEffect: true,
+            holdToConfirmReset: true
         },
         devNotes: "", 
         lastUpdate: Date.now(), 
@@ -319,9 +322,18 @@
             lastSaveTime = now;
         },
 
+        isFreshSave: false,
+
         loadGame: () => {
             let raw = localStorage.getItem(SAVE_KEY);
-            if (!raw) return false;
+            if (!raw) {
+                stateManager.isFreshSave = true;
+                if (typeof state !== 'undefined' && state) {
+                    state.lastSeenMajorUpdateVersion = '0.1.7';
+                }
+                return false;
+            }
+            stateManager.isFreshSave = false;
             try {
                 let json = "";
                 let trimmed = raw.trim();
@@ -458,6 +470,7 @@
                     state.storedOfflineTime = Math.min(MAX_STORED, (state.storedOfflineTime || 0) + offlineSec);
                     state.hasOfflineTime = true;
                     state.lastOfflineSeconds = offlineSec;
+                    state.lastOfflineSummary = null;
                 }
 
                 state.lastUpdate = now; 

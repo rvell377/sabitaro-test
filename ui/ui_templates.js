@@ -476,6 +476,20 @@
                 this.elements.toggleAutoSoundBtn.classList.toggle('active', autoSoundOn);
             }
 
+            const resetTransformBtn = this.elements.toggleResetTransformBtn || document.getElementById('toggle-reset-transform-btn');
+            if (resetTransformBtn) {
+                const transformOn = !(state.settings && state.settings.resetTransformEffect === false);
+                resetTransformBtn.textContent = transformOn ? 'ON' : 'OFF';
+                resetTransformBtn.classList.toggle('active', transformOn);
+            }
+
+            const holdConfirmBtn = this.elements.toggleHoldConfirmBtn || document.getElementById('toggle-hold-confirm-btn');
+            if (holdConfirmBtn) {
+                const holdOn = !(state.settings && state.settings.holdToConfirmReset === false);
+                holdConfirmBtn.textContent = holdOn ? 'ON' : 'OFF';
+                holdConfirmBtn.classList.toggle('active', holdOn);
+            }
+
             const shouldShowSound = true;
             if (this.elements.soundSettingsRow) {
                 this.elements.soundSettingsRow.style.display = shouldShowSound ? 'flex' : 'none';
@@ -651,9 +665,12 @@
             }
             
             if (this.elements.breakInfinityBtn) { 
-                this.elements.breakInfinityBtn.style.display = (decGte(state.infinityPointsLog, 6) || state.isInfinityBroken) ? 'block' : 'none'; 
-                this.elements.breakInfinityBtn.textContent = state.isInfinityBroken ? "🌌 限界は突破された" : "限界突破を実行 (1.00e6 ∞錆)"; 
-                this.elements.breakInfinityBtn.disabled = state.isInfinityBroken || decLt(state.infinityPointsLog, 6); 
+                const hasIM50Discount = state.infinityMilestones && state.infinityMilestones.includes('inf_mile_50');
+                const biCostLog = hasIM50Discount ? Math.log10(5e5) : 6;
+                const biCostLabel = hasIM50Discount ? "5.00e5" : "1.00e6";
+                this.elements.breakInfinityBtn.style.display = (decGte(state.infinityPointsLog, biCostLog) || state.isInfinityBroken) ? 'block' : 'none'; 
+                this.elements.breakInfinityBtn.textContent = state.isInfinityBroken ? "🌌 限界は突破された" : `限界突破を実行 (${biCostLabel} ∞錆)`; 
+                this.elements.breakInfinityBtn.disabled = state.isInfinityBroken || decLt(state.infinityPointsLog, biCostLog); 
             }
             
             if (this.elements.breakEternityBtn) {
