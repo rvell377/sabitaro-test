@@ -518,7 +518,16 @@
                     const bBtn = document.getElementById(`buy-dim-${d.id}`);
                     if (bBtn) { 
                         bBtn.disabled = decLt(state.pointsLog, Decimal.sub(cL, 1e-12)) || (this.buyQuantity === 'max' && aff <= 0); 
-                        bBtn.innerHTML = `購入(${buyN})<br><span>${formatLog(cL, notation)}</span>`; 
+                        const qtySpan = document.getElementById(`buy-dim-qty-${d.id}`);
+                        const costSpan = document.getElementById(`buy-dim-cost-${d.id}`);
+                        const nextQtyText = `購入(${buyN})`;
+                        const nextCostText = formatLog(cL, notation);
+                        if (qtySpan && costSpan) {
+                            if (qtySpan.textContent !== nextQtyText) qtySpan.textContent = nextQtyText;
+                            if (costSpan.textContent !== nextCostText) costSpan.textContent = nextCostText;
+                        } else {
+                            bBtn.innerHTML = `${nextQtyText}<br><span>${nextCostText}</span>`;
+                        }
                     }
                     const countEl = document.getElementById(`dim-count-${d.id}`); 
                     if (countEl) countEl.textContent = formatLog(d.countLog, notation) + " (" + d.bought + ")";
@@ -550,7 +559,7 @@
                     this.elements.infinityLabel.textContent = canCrunch ? "BIG CRUNCH (Infinity)" : "Need e308 錆";
                 }
                 if (this.elements.infinityGainArea) {
-                    this.elements.infinityGainArea.style.display = canCrunch ? 'inline' : 'none';
+                    this.elements.infinityGainArea.style.visibility = canCrunch ? 'visible' : 'hidden';
                     if (canCrunch && this.elements.infinityGain) {
                         this.elements.infinityGain.textContent = formatLog(iGL, notation);
                     }
@@ -572,7 +581,7 @@
 
             if (this.elements.prestigeBtn) {
                 const canPrestige = decGt(gL, -Infinity);
-                const showPrestigeAlways = state.infinityCount > 0 || state.totalPrestigeCount >= 8 || state.infinityMilestones.includes('inf_mile_10');
+                const showPrestigeAlways = state.infinityCount > 0 || state.totalPrestigeCount > 0 || state.prestigeCount > 0 || state.infinityMilestones.includes('inf_mile_10');
                 this.elements.prestigeBtn.style.display = (canPrestige || showPrestigeAlways) ? 'flex' : 'none';
                 this.elements.prestigeBtn.disabled = !canPrestige;
                 
@@ -580,7 +589,7 @@
                     this.elements.prestigeLabel.textContent = canPrestige ? "錆転生 (Prestige)" : "Need e20 錆";
                 }
                 if (this.elements.prestigeGainArea) {
-                    this.elements.prestigeGainArea.style.display = canPrestige ? 'inline' : 'none';
+                    this.elements.prestigeGainArea.style.visibility = canPrestige ? 'visible' : 'hidden';
                     if (canPrestige && this.elements.prestigeGain) {
                         this.elements.prestigeGain.textContent = formatLog(gL, notation);
                     }
@@ -670,7 +679,7 @@
                     }
 
                     if (this.elements.sacrificeMultArea) {
-                        this.elements.sacrificeMultArea.style.display = (hasT8 || everSacrificed) ? 'inline' : 'block';
+                        this.elements.sacrificeMultArea.style.display = 'block';
                         if (this.elements.sacrificeMult) {
                             let multText = formatLog(currentSac, notation);
                             if (hasT8) {

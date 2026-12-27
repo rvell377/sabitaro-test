@@ -62,7 +62,7 @@
     padding: 8px 12px;
     cursor: pointer;
     border-radius: 4px;
-    transition: all 0.2s;
+    transition: background-color 0.15s, border-color 0.15s;
 }
 
 .shop-btn:hover:not(:disabled) {
@@ -82,7 +82,7 @@ body {
     color: var(--text-main);
     font-family: 'Inter', 'Segoe UI', sans-serif;
     margin: 0;
-    padding-top: 140px;
+    padding-top: calc(var(--fixed-header-height, 140px) + 8px);
 }
 
 /* 画像や絵文字などのコピー禁止 */
@@ -140,6 +140,14 @@ img, .metal-object, .achievement-card i, .achievement-card div:first-child, .new
     font-weight: 900;
     color: var(--color-primary);
     text-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+    font-variant-numeric: tabular-nums;
+}
+
+#points-display,
+#point-count,
+#dynamic-status-line,
+#tick-cost-display {
+    font-variant-numeric: tabular-nums;
 }
 
 .rps-display { font-size: 1rem; color: var(--text-dim); }
@@ -211,10 +219,29 @@ img, .metal-object, .achievement-card i, .achievement-card div:first-child, .new
     font-family: 'JetBrains Mono', monospace;
     font-weight: bold;
     font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
 }
 .dim-buy {
     width: 25%;
     text-align: center;
+}
+.dim-buy .shop-btn {
+    width: 100%;
+    min-height: 52px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+.dim-buy .shop-btn span:first-child {
+    color: inherit;
+    font-size: 0.9rem;
+}
+#sacrifice-btn {
+    min-height: 52px;
+    box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
 }
 
 .progress-container {
@@ -401,16 +428,38 @@ img, .metal-object, .achievement-card i, .achievement-card div:first-child, .new
 .shop-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .special-btn {
-    padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.1); transition: 0.2s;
+    padding: 12px 15px; border-radius: 8px; font-weight: bold; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-size: 1.05rem;
+    box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
+}
+
+.top-controls .special-btn,
+#tick-btn,
+#prestige-btn,
+#infinity-btn,
+#eternity-btn,
+#cryst-reset-btn {
+    min-height: 100px;
+    height: 100px;
+    overflow: hidden;
 }
 
 .special-btn small {
+    display: block;
     font-size: 0.85rem;
     margin-top: 4px;
     opacity: 0.9;
+    min-height: 1.25em;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    font-variant-numeric: tabular-nums;
 }
 
 .prestige-info {
@@ -421,10 +470,22 @@ img, .metal-object, .achievement-card i, .achievement-card div:first-child, .new
 .upgrade-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 15px; padding: 10px 0;
+    align-items: start;
 }
 .upgrade-card {
     background: var(--bg-accent); padding: 15px; border-radius: 8px;
     border: 1px solid #444; display: flex; flex-direction: column; gap: 10px;
+    box-sizing: border-box;
+    justify-content: space-between;
+}
+.upgrade-card .shop-btn {
+    margin-top: auto;
+    min-height: 40px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
 }
 .upgrade-card.bought { border-color: var(--color-secondary); background: rgba(46, 204, 113, 0.1); }
 
@@ -467,14 +528,14 @@ img, .metal-object, .achievement-card i, .achievement-card div:first-child, .new
 /* 転生推奨パルス */
 .prestige-pulse {
     animation: prestige-pulse-anim 1.5s infinite ease-in-out;
-    border: 2px solid var(--color-prestige) !important;
+    border: 1px solid var(--color-prestige) !important;
     box-shadow: 0 0 20px var(--color-prestige);
 }
 
 @keyframes prestige-pulse-anim {
-    0% { transform: scale(1); box-shadow: 0 0 10px var(--color-prestige); }
-    50% { transform: scale(1.02); box-shadow: 0 0 25px var(--color-prestige), inset 0 0 15px var(--color-prestige); filter: brightness(1.2); }
-    100% { transform: scale(1); box-shadow: 0 0 10px var(--color-prestige); }
+    0% { box-shadow: 0 0 10px var(--color-prestige); }
+    50% { box-shadow: 0 0 25px var(--color-prestige), inset 0 0 15px var(--color-prestige); filter: brightness(1.15); }
+    100% { box-shadow: 0 0 10px var(--color-prestige); }
 }
 
 .particle {
@@ -777,7 +838,7 @@ body.ui-mode-horizontal .tab-nav {
     border-radius: 16px;
     padding: 12px;
     position: sticky;
-    top: 88px;
+    top: calc(var(--fixed-header-height, 140px) + 4px);
     z-index: 5;
     backdrop-filter: blur(10px);
 }
@@ -1282,10 +1343,24 @@ body:not(.ui-mode-modern) .main-group-btn {
 }
 
 @media (max-width: 600px) {
-    body { padding-top: 155px; padding-bottom: 136px; }
-    .main-stats { flex-direction: column; gap: 5px; }
-    .points-display { font-size: 1.6rem; }
-    #dynamic-status-line { font-size: 0.82rem; line-height: 1.3; word-break: break-word; }
+    body { padding-top: calc(var(--fixed-header-height, 140px) + 8px); padding-bottom: 136px; }
+    .main-stats { flex-direction: column; padding: 6px 8px; gap: 2px; }
+    .header-main { margin-bottom: 2px !important; }
+    .header-main h1 { font-size: 1rem !important; margin: 0; }
+    #resource-focus-container { padding: 2px 4px !important; width: 100%; box-sizing: border-box; text-align: center; }
+    .points-display { font-size: 1.45rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    #dynamic-status-line { font-size: 0.78rem; line-height: 1.25; font-variant-numeric: tabular-nums; word-break: break-word; }
+    .header-tiny-currencies { gap: 3px 8px !important; margin-top: 2px !important; font-size: 0.7rem !important; line-height: 1.2; }
+    .header-tiny-currencies > div { font-size: 0.7rem !important; line-height: 1.2; }
+    .top-controls .special-btn,
+    #tick-btn,
+    #prestige-btn,
+    #infinity-btn,
+    #eternity-btn,
+    #cryst-reset-btn {
+        min-height: 90px;
+        height: 90px;
+    }
     .stats-list { grid-template-columns: 1fr; }
     .mode-context-grid { grid-template-columns: 1fr; }
     .toast-container {
@@ -1321,7 +1396,7 @@ body:not(.ui-mode-modern) .main-group-btn {
         padding-top: 8px;
     }
     body.ui-mode-horizontal .tab-nav {
-        top: 78px;
+        top: calc(var(--fixed-header-height, 140px) + 4px);
     }
     .dev-panel-header,
     .dev-editor-head,
@@ -1388,14 +1463,55 @@ body.ui-mode-mobile #mobile-bottom-nav {
 }
 
 body.ui-mode-mobile {
-    padding-top: 155px;
+    padding-top: calc(var(--fixed-header-height, 140px) + 8px);
     padding-bottom: 136px !important; /* Clears fixed header and combined bottom nav + sub-nav */
 }
 
+body.ui-mode-mobile .main-stats {
+    flex-direction: column;
+    padding: 6px 8px;
+    gap: 2px;
+}
+
+body.ui-mode-mobile .header-main {
+    margin-bottom: 2px !important;
+}
+
+body.ui-mode-mobile .header-main h1 {
+    font-size: 1rem !important;
+    margin: 0;
+}
+
+body.ui-mode-mobile #resource-focus-container {
+    padding: 2px 4px !important;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+body.ui-mode-mobile .points-display {
+    font-size: 1.45rem;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
 body.ui-mode-mobile #dynamic-status-line {
-    font-size: 0.82rem;
-    line-height: 1.3;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
     word-break: break-word;
+}
+
+body.ui-mode-mobile .header-tiny-currencies {
+    gap: 3px 8px !important;
+    margin-top: 2px !important;
+    font-size: 0.7rem !important;
+    line-height: 1.2;
+}
+
+body.ui-mode-mobile .header-tiny-currencies > div {
+    font-size: 0.7rem !important;
+    line-height: 1.2;
 }
 
 body.ui-mode-mobile .toast-container {
@@ -1463,6 +1579,22 @@ body.ui-mode-mobile .gallery-remove-btn {
     min-height: 44px;
     box-sizing: border-box;
     margin: 4px; /* Add spacing between adjacent interactive elements */
+}
+
+body.ui-mode-mobile .top-controls .special-btn,
+body.ui-mode-mobile #tick-btn,
+body.ui-mode-mobile #prestige-btn,
+body.ui-mode-mobile #infinity-btn,
+body.ui-mode-mobile #eternity-btn,
+body.ui-mode-mobile #cryst-reset-btn {
+    min-height: 90px;
+    height: 90px;
+    margin: 0;
+}
+
+body.ui-mode-mobile .dim-buy .shop-btn {
+    min-height: 52px;
+    margin: 0;
 }
 
 body.ui-mode-mobile .mobile-sub-nav-btn,

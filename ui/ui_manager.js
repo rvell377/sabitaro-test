@@ -362,6 +362,22 @@ window.currentTab = "dimensions";
                     this.switchTab(currentTab); // 起動時のタブ属性と親グループを確定させる
                     this.updateDebugVisibility(true);
                     this.update(true);
+                    this.syncFixedHeaderHeight();
+
+                    // Dynamic fixed-header height sync (prevents mobile/desktop top overlap)
+                    const fixedHeader = document.querySelector('.fixed-header');
+                    if (fixedHeader && typeof ResizeObserver !== 'undefined' && !this._headerResizeObserver) {
+                        this._headerResizeObserver = new ResizeObserver(() => {
+                            this.syncFixedHeaderHeight();
+                        });
+                        this._headerResizeObserver.observe(fixedHeader);
+                    }
+                    if (!this._headerResizeListenerBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+                        this._headerResizeListenerBound = true;
+                        window.addEventListener('resize', () => {
+                            this.syncFixedHeaderHeight();
+                        });
+                    }
 
                     // Phase 1: Check Major Update Popup
                     this.checkMajorUpdatePopup();
@@ -549,6 +565,16 @@ window.currentTab = "dimensions";
             return VALID_UI_MODES.includes(normalized) ? normalized : 'classic';
         },
 
+        syncFixedHeaderHeight: function() {
+            const header = document.querySelector('.fixed-header');
+            if (!header || typeof header.getBoundingClientRect !== 'function') return;
+            const rect = header.getBoundingClientRect();
+            const h = rect && rect.height ? Math.ceil(rect.height) : 0;
+            if (h > 0 && document.documentElement && document.documentElement.style) {
+                document.documentElement.style.setProperty('--fixed-header-height', `${h}px`);
+            }
+        },
+
         applyUIMode: function(force = false) {
             const mode = this.normalizeUIMode(state.uiMode);
             if (state.uiMode !== mode) state.uiMode = mode;
@@ -563,7 +589,10 @@ window.currentTab = "dimensions";
                 mobileNav.style.display = (mode === 'mobile') ? 'flex' : 'none';
             }
 
-            if (!force && lastAppliedUIMode === mode) return;
+            if (!force && lastAppliedUIMode === mode) {
+                this.syncFixedHeaderHeight();
+                return;
+            }
             lastAppliedUIMode = mode;
             document.body.classList.remove('ui-mode-classic', 'ui-mode-horizontal', 'ui-mode-modern', 'ui-mode-mobile');
             document.body.classList.add(`ui-mode-${mode}`);
@@ -571,6 +600,10 @@ window.currentTab = "dimensions";
             document.querySelectorAll('.ui-mode-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.getAttribute('data-ui-mode') === mode);
             });
+            this.syncFixedHeaderHeight();
+            if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(() => this.syncFixedHeaderHeight());
+            }
         },
 
         updateDebugVisibility: function(force = false) {
@@ -2561,7 +2594,7 @@ window.currentTab = "dimensions";
                 state.dimensions.forEach(d => { 
                     const tr = document.createElement('tr'); const color = `var(--color-t${d.id + 1})`;
                     tr.className = `dimension-row dim-t${d.id + 1}`; tr.id = `dim-row-${d.id}`; tr.style.setProperty('--tier-color', color);
-                    tr.innerHTML = `<td class="dim-info" style="border-left: 4px solid ${color};"><strong style="color: ${color};">T${d.id+1}: ${d.name}</strong><br><small>倍率: x<span id="dim-mult-${d.id}">1.00</span></small><div class="progress-container"><div class="progress-bar" id="progress-bar-${d.id}" style="background: ${color};"></div></div></td><td class="dim-count" id="dim-count-${d.id}">0</td><td class="dim-buy"><button class="shop-btn" id="buy-dim-${d.id}" style="border-color: ${color}; color: ${color};">購入</button></td>`; 
+                    tr.innerHTML = `<td class="dim-info" style="border-left: 4px solid ${color};"><strong style="color: ${color};">T${d.id+1}: ${d.name}</strong><br><small>倍率: x<span id="dim-mult-${d.id}">1.00</span></small><div class="progress-container"><div class="progress-bar" id="progress-bar-${d.id}" style="background: ${color};"></div></div></td><td class="dim-count" id="dim-count-${d.id}">0</td><td class="dim-buy"><button class="shop-btn" id="buy-dim-${d.id}" style="border-color: ${color}; color: ${color};"><span id="buy-dim-qty-${d.id}">購入(1)</span><span id="buy-dim-cost-${d.id}">0</span></button></td>`; 
                     this.elements.dimensionList.appendChild(tr); 
                     const btn = document.getElementById(`buy-dim-${d.id}`);
                     if (btn) btn.onclick = () => {
