@@ -1532,7 +1532,10 @@
         <div class="news-article-modal-card" role="dialog" aria-modal="true" aria-labelledby="news-article-headline" style="box-sizing: border-box; max-height: 88vh; overflow-y: auto;">
             <div class="news-article-masthead">
                 <div class="news-article-masthead-top">
-                    <span class="news-article-edition">超次元公式・朝刊</span>
+                    <div class="news-article-masthead-left">
+                        <span id="news-article-edition" class="news-article-edition">超次元公式・朝刊</span>
+                        <span class="news-article-price">定価：10 錆（転生者無料）</span>
+                    </div>
                     <button id="close-news-article-btn" class="news-article-close-x" type="button" aria-label="閉じる">&times;</button>
                 </div>
                 <div class="news-article-paper-title">超次元錆日報</div>
@@ -1542,10 +1545,12 @@
                     <span id="news-article-date">超次元暦 2026年</span>
                     <span id="news-article-category" class="news-article-category-badge">特集</span>
                 </div>
+                <div id="news-article-weather" class="news-article-weather">天気：第1工房区 晴れ・微酸化（湿度45%）</div>
             </div>
 
             <div class="news-article-content">
                 <h2 id="news-article-headline" class="news-article-headline">見出し</h2>
+                <div id="news-article-subhead" class="news-article-subhead"></div>
                 <p id="news-article-lead" class="news-article-lead"></p>
                 <div id="news-article-body" class="news-article-body"></div>
 
@@ -1554,6 +1559,17 @@
                     <p id="news-article-column-text" class="news-article-column-text"></p>
                     <div id="news-article-reporter" class="news-article-reporter">担当記者</div>
                 </aside>
+
+                <div class="news-article-bottom-strip">
+                    <div class="news-article-market-box">
+                        <div class="news-article-strip-label">【市況・観測データ】</div>
+                        <p id="news-article-market" class="news-article-market-text"></p>
+                    </div>
+                    <div id="news-article-ad" class="news-article-ad-box">
+                        <div id="news-article-ad-title" class="news-article-ad-title">【広告】</div>
+                        <p id="news-article-ad-body" class="news-article-ad-body"></p>
+                    </div>
+                </div>
             </div>
 
             <div class="news-article-footer">
