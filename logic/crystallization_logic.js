@@ -658,12 +658,16 @@
             }
 
             // Spontaneous nucleation: when supersaturation reaches 150%, convert 30% of dissolved solute automatically at normal efficiency
+            // 結晶質量上限到達時は溶質を破壊しないよう、実析出量 (deposited) に応じてのみ溶質を消費する
             if (!suppressSpontaneousForHighAutoSurge && state.reactorSupersaturation >= 150.0 && state.reactorDissolvedSolute > 0) {
                 const autoConvertAmount = state.reactorDissolvedSolute * 0.30;
                 if (autoConvertAmount > 0) {
-                    this.depositSpontaneousNucleationMass(autoConvertAmount);
-                    state.reactorDissolvedSolute = Math.max(0, state.reactorDissolvedSolute - autoConvertAmount);
-                    state.reactorSupersaturation = Math.min(200.0, Math.max(0.0, (state.reactorDissolvedSolute / threshold) * 100.0));
+                    const deposited = this.depositSpontaneousNucleationMass(autoConvertAmount);
+                    if (deposited > 0) {
+                        const consumedSolute = Math.min(autoConvertAmount, deposited);
+                        state.reactorDissolvedSolute = Math.max(0, state.reactorDissolvedSolute - consumedSolute);
+                        state.reactorSupersaturation = Math.min(200.0, Math.max(0.0, (state.reactorDissolvedSolute / threshold) * 100.0));
+                    }
                 }
             }
         },
@@ -850,12 +854,22 @@
             if (state.activeChallenge) {
                 state.activeChallenge = null;
             }
+            // 試練突入前のリアクター設定を退避（退出時に復元）
+            if (state.reactorSettings && !state.trialSavedReactorSettings) {
+                state.trialSavedReactorSettings = {
+                    temperature: state.reactorSettings.temperature,
+                    ph: state.reactorSettings.ph,
+                    humidity: state.reactorSettings.humidity
+                };
+            }
+            // activeCrystalTrial を applyReset より先に設定し、試練固有のIM制限が開始錆に正しく効くようにする
+            state.activeCrystalTrial = id;
+            state.trialRawPointsLog = null;
             if (window.gameLogic && typeof window.gameLogic.applyReset === 'function') {
                 window.gameLogic.applyReset('infinity', true);
             } else if (typeof Challenge !== 'undefined' && typeof Challenge.applyReset === 'function') {
                 Challenge.applyReset('infinity', true);
             }
-            state.activeCrystalTrial = id;
             state.trialRawPointsLog = null;
 
             // 試練突入時の環境制約を reactorSettings へ反映
@@ -874,13 +888,19 @@
 
         exitTrial: function() {
             if (state.activeCrystalTrial === null) return false;
+            state.activeCrystalTrial = null;
+            state.trialRawPointsLog = null;
+            if (state.trialSavedReactorSettings && state.reactorSettings) {
+                if (state.trialSavedReactorSettings.temperature !== undefined) state.reactorSettings.temperature = state.trialSavedReactorSettings.temperature;
+                if (state.trialSavedReactorSettings.ph !== undefined) state.reactorSettings.ph = state.trialSavedReactorSettings.ph;
+                if (state.trialSavedReactorSettings.humidity !== undefined) state.reactorSettings.humidity = state.trialSavedReactorSettings.humidity;
+                state.trialSavedReactorSettings = null;
+            }
             if (window.gameLogic && typeof window.gameLogic.applyReset === 'function') {
                 window.gameLogic.applyReset('infinity', true);
             } else if (typeof Challenge !== 'undefined' && typeof Challenge.applyReset === 'function') {
                 Challenge.applyReset('infinity', true);
             }
-            state.activeCrystalTrial = null;
-            state.trialRawPointsLog = null;
             if (typeof saveGame === 'function') saveGame();
             if (window.uiManager && typeof window.uiManager.update === 'function') {
                 window.uiManager.update(true);
@@ -996,6 +1016,29 @@
             return true;
         },
 
+        polishSculptureWithPowder: function(id) {
+            if (!state.unlockedSculptures || !state.unlockedSculptures.includes(id)) return false;
+            if (!state.sculpturePolish) state.sculpturePolish = {};
+            if (!state.sculpturePolish[id]) state.sculpturePolish[id] = { level: 0, xp: 0 };
+            const p = state.sculpturePolish[id];
+            const maxLvl = Calc.getMaxPolishLevel();
+            if (p.level >= maxLvl) return false;
+
+            const needPowder = Math.max(1, Math.round((1 + p.level * 0.5) * 2));
+            if ((state.crystalPolishingPowder || 0) < needPowder) return false;
+
+            state.crystalPolishingPowder = Math.max(0, (state.crystalPolishingPowder || 0) - needPowder);
+            const req = Calc.getSculptureXpReq(p.level);
+            const xpGain = Math.max(60, Math.round(req * 1.0));
+            Calc.addSculptureXp(id, xpGain);
+
+            if (typeof saveGame === 'function') saveGame();
+            if (window.uiManager && typeof window.uiManager.update === 'function') {
+                window.uiManager.update(true);
+            }
+            return true;
+        },
+
         manualPolishClick: function(id) {
             if (!state.unlockedSculptures || !state.unlockedSculptures.includes(id)) return false;
             if (!state.sculpturePolish) state.sculpturePolish = {};
@@ -1042,6 +1085,12 @@
             // Awarding resources
             state.crystallizationCount = (state.crystallizationCount || 0) + 1;
             state.totalCrystallizationCount = (state.totalCrystallizationCount || 0) + 1;
+            // この結晶化リセットで新たに達成された CM を先に解除し、当周の保持効果（CM1/2/3/5/7）が1周遅れないようにする
+            if (window.gameLogic && typeof window.gameLogic.checkCrystalMilestones === 'function') {
+                window.gameLogic.checkCrystalMilestones();
+            } else if (typeof Challenge !== 'undefined' && typeof Challenge.checkCrystalMilestones === 'function') {
+                Challenge.checkCrystalMilestones();
+            }
             const baseGrant = (count === 0) ? 12 : (count === 1) ? 15 : 10;
             let calculated = Math.floor(Math.pow(10, Math.sqrt(diff) * 0.12));
             let gainCrystallon = Math.max(baseGrant, calculated);

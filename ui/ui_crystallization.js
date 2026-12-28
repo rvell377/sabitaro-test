@@ -25,9 +25,15 @@
             if (state.activeCrystalTrial === 2) calcPh = 1.0;
             if (state.activeCrystalTrial === 3) calcHum = 0;
 
-            // 1. Update slider values and text labels to match state.reactorSettings
+            // 1. Update slider values, Study 3/83 dynamic ranges, and text labels to match state.reactorSettings
             const isCrystActive = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
+            const hasStudy3 = state.unlockedStudies && state.unlockedStudies.includes(3);
+            const hasStudy83 = state.unlockedStudies && state.unlockedStudies.includes(83);
             if (this.elements.reactorTempSlider) {
+                const targetTempMin = hasStudy83 ? -50 : 0;
+                const targetTempMax = hasStudy83 ? 300 : (hasStudy3 ? 200 : 150);
+                if (String(this.elements.reactorTempSlider.min) !== String(targetTempMin)) this.elements.reactorTempSlider.min = String(targetTempMin);
+                if (String(this.elements.reactorTempSlider.max) !== String(targetTempMax)) this.elements.reactorTempSlider.max = String(targetTempMax);
                 const isForced = state.activeCrystalTrial === 1;
                 const isBlowout = state.reactorBlowoutPenalty && state.reactorBlowoutPenalty > 0;
                 this.elements.reactorTempSlider.disabled = !isCrystActive || isForced || isBlowout;
@@ -60,6 +66,8 @@
             }
 
             if (this.elements.reactorPhSlider) {
+                const targetPhMin = hasStudy83 ? '0.0' : '1.0';
+                if (String(this.elements.reactorPhSlider.min) !== targetPhMin) this.elements.reactorPhSlider.min = targetPhMin;
                 const isForced = state.activeCrystalTrial === 2;
                 this.elements.reactorPhSlider.disabled = !isCrystActive || isForced;
                 this.elements.reactorPhSlider.value = isForced ? 1.0 : ph;
@@ -257,7 +265,8 @@
             // 8. Thermal Topotaxy indicator & Steam Pressure display
             const topotaxyBanner = document.getElementById('topotaxy-active-banner');
             const protectedBedrock = Math.max(5.0, ((state.crystalMass && state.crystalMass.goethite) || 0) * 0.15);
-            const isTopotaxyActive = (calcTemp >= 130.0 && ((state.crystalMass && state.crystalMass.goethite) || 0) > protectedBedrock);
+            const isTopotaxyEnabled = !!(state.reactorSettings && state.reactorSettings.topotaxyEnabled === true);
+            const isTopotaxyActive = (isTopotaxyEnabled && calcTemp >= 130.0 && ((state.crystalMass && state.crystalMass.goethite) || 0) > protectedBedrock);
             if (topotaxyBanner) {
                 topotaxyBanner.style.display = isTopotaxyActive ? 'block' : 'none';
             }
@@ -1180,6 +1189,9 @@
                                         🧤 職人の手入れ (+30s)<br><small id="sc-manual-cd-${sc.id}" style="font-size: 0.68rem; opacity: 0.85;">CT: 2.0s</small>
                                     </button>
                                 </div>
+                                <button id="sc-powder-btn-${sc.id}" class="gallery-powder-btn" data-id="${sc.id}" style="margin-top: 6px; width: 100%; padding: 6px 4px; font-size: 0.75rem; background: #444; color: #fff; border: 1px solid #333; border-radius: 4px; cursor: not-allowed; line-height: 1.2;">
+                                    ✨ 粉末研磨 (+100%XP) <small id="sc-powder-cost-${sc.id}" style="font-size: 0.7rem; opacity: 0.9;"></small>
+                                </button>
                             </div>
                         `;
                     }
@@ -1293,6 +1305,22 @@
 
                     if (lvlEl && lvlEl.textContent !== nextLvlTxt) lvlEl.textContent = nextLvlTxt;
                     if (multEl && multEl.textContent !== nextMultTxt) multEl.textContent = nextMultTxt;
+
+                    const pwBtn = document.getElementById(`sc-powder-btn-${sc.id}`);
+                    const pwCostEl = document.getElementById(`sc-powder-cost-${sc.id}`);
+                    if (pwBtn) {
+                        const needPowder = Math.max(1, Math.round((1 + pLvl * 0.5) * 2));
+                        const curPowder = state.crystalPolishingPowder || 0;
+                        const canPowder = pLvl < maxLvl && curPowder >= needPowder;
+                        pwBtn.disabled = !canPowder;
+                        pwBtn.style.background = canPowder ? 'linear-gradient(135deg, #f39c12, #d35400)' : '#444';
+                        pwBtn.style.cursor = canPowder ? 'pointer' : 'not-allowed';
+                        pwBtn.style.opacity = canPowder ? '1' : '0.55';
+                        if (pwCostEl) {
+                            const nextPwTxt = pLvl >= maxLvl ? '(MAX)' : `(必要: ${needPowder}g / 所持: ${curPowder.toFixed(1)}g)`;
+                            if (pwCostEl.textContent !== nextPwTxt) pwCostEl.textContent = nextPwTxt;
+                        }
+                    }
                     if (barEl && barEl.style.width !== nextBarW) barEl.style.width = nextBarW;
                     if (xpEl && xpEl.textContent !== nextXpTxt) xpEl.textContent = nextXpTxt;
                     if (pCostEl && pCostEl.textContent !== polishCostLabel) pCostEl.textContent = polishCostLabel;
@@ -1975,7 +2003,7 @@
                                 ${imInfo}
                                 ${weakInfo}
                                 <div style="font-size: 0.8rem; color: #e74c3c; margin-top: 4px; font-weight: bold;">🎯 目標: 1.00e${trial.goalLog.toLocaleString()} 錆</div>
-                                <div style="font-size: 0.8rem; color: #2ecc71; margin-top: 2px; font-weight: bold;">🎁 粗結晶Cap: +${trial.capBonus.toLocaleString()}g</div>
+                                <div style="font-size: 0.8rem; color: #2ecc71; margin-top: 2px; font-weight: bold;">🎁 最大結晶質量Cap: +${trial.capBonus.toLocaleString()}g</div>
                                 ${passReward}
                             </div>
                             ${progressHTML}
@@ -2086,7 +2114,7 @@
                                 desc: '相反する系統の研究を既に解放しているため、選択できません。',
                                 tier: 'warning'
                             });
-                        } else if (study.req && !study.req.every(rId => unlocked.includes(rId))) {
+                        } else if (study.req && study.req.length > 0 && !study.req.some(rId => unlocked.includes(rId))) {
                             window.uiManager.showToast({
                                 name: '🔒 前提条件未達成',
                                 icon: '🔒',
@@ -2360,6 +2388,20 @@
                     const id = polishBtn.getAttribute('data-id');
                     if (window.Action && typeof Action.polishSculptureWithMaterial === 'function') {
                         const success = Action.polishSculptureWithMaterial(id);
+                        if (success) {
+                            if (window.SoundManager) SoundManager.play('click');
+                            self.update(true);
+                        }
+                    }
+                    return;
+                }
+
+                // Powder Polish button
+                const powderBtn = target.closest('.gallery-powder-btn');
+                if (powderBtn) {
+                    const id = powderBtn.getAttribute('data-id');
+                    if (window.Action && typeof Action.polishSculptureWithPowder === 'function') {
+                        const success = Action.polishSculptureWithPowder(id);
                         if (success) {
                             if (window.SoundManager) SoundManager.play('click');
                             self.update(true);

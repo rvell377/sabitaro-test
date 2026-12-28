@@ -488,7 +488,7 @@
                 perSecLabel = "粗結晶: ";
                 const rawCryst = (state.rawCrystallon || 0);
                 perSecLog = rawCryst > 0 ? Math.log10(rawCryst) : new Decimal(-Infinity);
-                const cpGain = (window.Calc && Calc.getCPGain) ? Calc.getCPGain() : 0;
+                const cpGain = (window.Calc && Calc.getCPGain) ? Math.floor(Calc.getCPGain()) : 0;
                 nextGainLabel = ` | 次回: +${cpGain} CP`;
             } else { // Rust (Default)
                 displayLog = state.pointsLog;
@@ -696,7 +696,8 @@
 
             if (currentTab === 'dimensions') {
                 state.dimensions.forEach(d => {
-                    const visible = (d.id === 0 || (state.dimensions[d.id-1] && state.dimensions[d.id-1].bought > 0) || d.bought > 0 || decGt(state.infinityCount, 0) || (d.id === 7 && decGt(state.sacrificeMultiplierLog, 0)));
+                    const canBuyDim = (typeof Calc !== 'undefined' && typeof Calc.canBuyDimension === 'function') ? Calc.canBuyDimension(d.id) : true;
+                    const visible = (d.id === 0 || (state.dimensions[d.id-1] && state.dimensions[d.id-1].bought > 0) || d.bought > 0 || decGt(state.infinityCount, 0) || (d.id === 7 && decGt(state.sacrificeMultiplierLog, 0)) || Boolean(state.activeCrystalTrial && canBuyDim));
                     const row = document.getElementById(`dim-row-${d.id}`); 
                     if (row) row.style.display = visible ? 'table-row' : 'none';
                     
@@ -705,11 +706,11 @@
                     const cL = gameLogic.getBuyCostLog(d.id, buyN); 
                     const bBtn = document.getElementById(`buy-dim-${d.id}`);
                     if (bBtn) { 
-                        bBtn.disabled = decLt(state.pointsLog, Decimal.sub(cL, 1e-12)) || (this.buyQuantity === 'max' && aff <= 0); 
+                        bBtn.disabled = !canBuyDim || decLt(state.pointsLog, Decimal.sub(cL, 1e-12)) || (this.buyQuantity === 'max' && aff <= 0); 
                         const qtySpan = document.getElementById(`buy-dim-qty-${d.id}`);
                         const costSpan = document.getElementById(`buy-dim-cost-${d.id}`);
-                        const nextQtyText = `購入(${buyN})`;
-                        const nextCostText = formatLog(cL, notation);
+                        const nextQtyText = canBuyDim ? `購入(${buyN})` : '❄️ 試練凍結';
+                        const nextCostText = canBuyDim ? formatLog(cL, notation) : '使用不可';
                         if (qtySpan && costSpan) {
                             if (qtySpan.textContent !== nextQtyText) qtySpan.textContent = nextQtyText;
                             if (costSpan.textContent !== nextCostText) costSpan.textContent = nextCostText;
@@ -916,7 +917,7 @@
                 }
                 if (canCrystallize) {
                     if (this.elements.crystResetCpGain) {
-                        const nextCp = String(gameLogic.getCPGain());
+                        const nextCp = String(Math.floor(gameLogic.getCPGain()));
                         if (this.elements.crystResetCpGain.textContent !== nextCp) this.elements.crystResetCpGain.textContent = nextCp;
                     }
                     if (this.elements.crystResetCrystallonGain) {
@@ -946,7 +947,7 @@
                     const b = document.getElementById(`upg-buy-${u.id}`) || (u.id === 'click1' ? document.getElementById('upgrade-btn-0') : null);
                     if (card && b) {
                         const isBI = u.id.startsWith('bi_rust_upg_');
-                        const show = !isBI || (state.isInfinityBroken === true && decGte(state.pointsLog, 308.25));
+                        const show = !isBI || state.isInfinityBroken === true;
                         card.style.display = show ? '' : 'none';
                         
                         if (show) {

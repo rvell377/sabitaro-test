@@ -117,7 +117,11 @@
             if (loaded.hasExplicitlySetUiMode === undefined) loaded.hasExplicitlySetUiMode = initialState.hasExplicitlySetUiMode;
             if (loaded.totalPrestigeCount === undefined) loaded.totalPrestigeCount = loaded.prestigeCount || 0;
             if (loaded.totalInfinityCount === undefined) loaded.totalInfinityCount = loaded.infinityCount || 0;
-            if (!loaded.historyLog) {
+            const isInvalidHistoryLog = !loaded.historyLog
+                || typeof loaded.historyLog !== 'object'
+                || Array.isArray(loaded.historyLog)
+                || (typeof Decimal !== 'undefined' && loaded.historyLog instanceof Decimal);
+            if (isInvalidHistoryLog) {
                 loaded.historyLog = initialState.historyLog
                     ? JSON.parse(JSON.stringify(initialState.historyLog))
                     : { prestige: [], infinity: [], eternity: [], crystallization: [] };
@@ -200,7 +204,7 @@
             // v0.1.6.02 Crystallization Gallery state migration
             if (loaded.unlockedSculptures === undefined) loaded.unlockedSculptures = [];
             if (loaded.exhibitionSlots === undefined) loaded.exhibitionSlots = [null];
-            if (loaded.crystalMassCap === undefined) loaded.crystalMassCap = 100.0;
+            if (loaded.crystalMassCap === undefined) loaded.crystalMassCap = 200.0;
 
             // v0.1.6.03 Crystallization Studies & Trials state migration
             if (loaded.crystalPoints === undefined) loaded.crystalPoints = 0;

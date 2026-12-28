@@ -239,6 +239,26 @@
                     }
                 }
 
+                // 0. 結晶化の試練 (CT) 挑戦中は最優先で試練目標を表示
+                if (s.activeCrystalTrial && window.GAME_DATA && GAME_DATA.crystalTrials) {
+                    const activeTrial = GAME_DATA.crystalTrials.find(t => t.id === s.activeCrystalTrial);
+                    if (activeTrial) {
+                        const tPts = Decimal.fromValue_noAlloc(s.pointsLog).toNumber();
+                        const tProg = Number.isFinite(tPts) && activeTrial.goalLog > 0
+                            ? Math.min(100, Math.max(0, (tPts / activeTrial.goalLog) * 100))
+                            : 0;
+                        return {
+                            name: `⚔️ 結晶化の試練 CT${activeTrial.id}: ${activeTrial.name}`,
+                            targetName: activeTrial.name,
+                            progress: tProg,
+                            remainingText: `e${activeTrial.goalLog.toLocaleString()} 錆`,
+                            themeColor: "#e74c3c",
+                            rewardPreview: `最大結晶質量Cap +${activeTrial.capBonus}g`,
+                            desc: activeTrial.desc
+                        };
+                    }
+                }
+
                 // 2. 結晶化マイルストーン (CM1〜CM10) の未達成項目
                 if (window.GAME_DATA && GAME_DATA.crystalMilestones) {
                     const nextCM = GAME_DATA.crystalMilestones.find(m => !(s.crystalMilestones && s.crystalMilestones.includes(m.id)));
@@ -250,7 +270,9 @@
                         const reqMass = nextCM.goalMass || nextCM.reqMass || 0;
                         const cRatio = reqCount > 0 ? ((s.crystallizationCount || 0) / reqCount) : 0;
                         const mRatio = reqMass > 0 ? (currentMass / reqMass) : 0;
-                        const progress = Math.min(100, Math.max(cRatio, mRatio) * 100);
+                        const hasRequiredTrial = !nextCM.trialReq || ((s.trialLevels && s.trialLevels[nextCM.trialReq] >= 1) || (Array.isArray(s.trialsCompleted) && s.trialsCompleted.includes(nextCM.trialReq)));
+                        const rawProgress = Math.min(100, Math.max(cRatio, mRatio) * 100);
+                        const progress = hasRequiredTrial ? rawProgress : Math.min(99, rawProgress);
 
                         let remainingText = "";
                         if (reqCount > 0 && reqMass > 0) {
@@ -320,6 +342,16 @@
                 }
             }
             const postBc = (s.infinityCount >= 1 || s.eternalCount >= 1);
+            if (postBc && !s.isInfinityBroken) {
+                const hasIM50 = s.infinityMilestones && s.infinityMilestones.includes('inf_mile_50');
+                const biCostLog = hasIM50 ? Math.log10(5e5) : 6;
+                if (decGte(s.infinityPointsLog, biCostLog - 1)) {
+                    const biCostLabel = hasIM50 ? "5.00e5 ∞錆" : "1.00e6 ∞錆";
+                    const ipNum = Decimal.fromValue_noAlloc(s.infinityPointsLog).toNumber();
+                    const biProg = Number.isFinite(ipNum) && ipNum > 0 ? Math.min(100, Math.max(0, (ipNum / biCostLog) * 100)) : 0;
+                    return { name: "🌌 無限の限界突破 (Break Infinity)", targetName: "無限の限界突破", progress: biProg, remainingText: biCostLabel, themeColor: "var(--color-infinity)", rewardPreview: "1.80e308 錆の壁を突破し、さらなる高みへ", desc: "∞錆を蓄積して限界突破を実行する。" };
+                }
+            }
             if (postBc && GAME_DATA.infinityMilestones) {
                 const nextIM = GAME_DATA.infinityMilestones.find(m => !(s.infinityMilestones && s.infinityMilestones.includes(m.id)));
                 if (nextIM) {
@@ -606,10 +638,18 @@
             const crystCount = (typeof state !== 'undefined' && state && state.crystallizationCount) || 0;
             if (crystCount === 0 && state.isInfinityBroken && decGte(state.pointsLog, numberLimitMinusEps)) {
                 const R = state.pointsLog.toNumber();
-                const excessR = Math.max(0, R - NUMBER_LIMIT_LOG);
                 const rawBonus = Math.max(0, gain.toNumber());
                 const bonusTerm = 1.20 + Math.log10(1 + rawBonus) * 0.95;
-                const preCrystGain = excessR * 0.0302 + bonusTerm;
+                // R <= 924.75 は現行ペーシングを100%維持。古参セーブ(R=e10,000等)の超過分のみ緩やかソフトキャップで暴走(e295 IP)を防止
+                const crystThreshold = 924.75;
+                let linearPart;
+                if (R <= crystThreshold) {
+                    linearPart = Math.max(0, R - NUMBER_LIMIT_LOG) * 0.0302;
+                } else {
+                    const baseAtCryst = (crystThreshold - NUMBER_LIMIT_LOG) * 0.0302;
+                    linearPart = baseAtCryst + Math.pow(R - crystThreshold, 0.35) * 0.45;
+                }
+                const preCrystGain = linearPart + bonusTerm;
                 gain = new Decimal(preCrystGain);
             }
 
@@ -1744,11 +1784,12 @@
                     : ((typeof Calc !== 'undefined' && typeof Calc.getSaturationThreshold === 'function') ? Calc.getSaturationThreshold() : 10.0);
                 const maxSolute = threshold * 2.0;
 
-                // 粗結晶（rawCrystallon）の溶解: 毎秒 1.0g
+                // 粗結晶（rawCrystallon）の溶解: 毎秒 1.0g (maxSolute を超えて虚無へ溶かさないよう空き容量で制限)
                 const raw = state.rawCrystallon || 0;
                 const dissolveRate = 1.0;
                 const maxToDissolve = dissolveRate * sec;
-                const dissolved = Math.min(raw, maxToDissolve);
+                const soluteRoom = Math.max(0, maxSolute - state.reactorDissolvedSolute);
+                const dissolved = Math.min(raw, maxToDissolve, soluteRoom);
 
                 if (dissolved > 0) {
                     state.rawCrystallon = Math.max(0, raw - dissolved);
@@ -1760,7 +1801,7 @@
                 sigma = Math.min(200.0, Math.max(0.0, sigma));
                 state.reactorSupersaturation = sigma;
 
-                // sigma >= 150.0% に達した場合、自発核生成により溶解質の 30% を結晶質量へ安全に析出
+                // sigma >= 150.0% に達した場合、自発核生成により溶解質の 30% を結晶質量へ安全に析出 (上限到達時は溶質を破壊せず停止)
                 while (state.reactorSupersaturation >= 150.0 && state.reactorDissolvedSolute > 0) {
                     const autoConvertAmount = state.reactorDissolvedSolute * 0.30;
                     if (autoConvertAmount <= 0.0001) break;
@@ -1775,8 +1816,10 @@
                         deposited = autoConvertAmount;
                         state.crystalMass.goethite = (state.crystalMass.goethite || 0) + deposited;
                     }
+                    if (deposited <= 0.0001) break;
                     summary.massGained += deposited;
-                    state.reactorDissolvedSolute = Math.max(0, state.reactorDissolvedSolute - autoConvertAmount);
+                    const consumedSolute = Math.min(autoConvertAmount, deposited);
+                    state.reactorDissolvedSolute = Math.max(0, state.reactorDissolvedSolute - consumedSolute);
 
                     sigma = (state.reactorDissolvedSolute / threshold) * 100.0;
                     sigma = Math.min(200.0, Math.max(0.0, sigma));

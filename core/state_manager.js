@@ -4,7 +4,7 @@
  */
 
 (function(window) {
-    const CURRENT_VERSION = "0.1.6.17";
+    const CURRENT_VERSION = "0.1.6.18";
     const SAVE_KEY = 'sabitaro-save-v010'; // 互換性のため一旦既存のキーを使用
 
     // セーブデータ署名用 Salt
@@ -286,6 +286,18 @@
         deepRestore: (obj) => {
             for (let k in obj) {
                 let val = obj[k];
+                // historyLog は { prestige, infinity, eternity, crystallization } の履歴オブジェクトであり Decimal ではない
+                if (k === 'historyLog') {
+                    if (val && typeof val === 'object' && !(val instanceof Decimal)) {
+                        stateManager.deepRestore(val);
+                    }
+                    continue;
+                }
+                // trialRawPointsLog が null のときは未初期化状態として null のまま保持する
+                if (k === 'trialRawPointsLog' && val === null) {
+                    obj[k] = null;
+                    continue;
+                }
                 const isDecimalKey = k.endsWith('Log') || ['countLog', 'tickCostLog', 'pointsLog', 'prestigePointsLog', 'infinityPointsLog', 'eternityPointsLog', 'sacrificeMultiplierLog'].includes(k);
                 
                 if (isDecimalKey) {
@@ -636,7 +648,9 @@
                     return false;
                 }
                 loaded.version = CURRENT_VERSION; // 常に最新バージョンに更新
-                Object.assign(window.state, loaded);
+                // 前セッションの残骸がリークしないよう、initialState ベースで window.state を完全置換
+                Object.keys(window.state).forEach(k => { delete window.state[k]; });
+                Object.assign(window.state, initialState, loaded);
                 window.state.debugMode = false;
                 window.state.debugWindowVisible = false;
                 

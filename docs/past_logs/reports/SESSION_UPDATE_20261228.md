@@ -197,3 +197,24 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
 - **回帰テスト**: 全 21/21 スイート PASS（`test_v01612_idle_and_ct_caps.js` 26/26 PASS）。
 - **`debug.timeWarp()` の連続放置サブステップ化** (`core/debug_manager.js`):
   - オートクランチが発生しない連続放置中（`crunchesInProbe === 0`）に `produce()` をスキップしてIPのみ加算していた問題を解消し、サブステップで `stepOnce()` を実走するよう修正（実放置・倍速とT8→T1次元連鎖・滑らかソフトキャップ・パッシブIP/PPが完全一致）。
+
+---
+
+## v0.1.6.18 (2026-12-28) — 初見＋古参セーブ移行 独立監査フル改修（Critical 3 / High 9 / Medium 7）
+
+- **Critical 3件の完全解消**:
+  1. **CT2/CT3/CT4 結晶化直後ソフトロック解消** (`ui/ui_templates.js`): `infinityCount === 0` でも試練中に購入可能な上位次元を表示し、凍結次元ボタンは `disabled` + `❄️ 試練凍結` 表記へ統一。
+  2. **結晶質量上限到達時の溶質・粗結晶サイレント消滅防止** (`logic/crystallization_logic.js`, `logic/calc_logic.js`): ライブ／オフライン双方の自発核生成で実析出量 `deposited > 0` の分だけ溶質を消費し、オフライン溶解も `maxSolute` 空き枠で制限。
+  3. **`deepRestore` の `historyLog` 破壊＆`trialRawPointsLog: null` 誤変換修正** (`core/state_manager.js`, `core/state_migrations.js`): `historyLog` を `Decimal` 変換対象から除外し、`trialRawPointsLog: null` を保持。破損済み `historyLog` の自動修復も追加。
+- **High ロジック・移行安全性（4件）**:
+  - **古参 `e10,000` 結晶化前セーブの `getInfGainLog()` 暴走抑制** (`logic/calc_logic.js`): `R <= 924.75` は100%維持しつつ、超過分へべき乗ソフトキャップを適用（`e295 IP` → `e31.6 IP`）。
+  - **CT中のオートクランチ一時停止** (`logic/autobuyer_logic.js`): `!state.activeCrystalTrial` ガードを追加し `e308` 無限ループを防止。
+  - **CM1/2/3/5/7 獲得周の1周遅延解消** (`logic/crystallization_logic.js`): `applyCrystallizationReset` でカウント加算直後に `checkCrystalMilestones()` を実行。
+  - **`importSave` の前セッションリーク防止＆`crystalMassCap` デフォルト `200.0` 統一** (`core/state_manager.js`, `core/state_migrations.js`)、`startTrial`/`exitTrial` のIM適用順序・環境復元。
+- **High / Medium UI・誘導・ガイド整合性**:
+  - **結晶研磨粉末のギャラリー消費ボタン実装** (`logic/crystallization_logic.js`, `ui/ui_crystallization.js`): `Action.polishSculptureWithPowder(id)` と `✨ 粉末研磨 (+100%XP)` ボタンを追加し、ガイド・ヘルプ14へパッシブ補正と併せて明記。
+  - **CT進行バーの常時更新** (`ui/ui_manager.js`)、**`getNextGoalInfo` のCT最優先・`pre_cnt_250`順序・BI案内・CM `trialReq` 99%上限** (`logic/calc_logic.js`, `data/database.js`)。
+  - **Study 3 / Study 83 のリアクター HTML スライダー可動域動的拡張**、**熱トポタキシ警告バナーの `topotaxyEnabled` 連動**、**CP獲得量表示の `Math.floor()` 統一**、**IC3/IC4 Lv.6〜8 報酬文言修正**、**CTカード `最大結晶質量Cap` 修正**、**OR前提研究エラー判定修正**、**`bi_rust_upg_1..4` のBC後常時表示**、**相別上限配分ボタン（100%/50%/34%）表記統一**。
+- **新規回帰テスト**: `scratch/test_v01618_audit_remediation.js`（18/18 PASS）を `scratch/run_all_tests.js` へ登録し、全 **22/22 スイート PASS** を確認。
+- **キャッシュバスト・バージョン更新**: `0.1.6.18` / `?v=20261228o`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
+- **バックアップ**: `back_ups/20261228_v01618_full_audit_fixes/`
