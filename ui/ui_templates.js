@@ -456,6 +456,9 @@
             if (this.elements.bgmVolumeValue && state.settings) {
                 this.elements.bgmVolumeValue.textContent = state.settings.bgmVolumePercent + "%";
             }
+            if (typeof this.updateBGMPlayerUI === 'function') {
+                this.updateBGMPlayerUI();
+            }
 
             const soundOn = !!(state.settings && state.settings.soundEnabled);
             if (this.elements.toggleSoundBtn) {
@@ -784,6 +787,36 @@
             }
             if (currentTab === 'eternal-tab') {
                 GAME_DATA.eternityUpgrades.forEach(u => { const b = document.getElementById(`et-buy-${u.id}`); if (b) { const bought = state.eternalUpgrades.includes(u.id); const costLog = gameLogic.getUpgradeCostLog(u, 'et'); b.disabled = bought || decLt(state.eternityPointsLog, costLog); b.textContent = bought ? '済' : `購入: ${formatLog(costLog, notation)} EP`; } });
+            }
+        },
+
+        updateBGMPlayerUI: function() {
+            const nowPlayingEl = (this.elements && this.elements.bgmNowPlaying) || document.getElementById('bgm-now-playing');
+            const selectEl = (this.elements && this.elements.bgmSelect) || document.getElementById('bgm-select');
+            const bgmOn = !!(window.state && window.state.settings && window.state.settings.bgmEnabled);
+            const sm = window.SoundManager;
+            const currentSong = sm ? sm.currentSongName : '';
+            const isPlaying = bgmOn && !!currentSong && (
+                (sm && sm.isSynthPlaying) ||
+                (sm && sm.bgmAudio && !sm.bgmAudio.paused) ||
+                bgmOn
+            );
+
+            if (nowPlayingEl) {
+                if (bgmOn && currentSong && sm && typeof sm.getSongDisplayName === 'function') {
+                    nowPlayingEl.textContent = `♪ ${sm.getSongDisplayName(currentSong)}`;
+                } else if (bgmOn && isPlaying) {
+                    nowPlayingEl.textContent = '♪ 再生待機中';
+                } else {
+                    nowPlayingEl.textContent = '♪ 停止中';
+                }
+            }
+
+            if (selectEl && document.activeElement !== selectEl) {
+                if (bgmOn && currentSong && selectEl.value !== currentSong) {
+                    const hasOpt = Array.prototype.some.call(selectEl.options || [], o => o.value === currentSong);
+                    if (hasOpt) selectEl.value = currentSong;
+                }
             }
         }
     };

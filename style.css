@@ -4606,12 +4606,133 @@ body.ui-mode-mobile #toggle-hold-confirm-btn {
     justify-content: center;
 }
 
+/* --- BGM Player Controls (Options Tab) --- */
+.bgm-player-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    margin-top: -4px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.bgm-now-playing {
+    font-size: 0.78rem;
+    color: var(--color-infinity, #7fd8ff);
+    flex: 1 1 170px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bgm-player-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex: 1 1 220px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#bgm-select,
+.bgm-select {
+    background: rgba(0, 0, 0, 0.38);
+    color: var(--text-main, #eee);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    min-height: 36px;
+    flex: 1 1 150px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#bgm-next-btn,
+.bgm-next-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    min-height: 36px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    border-radius: 6px;
+    background: rgba(127, 216, 255, 0.14);
+    border: 1px solid rgba(127, 216, 255, 0.35);
+    color: var(--text-main, #fff);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#bgm-next-btn:hover {
+    background: rgba(127, 216, 255, 0.26);
+    border-color: rgba(127, 216, 255, 0.65);
+}
+
+body.ui-mode-mobile #bgm-select,
+body.ui-mode-mobile #bgm-next-btn {
+    min-height: 44px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+body.ui-mode-mobile .bgm-player-row {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+body.ui-mode-mobile .bgm-player-controls {
+    width: 100%;
+    justify-content: stretch;
+}
+
+body.ui-mode-mobile #bgm-select,
+body.ui-mode-mobile #bgm-next-btn {
+    width: 100%;
+    flex: 1 1 100%;
+}
+
 @media (max-width: 600px) {
     .option-touch-toggle,
     #toggle-reset-transform-btn,
     #toggle-hold-confirm-btn {
         min-height: 44px;
         justify-content: center;
+    }
+
+    .bgm-player-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bgm-player-controls {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    #bgm-select,
+    #bgm-next-btn {
+        min-height: 44px;
+        width: 100%;
+        flex: 1 1 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .news-article-modal-card {

@@ -941,6 +941,27 @@
                         <input type="range" id="bgm-volume-slider" min="0" max="100" value="50" style="flex: 1; accent-color: var(--color-infinity);">
                         <span id="bgm-volume-value" style="font-size: 0.8rem; min-width: 35px; text-align: right;">50%</span>
                     </div>
+                    <div id="bgm-player-row" class="bgm-player-row">
+                        <span id="bgm-now-playing" class="bgm-now-playing">♪ 停止中</span>
+                        <div class="bgm-player-controls">
+                            <select id="bgm-select" class="bgm-select" aria-label="BGMトラック選択">
+                                <option value="">🎲 ランダム再生</option>
+                                <option value="Midnight_Keys.mp3">Midnight Keys</option>
+                                <option value="Momentum_Unbound.mp3">Momentum Unbound</option>
+                                <option value="Morning_Ascent.mp3">Morning Ascent</option>
+                                <option value="Skybound_Meadow.mp3">Skybound Meadow</option>
+                                <option value="The_Glass_Orchard.mp3">The Glass Orchard</option>
+                                <option value="idle_1.mp3">Idle Ambient I</option>
+                                <option value="idle_2.mp3">Idle Ambient II</option>
+                                <option value="synth:Crystal_Lattice">結晶格子の残響 (Crystal Lattice)</option>
+                                <option value="synth:Rust_Horizon">錆色の地平線 (Rust Horizon)</option>
+                                <option value="synth:Hyper_Dimension">超次元ドライブ (Hyper Dimension)</option>
+                                <option value="synth:Amber_Workshop">琥珀の工房 (Amber Workshop)</option>
+                                <option value="synth:Cosmic_Corrosion">星間腐食 (Cosmic Corrosion)</option>
+                            </select>
+                            <button id="bgm-next-btn" class="modern-btn bgm-next-btn" type="button">⏭ 次の曲へ</button>
+                        </div>
+                    </div>
 
                     <!-- 効果音設定 (条件付き表示) -->
                     <div id="sound-settings-row" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-bottom: 10px;">

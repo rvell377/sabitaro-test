@@ -245,6 +245,10 @@ window.currentTab = "dimensions";
                     bgmVolumeRow: getEl('bgm-volume-row'),
                     bgmVolumeSlider: getEl('bgm-volume-slider'),
                     bgmVolumeValue: getEl('bgm-volume-value'),
+                    bgmPlayerRow: getEl('bgm-player-row'),
+                    bgmNowPlaying: getEl('bgm-now-playing'),
+                    bgmSelect: getEl('bgm-select'),
+                    bgmNextBtn: getEl('bgm-next-btn'),
                     toggleSoundBtn: getEl('toggle-sound-btn'),
                     soundSettingsRow: getEl('sound-settings-row'),
                     seVolumeRow: getEl('se-volume-row'),
@@ -2803,6 +2807,46 @@ window.currentTab = "dimensions";
 
             addEv(this.elements.bgmVolumeSlider, 'change', (e) => {
                 // 値は input イベント側で即時同期されているため、ここではセーブ処理のみを実行します
+                saveGame();
+            });
+
+            addEv(this.elements.bgmNextBtn, 'click', () => {
+                if (window.state && window.state.settings) {
+                    if (!window.state.settings.bgmEnabled) {
+                        window.state.settings.bgmEnabled = true;
+                    }
+                }
+                if (window.SoundManager) {
+                    if (window.state && window.state.settings && window.state.settings.soundEnabled) {
+                        SoundManager.play('click');
+                    }
+                    SoundManager.playNextBGM();
+                }
+                if (typeof this.updateBGMPlayerUI === 'function') {
+                    this.updateBGMPlayerUI();
+                }
+                this.update(true);
+                saveGame();
+            });
+
+            addEv(this.elements.bgmSelect, 'change', (e) => {
+                const val = e.target ? e.target.value : '';
+                if (window.state && window.state.settings) {
+                    if (!window.state.settings.bgmEnabled) {
+                        window.state.settings.bgmEnabled = true;
+                    }
+                }
+                if (window.SoundManager) {
+                    if (val) {
+                        SoundManager.playSpecificBGM(val);
+                    } else {
+                        SoundManager.playNextBGM();
+                    }
+                }
+                if (typeof this.updateBGMPlayerUI === 'function') {
+                    this.updateBGMPlayerUI();
+                }
+                this.update(true);
                 saveGame();
             });
 
