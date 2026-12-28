@@ -149,7 +149,10 @@
         updateAutobuyerUI: function(force = false) {
             if (!this.elements || !this.elements.autobuyerList) return;
             const rawAutoClickRate = (window.Calc && typeof Calc.getRawAutoClickRate === 'function') ? Calc.getRawAutoClickRate() : 0;
-            const currentHash = JSON.stringify(state.autobuyers) + "|" + JSON.stringify(state.challengeLevels) + "|" + state.eternalUpgrades.length + "|" + (state.infinityUpgrades ? state.infinityUpgrades.length : 0) + "|" + (state.isInfinityBroken ? 1 : 0) + "|" + (state.debugMode ? 1 : 0) + "|" + rawAutoClickRate.toFixed(2);
+            const isPostBCFlag = (window.gameLogic && typeof gameLogic.isPostBC === 'function' && gameLogic.isPostBC()) ? 1 : 0;
+            const imLen = state.infinityMilestones ? state.infinityMilestones.length : 0;
+            const cmLen = state.crystalMilestones ? state.crystalMilestones.length : 0;
+            const currentHash = JSON.stringify(state.autobuyers) + "|" + JSON.stringify(state.challengeLevels) + "|" + state.eternalUpgrades.length + "|" + (state.infinityUpgrades ? state.infinityUpgrades.length : 0) + "|" + imLen + "|" + cmLen + "|" + isPostBCFlag + "|" + (state.isInfinityBroken ? 1 : 0) + "|" + (state.debugMode ? 1 : 0) + "|" + rawAutoClickRate.toFixed(2);
             if (!force && currentHash === lastAutobuyerHash) return;
             lastAutobuyerHash = currentHash;
 

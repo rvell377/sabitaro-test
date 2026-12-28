@@ -72,6 +72,7 @@
             const aerSlider = (this.elements && this.elements.reactorAerationSlider) || document.getElementById('reactor-aeration-slider');
             const aerValEl = (this.elements && this.elements.reactorAerationVal) || document.getElementById('reactor-aeration-val');
             if (aerSlider) {
+                aerSlider.disabled = !isCrystActive;
                 aerSlider.value = aer;
                 if (aer > 15) {
                     aerSlider.classList.add('oxidizing');
@@ -2467,6 +2468,7 @@
             const resonanceContainer = document.getElementById('resonance-mode-container');
             if (resonanceContainer) {
                 addEv(resonanceContainer, 'click', (e) => {
+                    if (!isReactorReady()) return;
                     const btn = e.target.closest('.resonance-mode-btn');
                     if (!btn) return;
                     const mode = btn.getAttribute('data-mode');
@@ -2486,6 +2488,7 @@
             const surgeBtn = document.getElementById('btn-trigger-surge');
             if (surgeBtn) {
                 addEv(surgeBtn, 'click', () => {
+                    if (!isReactorReady()) return;
                     if (window.Action && typeof Action.triggerCrystalSurge === 'function') {
                         const res = Action.triggerCrystalSurge();
                         if (res && res.success) {
@@ -2510,6 +2513,7 @@
             const ventBtn = (this.elements && this.elements.reactorVentBtn) || document.getElementById('reactor-vent-btn');
             if (ventBtn) {
                 addEv(ventBtn, 'click', () => {
+                    if (!isReactorReady()) return;
                     if (window.Action && typeof Action.ventReactorPressure === 'function') {
                         const res = Action.ventReactorPressure();
                         if (res && res.success) {
@@ -2534,6 +2538,7 @@
             const ripeningToggleBtn = (this.elements && this.elements.reactorRipeningToggleBtn) || document.getElementById('reactor-ripening-toggle-btn');
             if (ripeningToggleBtn) {
                 addEv(ripeningToggleBtn, 'click', () => {
+                    if (!isReactorReady()) return;
                     if (window.Action && typeof Action.toggleReactorRipening === 'function') {
                         const newState = Action.toggleReactorRipening();
                         if (window.SoundManager && typeof SoundManager.play === 'function') {
@@ -2556,6 +2561,7 @@
             const seedImprintBtn = (this.elements && this.elements.reactorSeedImprintBtn) || document.getElementById('reactor-seed-imprint-btn');
             if (seedImprintBtn) {
                 addEv(seedImprintBtn, 'click', () => {
+                    if (!isReactorReady()) return;
                     if (window.Action && typeof Action.imprintSeedBedrock === 'function') {
                         const res = Action.imprintSeedBedrock();
                         if (res && res.success) {

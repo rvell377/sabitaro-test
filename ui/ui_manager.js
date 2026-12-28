@@ -1812,7 +1812,17 @@ window.currentTab = "dimensions";
                 </div>
             `;
 
-            this.elements.dashboardSlot.innerHTML = html + goalHtml;
+            const finalDashHtml = html + goalHtml;
+            let dashLiveSelected = false;
+            if (typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+                const sel = window.getSelection();
+                if (sel && !sel.isCollapsed && ((sel.anchorNode && this.elements.dashboardSlot.contains(sel.anchorNode)) || (sel.focusNode && this.elements.dashboardSlot.contains(sel.focusNode)))) {
+                    dashLiveSelected = true;
+                }
+            }
+            if (!dashLiveSelected && this.elements.dashboardSlot.innerHTML !== finalDashHtml) {
+                this.elements.dashboardSlot.innerHTML = finalDashHtml;
+            }
         },
 
         updateHistoryUI: function() {
