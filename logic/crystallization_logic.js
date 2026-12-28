@@ -412,6 +412,8 @@
 
         isRipeningActive: function() {
             if (typeof state === 'undefined' || !state || !state.reactorRipeningActive) return false;
+            const akaMass = (state.crystalMass && state.crystalMass.akaganeite) || 0;
+            if (akaMass <= 0.001) return false;
             let temp = (state.reactorSettings && state.reactorSettings.temperature !== undefined) ? state.reactorSettings.temperature : 20;
             if (state.activeCrystalTrial === 1) temp = 0;
             return temp >= 60 && temp <= 80;
@@ -587,7 +589,12 @@
                             maxFit = fitM;
                             bestPhase = 'magnetite';
                         }
-                        state.crystalMass[bestPhase] = (state.crystalMass[bestPhase] || 0.0) + converted;
+                        const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 200.0;
+                        const curTotal = (state.crystalMass.goethite || 0) + (state.crystalMass.hematite || 0) + (state.crystalMass.magnetite || 0) + (state.crystalMass.akaganeite || 0);
+                        const addMass = Math.min(converted, Math.max(0, cap - curTotal));
+                        if (addMass > 0) {
+                            state.crystalMass[bestPhase] = (state.crystalMass[bestPhase] || 0.0) + addMass;
+                        }
                         state.reactorEverRipened = true;
                     }
                 }
@@ -637,7 +644,7 @@
                 const mM = (state.crystalMass && state.crystalMass.magnetite) || 0;
                 const mA = (state.crystalMass && state.crystalMass.akaganeite) || 0;
                 const totalMass = mG + mH + mM + mA;
-                const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
+                const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 200.0;
                 const remainingCap = Math.max(0, cap - totalMass);
                 let hasAutoSurgeRoom = false;
                 if (remainingCap > 0) {
@@ -739,11 +746,15 @@
             const mMagnetite = state.crystalMass.magnetite || 0;
             const totalMass = mGoethite + mHematite + mMagnetite + akaganeiteMass;
 
-            const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
+            const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 200.0;
             const remainingCap = Math.max(0, cap - totalMass);
             if (remainingCap <= 0) {
                 return 0;
             }
+
+            // 酸性・好気環境下 (fitAkaganeite > 0.05) では自発核生成からもアカガネイトが副生する
+            const fitAkaganeite = Calc.getCrystalFitness('akaganeite', calcTemp, calcHum, calcPh, calcAer);
+            let shareAkaganeite = (fitAkaganeite > 0.05) ? (autoConvertAmount * Math.min(0.35, fitAkaganeite * 0.20)) : 0;
 
             const capG = cap * (Calc.getPhaseCapRatio('goethite') / 100);
             const capH = cap * (Calc.getPhaseCapRatio('hematite') / 100);
@@ -751,13 +762,14 @@
             shareGoethite = Math.min(shareGoethite, Math.max(0, capG - mGoethite));
             shareHematite = Math.min(shareHematite, Math.max(0, capH - mHematite));
             shareMagnetite = Math.min(shareMagnetite, Math.max(0, capM - mMagnetite));
-            dC = shareGoethite + shareHematite + shareMagnetite;
+            dC = shareGoethite + shareHematite + shareMagnetite + shareAkaganeite;
 
             if (dC > remainingCap) {
                 const scale = remainingCap / dC;
                 shareGoethite *= scale;
                 shareHematite *= scale;
                 shareMagnetite *= scale;
+                shareAkaganeite *= scale;
                 dC = remainingCap;
             }
 
@@ -765,6 +777,9 @@
                 state.crystalMass.goethite = mGoethite + shareGoethite;
                 state.crystalMass.hematite = mHematite + shareHematite;
                 state.crystalMass.magnetite = mMagnetite + shareMagnetite;
+                if (shareAkaganeite > 0) {
+                    state.crystalMass.akaganeite = akaganeiteMass + shareAkaganeite;
+                }
             }
             return dC;
         }
@@ -1504,11 +1519,15 @@
             const mMagnetite = state.crystalMass.magnetite || 0;
             const totalMass = mGoethite + mHematite + mMagnetite + akaganeiteMass;
 
-            const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
+            const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 200.0;
             const remainingCap = Math.max(0, cap - totalMass);
             if (remainingCap <= 0) {
                 return false;
             }
+
+            // 酸性・好気環境下 (fitAkaganeite > 0.05) では結晶サージからもアカガネイトが副生する
+            const fitAkaganeite = Calc.getCrystalFitness('akaganeite', calcTemp, calcHum, calcPh, calcAer);
+            let shareAkaganeite = (fitAkaganeite > 0.05) ? (totalSurgeMass * Math.min(0.35, fitAkaganeite * 0.20)) : 0;
 
             const capG = cap * (Calc.getPhaseCapRatio('goethite') / 100);
             const capH = cap * (Calc.getPhaseCapRatio('hematite') / 100);
@@ -1516,7 +1535,7 @@
             shareGoethite = Math.min(shareGoethite, Math.max(0, capG - mGoethite));
             shareHematite = Math.min(shareHematite, Math.max(0, capH - mHematite));
             shareMagnetite = Math.min(shareMagnetite, Math.max(0, capM - mMagnetite));
-            dC = shareGoethite + shareHematite + shareMagnetite;
+            dC = shareGoethite + shareHematite + shareMagnetite + shareAkaganeite;
             if (dC <= 0) {
                 return false;
             }
@@ -1527,6 +1546,7 @@
                 shareGoethite *= scale;
                 shareHematite *= scale;
                 shareMagnetite *= scale;
+                shareAkaganeite *= scale;
                 dC = remainingCap;
             }
 
@@ -1534,6 +1554,9 @@
                 state.crystalMass.goethite = mGoethite + shareGoethite;
                 state.crystalMass.hematite = mHematite + shareHematite;
                 state.crystalMass.magnetite = mMagnetite + shareMagnetite;
+                if (shareAkaganeite > 0) {
+                    state.crystalMass.akaganeite = akaganeiteMass + shareAkaganeite;
+                }
                 surgedMass = dC;
             }
 
@@ -1895,18 +1918,16 @@
                     let dC = shareGoethite + shareHematite + shareMagnetite;
 
                     // Akaganeite impurity generation in acidic conditions (suppressed by 80% under N2 deaeration <= -50)
+                    // 粗結晶が溶け切った後も自然析出 (passiveRate) から緩やかに生成し、総容量上限 remainingCap を遵守する
                     let fitAkaganeite = Calc.getCrystalFitness('akaganeite', calcTemp, calcHum, calcPh, calcAer);
-                    if (fitAkaganeite > 0.005) {
-                        const dAkaganeite = Math.min(state.rawCrystallon * 0.02, (baseRate * 0.04) * fitAkaganeite);
-                        state.crystalMass.akaganeite = (state.crystalMass.akaganeite || 0) + dAkaganeite;
-                    }
+                    let dAkaganeite = (fitAkaganeite > 0.05) ? ((baseRate * 0.15) * fitAkaganeite) : 0;
 
                     const mGoethite = (state.crystalMass && state.crystalMass.goethite) || 0;
                     const mHematite = (state.crystalMass && state.crystalMass.hematite) || 0;
                     const mMagnetite = (state.crystalMass && state.crystalMass.magnetite) || 0;
                     const totalMass = mGoethite + mHematite + mMagnetite + akaganeiteMass;
 
-                    const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
+                    const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 200.0;
                     const remainingCap = Math.max(0, cap - totalMass);
 
                     const capG = cap * (Calc.getPhaseCapRatio('goethite') / 100);
@@ -1915,13 +1936,14 @@
                     shareGoethite = Math.min(shareGoethite, Math.max(0, capG - mGoethite));
                     shareHematite = Math.min(shareHematite, Math.max(0, capH - mHematite));
                     shareMagnetite = Math.min(shareMagnetite, Math.max(0, capM - mMagnetite));
-                    dC = shareGoethite + shareHematite + shareMagnetite;
+                    dC = shareGoethite + shareHematite + shareMagnetite + dAkaganeite;
 
                     if (dC > remainingCap) {
                         const scale = remainingCap / dC;
                         shareGoethite *= scale;
                         shareHematite *= scale;
                         shareMagnetite *= scale;
+                        dAkaganeite *= scale;
                         dC = remainingCap;
                     }
 
@@ -1929,6 +1951,9 @@
                         state.crystalMass.goethite = mGoethite + shareGoethite;
                         state.crystalMass.hematite = mHematite + shareHematite;
                         state.crystalMass.magnetite = mMagnetite + shareMagnetite;
+                        if (dAkaganeite > 0) {
+                            state.crystalMass.akaganeite = akaganeiteMass + dAkaganeite;
+                        }
 
                         const rawUsed = Math.min(state.rawCrystallon, rawRate);
                         state.rawCrystallon = Math.max(0, state.rawCrystallon - rawUsed);
@@ -1986,6 +2011,13 @@
                     state.trialLevels[trial.id] = 1;
                     state.activeCrystalTrial = null;
                     state.trialRawPointsLog = null;
+                    // 試練突入前に退避していたリアクター環境設定を復元
+                    if (state.trialSavedReactorSettings && state.reactorSettings) {
+                        if (state.trialSavedReactorSettings.temperature !== undefined) state.reactorSettings.temperature = state.trialSavedReactorSettings.temperature;
+                        if (state.trialSavedReactorSettings.ph !== undefined) state.reactorSettings.ph = state.trialSavedReactorSettings.ph;
+                        if (state.trialSavedReactorSettings.humidity !== undefined) state.reactorSettings.humidity = state.trialSavedReactorSettings.humidity;
+                        state.trialSavedReactorSettings = null;
+                    }
                     if (window.uiManager?.showToast) {
                         window.uiManager.showToast({
                             name: `${trial.name} クリア！`,

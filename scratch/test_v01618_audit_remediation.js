@@ -268,6 +268,37 @@ assert(state.infinityCount === 51 && state.dimensions[0].bought > 0, `v0.1.6.19:
 const mainSrc = fs.readFileSync(path.join(rootDir, 'main.js'), 'utf8');
 assert(mainSrc.includes('}, 50);') && mainSrc.includes('uiUpdateAccumulator >= 0.095'), 'v0.1.6.19: main.js runs 50ms (20Hz) logic loop with 100ms UI throttle');
 
+// [v0.1.6.20] Ostwald Ripening requires akaganeite > 0 & Akaganeite accumulates in acidic/aerobic surge+growth
+resetState();
+state.crystallizationCount = 2;
+state.reactorSettings.temperature = 70;
+state.reactorRipeningActive = true;
+state.crystalMass.akaganeite = 0;
+assert(Calc.isRipeningActive() === false, 'v0.1.6.20: isRipeningActive() is false when akaganeite === 0');
+state.crystalMass.akaganeite = 5.0;
+assert(Calc.isRipeningActive() === true, 'v0.1.6.20: isRipeningActive() is true when akaganeite > 0 at 70C');
+
+// Akaganeite accumulates in acidic/aerobic Surge and stays 0 in Goethite optimal
+resetState();
+state.crystallizationCount = 2;
+state.crystalMassCap = 200;
+state.crystalMass = { goethite: 0, hematite: 0, magnetite: 0, akaganeite: 0 };
+state.reactorSettings = Object.assign({}, state.reactorSettings, { temperature: 30, humidity: 90, ph: 1.5, aeration: 100 });
+state.reactorDissolvedSolute = 15;
+state.reactorSupersaturation = 150;
+Action.triggerCrystalSurge({ silent: true });
+assert(state.crystalMass.akaganeite >= 3.0, `v0.1.6.20: Acidic/aerobic surge generates Akaganeite (${state.crystalMass.akaganeite.toFixed(2)}g)`);
+
+resetState();
+state.crystallizationCount = 2;
+state.crystalMassCap = 200;
+state.crystalMass = { goethite: 0, hematite: 0, magnetite: 0, akaganeite: 0 };
+state.reactorSettings = Object.assign({}, state.reactorSettings, { temperature: 30, humidity: 93, ph: 6.0, aeration: 100 });
+state.reactorDissolvedSolute = 15;
+state.reactorSupersaturation = 150;
+Action.triggerCrystalSurge({ silent: true });
+assert(state.crystalMass.akaganeite === 0, `v0.1.6.20: Optimal Goethite surge produces 0g Akaganeite (got ${state.crystalMass.akaganeite})`);
+
 console.log('========================================================================');
 console.log(`RESULTS: ${passed} / ${passed + failed} PASSED (${((passed / (passed + failed)) * 100).toFixed(1)}%)`);
 console.log('========================================================================');

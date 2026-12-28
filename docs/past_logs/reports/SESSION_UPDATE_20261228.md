@@ -235,3 +235,18 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
 - **キャッシュバスト・バージョン更新**: `0.1.6.19` / `?v=20261228p`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
 - **バックアップ**: `back_ups/20261228_v01619_highspeed_loop/`
 - **回帰テスト**: 全 **22/22 スイート PASS**（`test_v01618_audit_remediation.js` 20/20 PASS、`test_stats_and_news_tracking.js` 12/12 PASS）。
+
+---
+
+## v0.1.6.20 (2026-12-29) — 温浴熟成の稼働条件修正・アカガネイト生成ロジック改修・CTクリア環境復元
+
+- **温浴熟成（Ostwald Ripening）のアカガネイト有無判定 & 上限遵守** (`logic/crystallization_logic.js`, `ui/ui_crystallization.js`):
+  - `Calc.isRipeningActive()` に `akaganeite > 0.001` 条件を追加し、アカガネイト `0g` 時の誤稼働表示を解消。
+  - UI に「⏸️ 待機中 (アカガネイトなし)」表示を追加し、熟成転移の加算も `crystalMassCap` 上限を遵守するようガード。
+- **アカガネイト生成ロジック改修** (`logic/crystallization_logic.js`):
+  - 通常成長（`tickCrystallization`）で `rawCrystallon === 0` でも自然析出から発生し `remainingCap` を遵守するよう修正。
+  - 自発核生成（`depositSpontaneousNucleationMass`）および結晶サージ（`triggerCrystalSurge`）でも、酸性・好気環境（`fitAkaganeite > 0.05`）時のみ析出量の一部（最大35%、窒素脱気で80%抑制）がアカガネイトとして副生するよう追加（通常の針・板・八の最適環境では `0g` 維持）。
+- **CTクリア時のリアクター環境復元 & `crystalMassCap` フォールバック `200.0` 統一** (`logic/crystallization_logic.js`, `ui/ui_crystallization.js`)。
+- **キャッシュバスト・バージョン更新**: `0.1.6.20` / `?v=20261228q`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
+- **バックアップ**: `back_ups/20261229_v01620_ripening_akaganeite/`
+- **回帰テスト**: 全 **22/22 スイート PASS**（`test_v01618_audit_remediation.js` 24/24 PASS）。

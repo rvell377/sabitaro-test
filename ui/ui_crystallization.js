@@ -338,7 +338,7 @@
                 const totalMassForSurge = (typeof Calc !== 'undefined' && typeof Calc.getTotalCrystalMass === 'function')
                     ? Calc.getTotalCrystalMass()
                     : ((state.crystalMass ? ((state.crystalMass.goethite || 0) + (state.crystalMass.hematite || 0) + (state.crystalMass.magnetite || 0) + (state.crystalMass.akaganeite || 0)) : 0));
-                const capForSurge = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
+                const capForSurge = state.crystalMassCap !== undefined ? state.crystalMassCap : 200.0;
                 const remainingCapForSurge = Math.max(0, capForSurge - totalMassForSurge);
 
                 if (remainingCapForSurge <= 0) {
@@ -526,7 +526,8 @@
                     ripeningText.textContent = '✨ 温浴熟成稼働中';
                 } else {
                     ripeningBadge.className = 'ripening-status-badge standby';
-                    ripeningText.textContent = '⏸️ 待機中 (温度不適合)';
+                    const hasAkaForRipening = ((state.crystalMass && state.crystalMass.akaganeite) || 0) > 0.001;
+                    ripeningText.textContent = !hasAkaForRipening ? '⏸️ 待機中 (アカガネイトなし)' : '⏸️ 待機中 (温度不適合)';
                 }
             }
 
