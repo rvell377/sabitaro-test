@@ -138,7 +138,7 @@
                     }
                 }
             }
-            const canAutoInfUpg = state.isInfinityBroken || (state.totalCrystallizationCount || 0) > 0 || state.debugMode;
+            const canAutoInfUpg = !!state.isInfinityBroken || (state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_7'));
             if (canAutoInfUpg && state.autobuyers.infUpgrades === true && window.GAME_DATA && Array.isArray(GAME_DATA.infinityUpgrades)) {
                 GAME_DATA.infinityUpgrades.forEach(u => {
                     if (!state.infinityUpgrades.includes(u.id)) {

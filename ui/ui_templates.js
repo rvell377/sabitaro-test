@@ -199,17 +199,17 @@
             `;
             this.elements.autobuyerList.appendChild(bulkBar);
 
-            // 自動クリック (彫刻 / 永久強化 / デバッグ)
-            const autoClickUnlocked = rawAutoClickRate > 0 || !!state.debugMode;
-            const autoClickRateLabel = rawAutoClickRate > 0 ? `${rawAutoClickRate.toFixed(1)}回/s` : '待機中';
+            // 自動クリック (彫刻 / 永久強化で実際に自動クリック源を持つ時のみ表示)
+            const autoClickUnlocked = rawAutoClickRate > 0;
+            const autoClickRateLabel = `${rawAutoClickRate.toFixed(1)}回/s`;
             addBuyer('autoClick', '自動クリック', autoClickUnlocked, autoClickRateLabel, '', '', '🖱️ 自動クリック (Auto-Click)');
 
-            // 通常強化 自動購入 (inf_auto_upg / IM10 / デバッグ)
-            const normalUpgAutoUnlocked = (state.infinityUpgrades && state.infinityUpgrades.includes('inf_auto_upg')) || (state.infinityMilestones && state.infinityMilestones.includes('inf_mile_10')) || !!state.debugMode;
+            // 通常強化 自動購入 (inf_auto_upg 所持時のみ表示)
+            const normalUpgAutoUnlocked = Boolean(state.infinityUpgrades && state.infinityUpgrades.includes('inf_auto_upg'));
             addBuyer('normalUpgrades', '通常強化', normalUpgAutoUnlocked, 'INSTANT', '', '', '✨ 通常強化 自動購入');
 
-            // ∞強化 自動購入 (BI / 結晶化 / デバッグ)
-            const infUpgAutoUnlocked = !!state.isInfinityBroken || (state.totalCrystallizationCount || 0) > 0 || !!state.debugMode;
+            // ∞強化 自動購入 (限界突破済み または CM7所持時のみ表示)
+            const infUpgAutoUnlocked = Boolean(state.isInfinityBroken || (state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_7')));
             addBuyer('infUpgrades', '∞強化', infUpgAutoUnlocked, 'INSTANT', '', '', '♾️ ∞強化 自動購入');
 
             // 次元の自動購入モード一括制御バー（いずれかの次元オートバイヤーが解禁されている場合）
@@ -377,6 +377,16 @@
                 `;
             }
             addBuyer('sacrifice', '次元供犠', sacrificeUnlocked, sacrificeUnlocked ? "SMART" : "", sacrificeSettingsHtml);
+
+            // 解禁済みオートバイヤーが0個の時は一括バーを隠し、案内カードを表示
+            if (unlockedKeys.length === 0) {
+                bulkBar.style.display = 'none';
+                const emptyCard = document.createElement('div');
+                emptyCard.className = 'upgrade-card';
+                emptyCard.style.cssText = 'padding: 16px; text-align: center; color: var(--text-dim); font-size: 0.82rem;';
+                emptyCard.textContent = '現在利用可能な自動購入機はありません（無限挑戦のクリアや強化購入で解禁されます）';
+                this.elements.autobuyerList.appendChild(emptyCard);
+            }
 
             // 一括ON/OFFボタンのイベント接続
             const allOnBtn = document.getElementById('auto-all-on-btn');

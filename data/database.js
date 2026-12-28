@@ -38,21 +38,21 @@ window.GAME_DATA = {
             goalCrystCount: 1,
             goalMass: 10,
             name: '初晶の記憶',
-            desc: '転生（Prestige）の獲得PPの 10%/秒 を自動獲得'
+            desc: '転生（Prestige）の獲得PPの 10%/秒 を自動獲得 ＆ 転生マイルストーン主要枠（4PP・20回転生）を保持'
         },
         {
             id: 'cryst_mile_2',
             goalCrystCount: 2,
             goalMass: 50,
             name: '極限加速機',
-            desc: 'オートバイヤーの動作インターバルが 50% 短縮'
+            desc: 'オートバイヤーの動作インターバルが 50% 短縮 ＆ 無限マイルストーン（IM1・3・4・5）を保持'
         },
         {
             id: 'cryst_mile_3',
             goalCrystCount: 3,
             goalMass: 150,
             name: '記憶の恒久定着 I',
-            desc: '結晶化リセット時、通常アップグレードを100%保持'
+            desc: '結晶化リセット時、通常アップグレードを100%保持 ＆ 無限マイルストーン（IM10・自動転生）を保持'
         },
         {
             id: 'cryst_mile_4',
@@ -67,7 +67,7 @@ window.GAME_DATA = {
             goalMass: 1500,
             trialReq: 1,
             name: '無限試練の自動突破 I',
-            desc: '通常無限挑戦（IC Lv.1〜4）を自動一括クリア扱い、IC1〜4ボーナス常時適用（CT1クリア必須）'
+            desc: '通常無限挑戦（IC Lv.1〜4）を自動一括クリア扱い ＆ IM50保持（CT1クリア必須）'
         },
         {
             id: 'cryst_mile_6',

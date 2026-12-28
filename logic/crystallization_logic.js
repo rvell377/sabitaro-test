@@ -420,10 +420,9 @@
 
         simulateReactorTick: function(dt) {
             if (!dt || dt <= 0) return;
-            const isUnlocked = (state.crystallizationCount > 0) ||
-                               (state.pointsLog && typeof Decimal !== 'undefined' && Decimal.gte(state.pointsLog, 924.75)) ||
-                               ((state.rawCrystallon || 0) > 0) ||
-                               ((state.reactorDissolvedSolute || 0) > 0);
+            // 最初の錆の結晶化を実行するまでリアクターを稼働させない（e924.75到達のみでは稼働しない）
+            const isUnlocked = ((state.crystallizationCount || 0) > 0) ||
+                               ((state.totalCrystallizationCount || 0) > 0);
             if (!isUnlocked) return;
 
             // Timer management
@@ -991,9 +990,12 @@
             state.pointsLog = new Decimal(1);
             state.pendingPointsLog = new Decimal(-Infinity);
 
-            // 3. オートバイヤー保持（結晶化経験者）
-            // CM5所持なら IC 1〜4（Lv.5クリア相当）、CM8所持なら IC 5〜8（Lv.8クリア相当）を付与
+            // 3. オートバイヤー設定はプレイヤーのON/OFFを尊重し、リセット時に勝手にONへ書き換えない
+            const hasCM1 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_1');
+            const hasCM2 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_2');
+            const hasCM3 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_3');
             const hasCM5 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_5');
+            const hasCM7 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_7');
             const hasCM8 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_8');
             if (hasCM5) {
                 for (let icId = 1; icId <= 4; icId++) {
@@ -1010,29 +1012,26 @@
                     state.challengesCompleted[icId] = true;
                 }
             }
-            if (!state.autobuyers) state.autobuyers = {};
-            for (let i = 1; i <= 8; i++) {
-                state.autobuyers[`d${i}`] = true;
-            }
-            state.autobuyers.tick = true;
-            state.autobuyers.crunch = true;
-            state.autobuyers.prestige = true;
 
             // CM3: 結晶化リセット時、通常アップグレードを100%保持
-            const hasCM3 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_3');
             if (!hasCM3) {
                 state.upgrades = [];
             }
             // CM7: 結晶化リセット時、無限アップグレードを100%保持
-            const hasCM7 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_7');
             if (!hasCM7) {
                 state.infinityUpgrades = [];
             }
             state.eternalUpgrades = [];
 
-            const keepPrestige = ['pre_pp_4', 'pre_20'];
+            // マイルストーン保持の段階化（CM達成に応じて段階的に保持を解放）
+            const keepPrestige = [];
+            if (hasCM1) keepPrestige.push('pre_pp_4', 'pre_20');
             state.prestigeMilestones = state.prestigeMilestones.filter(id => keepPrestige.includes(id));
-            const keepInfinity = ['inf_mile_1', 'inf_mile_3', 'inf_mile_4', 'inf_mile_5', 'inf_mile_10', 'inf_mile_50'];
+
+            const keepInfinity = [];
+            if (hasCM2) keepInfinity.push('inf_mile_1', 'inf_mile_3', 'inf_mile_4', 'inf_mile_5');
+            if (hasCM3) keepInfinity.push('inf_mile_10');
+            if (hasCM5) keepInfinity.push('inf_mile_50');
             state.infinityMilestones = state.infinityMilestones.filter(id => keepInfinity.includes(id));
 
             state.dimensions.forEach((d, i) => {

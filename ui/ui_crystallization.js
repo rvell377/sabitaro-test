@@ -26,13 +26,17 @@
             if (state.activeCrystalTrial === 3) calcHum = 0;
 
             // 1. Update slider values and text labels to match state.reactorSettings
+            const isCrystActive = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
             if (this.elements.reactorTempSlider) {
                 const isForced = state.activeCrystalTrial === 1;
                 const isBlowout = state.reactorBlowoutPenalty && state.reactorBlowoutPenalty > 0;
-                this.elements.reactorTempSlider.disabled = isForced || isBlowout;
+                this.elements.reactorTempSlider.disabled = !isCrystActive || isForced || isBlowout;
                 this.elements.reactorTempSlider.value = isForced ? 0 : (isBlowout ? 20 : temp);
                 if (this.elements.reactorTempVal) {
-                    if (isBlowout) {
+                    if (!isCrystActive) {
+                        this.elements.reactorTempVal.textContent = `${temp} (初回結晶化で解放)`;
+                        this.elements.reactorTempVal.style.color = "var(--text-dim)";
+                    } else if (isBlowout) {
                         this.elements.reactorTempVal.textContent = `20℃ (急冷中 ${state.reactorBlowoutPenalty.toFixed(1)}s)`;
                         this.elements.reactorTempVal.style.color = "#ff5252";
                     } else if (isForced) {
@@ -47,21 +51,21 @@
 
             if (this.elements.reactorHumSlider) {
                 const isForced = state.activeCrystalTrial === 3;
-                this.elements.reactorHumSlider.disabled = isForced;
+                this.elements.reactorHumSlider.disabled = !isCrystActive || isForced;
                 this.elements.reactorHumSlider.value = isForced ? 0 : hum;
                 if (this.elements.reactorHumVal) {
-                    this.elements.reactorHumVal.textContent = isForced ? "0 (強制固定)" : hum;
-                    this.elements.reactorHumVal.style.color = isForced ? "#e74c3c" : "";
+                    this.elements.reactorHumVal.textContent = !isCrystActive ? `${hum} (未稼働)` : (isForced ? "0 (強制固定)" : hum);
+                    this.elements.reactorHumVal.style.color = !isCrystActive ? "var(--text-dim)" : (isForced ? "#e74c3c" : "");
                 }
             }
 
             if (this.elements.reactorPhSlider) {
                 const isForced = state.activeCrystalTrial === 2;
-                this.elements.reactorPhSlider.disabled = isForced;
+                this.elements.reactorPhSlider.disabled = !isCrystActive || isForced;
                 this.elements.reactorPhSlider.value = isForced ? 1.0 : ph;
                 if (this.elements.reactorPhVal) {
-                    this.elements.reactorPhVal.textContent = isForced ? "1.0 (強制固定)" : ph.toFixed(1);
-                    this.elements.reactorPhVal.style.color = isForced ? "#e74c3c" : "";
+                    this.elements.reactorPhVal.textContent = !isCrystActive ? `${ph.toFixed(1)} (未稼働)` : (isForced ? "1.0 (強制固定)" : ph.toFixed(1));
+                    this.elements.reactorPhVal.style.color = !isCrystActive ? "var(--text-dim)" : (isForced ? "#e74c3c" : "");
                 }
             }
 
@@ -2401,8 +2405,10 @@
                 }
             });
 
-            // Crystallization Reactor Sliders
+            // Crystallization Reactor Sliders (初回結晶化前は環境変更をブロック)
+            const isReactorReady = () => ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
             addEv(this.elements.reactorTempSlider, 'input', (e) => {
+                if (!isReactorReady()) { e.target.value = (state.reactorSettings && state.reactorSettings.temperature) || 20; return; }
                 if (state.reactorBlowoutPenalty && state.reactorBlowoutPenalty > 0) {
                     e.target.value = 20;
                     return;
@@ -2413,12 +2419,14 @@
                 this.update(true);
             });
             addEv(this.elements.reactorHumSlider, 'input', (e) => {
+                if (!isReactorReady()) { e.target.value = (state.reactorSettings && state.reactorSettings.humidity) || 50; return; }
                 const val = parseInt(e.target.value);
                 if (state.reactorSettings) state.reactorSettings.humidity = val;
                 if (this.elements.reactorHumVal) this.elements.reactorHumVal.textContent = val;
                 this.update(true);
             });
             addEv(this.elements.reactorPhSlider, 'input', (e) => {
+                if (!isReactorReady()) { e.target.value = (state.reactorSettings && state.reactorSettings.ph) || 7.0; return; }
                 const val = parseFloat(e.target.value);
                 if (state.reactorSettings) state.reactorSettings.ph = val;
                 if (this.elements.reactorPhVal) this.elements.reactorPhVal.textContent = val.toFixed(1);
@@ -2426,6 +2434,7 @@
             });
             const aerSliderEl = (this.elements && this.elements.reactorAerationSlider) || document.getElementById('reactor-aeration-slider');
             addEv(aerSliderEl, 'input', (e) => {
+                if (!isReactorReady()) { e.target.value = (state.reactorSettings && state.reactorSettings.aeration) || 0; return; }
                 const val = parseInt(e.target.value);
                 if (state.reactorSettings) state.reactorSettings.aeration = val;
                 const aerValEl = (this.elements && this.elements.reactorAerationVal) || document.getElementById('reactor-aeration-val');

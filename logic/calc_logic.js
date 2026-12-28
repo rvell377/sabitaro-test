@@ -428,21 +428,21 @@
             // Step 2-2: BC回数に応じた効率減衰を適用
             if (gain.gt(0)) gain = gain.mul(this.getPrestigeEfficiencyFactor());
 
-            // Hematite crystal multiplier effect
+            // Hematite crystal multiplier effect (対数スケーリング化して指数爆発を防止)
             const mH = (state.crystalMass && state.crystalMass.hematite) || 0;
             if (mH > 0 && gain.gt(0)) {
-                let hematiteEffect = mH * 0.1;
+                let hematiteBonusLog = 1.2 * Math.log10(1 + mH);
                 if (state.unlockedStudies && state.unlockedStudies.includes(52)) {
-                    hematiteEffect *= 1.5;
+                    hematiteBonusLog *= 1.5;
                 }
                 if (state.unlockedStudies && state.unlockedStudies.includes(111)) {
-                    hematiteEffect *= 1.2;
+                    hematiteBonusLog *= 1.2;
                 }
                 // CT2 クリア恒久報酬: 赤鉄鉱PP獲得効果 +20%
                 if (state.trialLevels && state.trialLevels[2] >= 1) {
-                    hematiteEffect *= 1.2;
+                    hematiteBonusLog *= 1.2;
                 }
-                gain = gain.mul(1 + hematiteEffect);
+                gain = gain.add(hematiteBonusLog);
             }
 
             // Plate resonance bonus
@@ -547,21 +547,21 @@
                 gain = gain.add(voidBonus);
             }
 
-            // Hematite crystal multiplier effect
+            // Hematite crystal multiplier effect (対数スケーリング化してIP即爆発を防止)
             const mH = (state.crystalMass && state.crystalMass.hematite) || 0;
             if (mH > 0 && gain.gt(0)) {
-                let hematiteEffect = mH * 0.1;
+                let hematiteBonusLog = 1.2 * Math.log10(1 + mH);
                 if (state.unlockedStudies && state.unlockedStudies.includes(52)) {
-                    hematiteEffect *= 1.5;
+                    hematiteBonusLog *= 1.5;
                 }
                 if (state.unlockedStudies && state.unlockedStudies.includes(111)) {
-                    hematiteEffect *= 1.2;
+                    hematiteBonusLog *= 1.2;
                 }
                 // CT2 クリア恒久報酬: 赤鉄鉱IP獲得効果 +20%
                 if (state.trialLevels && state.trialLevels[2] >= 1) {
-                    hematiteEffect *= 1.2;
+                    hematiteBonusLog *= 1.2;
                 }
-                gain = gain.mul(1 + hematiteEffect);
+                gain = gain.add(hematiteBonusLog);
             }
 
             // Plate resonance bonus
@@ -876,11 +876,11 @@
             }
             let finalL = state.infinityUpgrades.includes('inf_dim_pow') ? l.mul(1.05) : l; 
             if (state.eternalUpgrades.includes('sabi_satori')) finalL = finalL.mul(1.01); 
-            if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_salt_curse')) {
+            if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_salt_curse') && (decGte(state.pointsLog, 20) || this.isPostBC())) {
                 const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier('sc_salt_curse') : 1.0;
                 finalL = finalL.sub(2.0 * pMult);
             }
-            if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_void_caliper')) {
+            if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_void_caliper') && (decGte(state.pointsLog, 20) || this.isPostBC())) {
                 finalL = finalL.sub(10.0);
             }
             if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_precision_chisel')) {
@@ -896,6 +896,16 @@
             }
             if (this.isPostBC()) finalL = finalL.add(this.getInfinityMilestoneMultLog());
 
+            // Goethite crystal multiplier effect (対数スケーリング化＆ブレーキ前に適用して壁貫通を防止)
+            const mG = (state.crystalMass && state.crystalMass.goethite) || 0;
+            if (mG > 0) {
+                let goethiteBonusLog = 1.5 * Math.log10(1 + mG);
+                if (state.unlockedStudies && state.unlockedStudies.includes(51)) {
+                    goethiteBonusLog *= 1.5;
+                }
+                finalL = finalL.add(goethiteBonusLog);
+            }
+
             if (decGt(state.pointsLog, DecimalCache.limitLog)) {
                 const B = this.getBrakeFactorB(state.pointsLog);
                 finalL = finalL.mul(B);
@@ -906,16 +916,6 @@
                 if (decGt(finalL, dragCapL)) finalL = Decimal.add(dragCapL, Decimal.sub(finalL, dragCapL).mul(0.01));
                 const minL = Decimal.sub(state.pointsLog, DecimalCache.fourteen_five).sub(currentBaseProdLog);
                 if (decLt(finalL, minL)) finalL = minL;
-            }
-
-            // Goethite crystal exponent multiplier effect (RPS)
-            const mG = (state.crystalMass && state.crystalMass.goethite) || 0;
-            if (mG > 0) {
-                let goethiteExponent = mG * 0.05;
-                if (state.unlockedStudies && state.unlockedStudies.includes(51)) {
-                    goethiteExponent *= 1.5;
-                }
-                finalL = finalL.add(goethiteExponent);
             }
 
             // Symphony resonance bonus
@@ -1087,9 +1087,6 @@
                 if (decGt(state.pointsLog, DecimalCache.limitLog)) {
                     const B = this.getBrakeFactorB(state.pointsLog);
                     l = l.mul(B);
-                    if (state.isInfinityBroken && decGt(l, DecimalCache.limitLog)) {
-                        l = this.applyPreCrystRustRateSoftcap(l);
-                    }
                 } else if (decGt(state.pointsLog, DecimalCache.twoForty)) {
                     const dragCapFactor = state.prestigeMilestones.includes('pre_rust_240') ? 1.0 : 2.0;
                     const dragCapL = Decimal.sub(state.pointsLog, dragCapFactor);
@@ -1142,6 +1139,12 @@
                         l = l.add(logPowder);
                     }
                 }
+            }
+
+            // 限界突破後のクリック/自動クリックが1発で段階ソフトキャップを貫通しないよう保護
+            // (1周目は pointsLog > 308.25 のみ適用して inf_click_echo 等のPre-BI立ち上げ挙動を完全維持)
+            if (state.isInfinityBroken && decGt(l, DecimalCache.limitLog) && (crystCount >= 1 || decGt(state.pointsLog, DecimalCache.limitLog))) {
+                l = this.applyPreCrystRustRateSoftcap(l);
             }
 
             return l;
@@ -1197,20 +1200,65 @@
             return logVal;
         },
 
-        // Pre-Crystallization Post-BI Rust Rate Softcap (strictly crystCount === 0 && isInfinityBroken && rate > 308.25)
-        // Prevents single-tick overshoot to e924.75 right after Break Infinity and creates smooth IP-relieved progression
+        // Post-BI Rust Rate Softcap (段階緩和型):
+        // - 1周目 (crystCount === 0): 現行のPre-Crystソフトキャップを100%維持
+        // - 2周目 (cryst === 1): ~1日 / 3周目 (cryst === 2): ~12h / 4周目 (cryst === 3): <3h / 5周目 (cryst === 4): <1h
+        // - 20周目以降 (cryst >= 20): ソフトキャップ完全解除（数分〜数秒の高速周回が可能）
         applyPreCrystRustRateSoftcap: function(rateLog) {
+            if (!state || !state.isInfinityBroken || state.activeCrystalTrial) return rateLog;
             const crystCount = (typeof state !== 'undefined' && state && state.crystallizationCount) || 0;
-            if (crystCount > 0 || !state || !state.isInfinityBroken) return rateLog;
+            if (crystCount >= 20) return rateLog;
             const r = (rateLog instanceof Decimal) ? rateLog.toNumber() : Number(rateLog);
             if (!Number.isFinite(r) || r <= NUMBER_LIMIT_LOG) return rateLog;
             const ipLog = (state.infinityPointsLog && decGt(state.infinityPointsLog, DecimalCache.zero))
                 ? state.infinityPointsLog.toNumber()
                 : 0;
-            const wall = NUMBER_LIMIT_LOG + Math.min(ipLog, 6.0) * 4.5 + Math.max(0, ipLog - 6.0) * 30.0;
+
+            let wall;
+            let excessPow = 0.52;
+            let excessMul = 1.5;
+            if (crystCount === 0) {
+                // 1周目聖域: 一切変更なし
+                wall = NUMBER_LIMIT_LOG + Math.min(ipLog, 6.0) * 4.5 + Math.max(0, ipLog - 6.0) * 30.0;
+            } else {
+                // 結晶化回数＋格子研究数に応じた段階的緩和
+                const studyCount = Array.isArray(state.unlockedStudies) ? state.unlockedStudies.length : 0;
+                const studyBoost = Math.min(2.5, studyCount * 0.08);
+                let slopePerIp;
+                let flatBonus;
+                if (crystCount === 1) {
+                    // 2周目目標: ~1日 (18〜26h)
+                    slopePerIp = 45.5 + studyBoost * 2.0;
+                    flatBonus = 35.0;
+                    excessPow = 0.54;
+                } else if (crystCount === 2) {
+                    // 3周目目標: ~12時間 (8〜14h)
+                    slopePerIp = 47.0 + studyBoost * 2.5;
+                    flatBonus = 38.0;
+                    excessPow = 0.55;
+                } else if (crystCount === 3) {
+                    // 4周目目標: 3時間以内 (1.5〜2.8h)
+                    slopePerIp = 56.0 + studyBoost * 4.0;
+                    flatBonus = 68.0;
+                    excessPow = 0.58;
+                } else if (crystCount === 4) {
+                    // 5周目目標: 1時間以内 (20〜50m)
+                    slopePerIp = 72.0 + studyBoost * 6.0;
+                    flatBonus = 105.0;
+                    excessPow = 0.62;
+                } else {
+                    // 6〜19周目: 指数的に高速化し、20周目で完全解除へ滑らかに接続
+                    const k = crystCount - 4; // 1..15
+                    slopePerIp = 72.0 * Math.pow(1.25, k) + studyBoost * 12.0;
+                    flatBonus = 105.0 + k * 52.0;
+                    excessPow = Math.min(0.92, 0.62 + k * 0.02);
+                    excessMul = 1.5 + k * 0.15;
+                }
+                wall = NUMBER_LIMIT_LOG + Math.min(ipLog, 6.0) * 5.5 + Math.max(0, ipLog - 6.0) * slopePerIp + flatBonus;
+            }
             if (r <= wall) return rateLog;
             const excess = r - wall;
-            const compressed = wall + (Math.pow(1 + excess, 0.52) - 1) * 1.5;
+            const compressed = wall + (Math.pow(1 + excess, excessPow) - 1) * excessMul;
             return (rateLog instanceof Decimal) ? new Decimal(compressed) : compressed;
         },
 

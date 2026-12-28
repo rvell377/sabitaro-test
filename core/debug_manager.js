@@ -1312,6 +1312,9 @@
             };
 
             const prevOfflineFlag = !!state.isProcessingOfflineTime;
+            if (window.Auto && Auto.autobuyerLastRuns) {
+                Auto.autobuyerLastRuns = {};
+            }
             try {
                 state.isProcessingOfflineTime = true;
                 let remainingSec = totalSeconds;
@@ -1499,6 +1502,9 @@
                 Object.assign(window.state, restored);
                 window.state.isProcessingOfflineTime = false;
                 window.state.lastUpdate = Date.now();
+                if (window.Auto && Auto.autobuyerLastRuns) {
+                    Auto.autobuyerLastRuns = {};
+                }
                 if (window.gameLogic && window.gameLogic.autobuyerLastRuns) {
                     window.gameLogic.autobuyerLastRuns = {};
                 }
