@@ -149,3 +149,16 @@
   - IC 9: 第 8 次元生産 `×1e6 / ×1e12 / ×1e25`
   - IC 10: 結晶化 CP 獲得 `+25% / +60% / +120%`
 - **検証**: 全 21 スイート回帰テスト 100% PASS（`test_v017_final_content.js` 25/25 PASS、`test_step3` / `test_step4` / `test_v01612` 全 PASS）。バックアップ: `back_ups/20261228_v01613_ic6_10_rewards/`。
+
+
+---
+
+## 8. 全 CT 段階共通・滑らかソフトキャップ化 ＆ CM8 展示スロット修正（内部バージョン `0.1.6.14`）
+
+Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付近の垂直壁ドン・過度な RPS 急落（例: `2.32e2,802` 保有時に `1.01e2,800/s` へ張り付く現象）を解消し、CM8 展示スロット重複も修正しました（キャッシュバスト `?v=20261228k`）。
+
+- **C1 連続・単調増加ソフトキャップ `Calc.applySmoothRustSoftcap()` 新設** (`logic/calc_logic.js`):
+  - `getEffectiveRawRustRateLog()` / `calculateOfflineProgress()` / `getClickPowerLog()` の 3 箇所を単一関数へ統一。
+  - `curP` 依存の急落（`factor = 1/(1 + delta*100)`）を撤廃し、`limit * 0.80` から滑らかに漸近圧縮することで、全 5 CT 段階（Pre-CT1: `2240→2877` / CT1: `6080→7787` / CT2: `36000→46040` / CT3: `96000→122751` / CT4: `0.80*L→1.035*L`）で垂直壁ドンと RPS 急落を根絶。
+- **CM8 展示スロット修正** (`logic/crystallization_logic.js`): `Math.max(slots, 3)` → `slots += 1`（Study 1 + CM6 + CM8 = 4 枠）。
+- **検証**: 一括回帰テスト `node scratch/run_all_tests.js` **21 / 21 スイート 100% PASS**（`test_v01612_idle_and_ct_caps.js` 18/18 PASS）。バックアップ: `back_ups/20261228_v01614_smooth_softcap/`。

@@ -92,7 +92,7 @@
                 if (state.crystalMilestones.includes('cryst_mile_10')) {
                     slots = 4;
                 } else if (state.crystalMilestones.includes('cryst_mile_8')) {
-                    slots = Math.max(slots, 3);
+                    slots += 1;
                 }
             }
             return Math.min(4, Math.max(1, slots));

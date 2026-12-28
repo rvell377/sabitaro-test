@@ -1207,12 +1207,7 @@
                 l = this.applyPreCrystRustRateSoftcap(l);
             }
             if (crystCount >= 1 && !state.activeCrystalTrial) {
-                const softLimit = this.getRustSoftcapLimit();
-                const lNum = (l instanceof Decimal) ? l.toNumber() : Number(l);
-                if (Number.isFinite(lNum) && lNum > softLimit) {
-                    const sf = this.getRustSoftcapFactor(state.pointsLog);
-                    l = new Decimal(softLimit + Math.log10(1 + Math.max(0, lNum - softLimit) * sf * 0.01));
-                }
+                l = this.applySmoothRustSoftcap(l);
             }
 
             return l;
@@ -1268,7 +1263,7 @@
             } else if (hasCT2) {
                 baseLimit = 45000.0;  // Phase 9 (目標 e8,000〜e50,000 / ee4突破)
             } else if (hasCT1) {
-                baseLimit = 8000.0;   // Phase 8 (目標 e3,000〜e8,000)
+                baseLimit = 7600.0;   // Phase 8 (目標 e3,000〜e8,000、滑らか漸近で上限e8,000厳守)
             } else {
                 baseLimit = 2800.0;   // Phase 7 (CT1未クリア: 仕様 <= e3,000 厳守)
             }
@@ -1285,9 +1280,24 @@
             if (!pointsLog && pointsLog !== 0) return 1.0;
             const p = (pointsLog instanceof Decimal) ? pointsLog.toNumber() : (Number(pointsLog) || 0);
             const limit = this.getRustSoftcapLimit();
-            if (p <= limit) return 1.0;
-            const delta = p - limit;
-            return 1.0 / (1.0 + delta * 100.0);
+            const start = limit * 0.80;
+            if (p <= start) return 1.0;
+            const span = Math.max(100.0, limit * 0.20);
+            const x = (p - start) / span;
+            return 1.0 / Math.pow(1.0 + x * 0.85, 2);
+        },
+
+        // C1連続・単調増加の滑らかソフトキャップ (全CT段階共通: 垂直壁ドンと過度なRPS急落を防止)
+        applySmoothRustSoftcap: function(rateLog) {
+            const r = (rateLog instanceof Decimal) ? rateLog.toNumber() : Number(rateLog);
+            if (!Number.isFinite(r)) return rateLog;
+            const limit = (typeof this.getRustSoftcapLimit === 'function') ? this.getRustSoftcapLimit() : 10000.0;
+            const start = limit * 0.80;
+            if (r <= start) return rateLog;
+            const span = Math.max(100.0, limit * 0.20);
+            const x = (r - start) / span;
+            const compressed = start + span * (x / (1.0 + x * 0.85)) + Math.log10(1.0 + x) * 10.0;
+            return (rateLog instanceof Decimal) ? new Decimal(compressed) : compressed;
         },
 
         applyRustSoftcap: function(logVal) {
@@ -1386,9 +1396,6 @@
                 : this.getDimMultLog(rustProducerId);
             const rawProdRateLog = Decimal.add(producer.countLog, Math.log10(producer.baseProduction || 1)).add(multLog);
 
-            const limit = (typeof this.getRustSoftcapLimit === 'function') ? this.getRustSoftcapLimit() : 10000.0;
-            const curP = (state.pointsLog instanceof Decimal) ? state.pointsLog.toNumber() : (Number(state.pointsLog) || 0);
-            const factor = (typeof this.getRustSoftcapFactor === 'function') ? this.getRustSoftcapFactor(state.pointsLog) : 1.0;
             let effRateLog = (rawProdRateLog instanceof Decimal) ? rawProdRateLog.toNumber() : Number(rawProdRateLog);
 
             if (!Number.isFinite(effRateLog)) {
@@ -1399,14 +1406,7 @@
                 return DecimalCache.negInfinity;
             }
 
-            if (curP >= limit || effRateLog > limit) {
-                if (effRateLog > limit) {
-                    const excessRate = effRateLog - limit;
-                    effRateLog = limit + Math.log10(1 + Math.max(0, excessRate) * factor * 0.01);
-                } else {
-                    effRateLog = effRateLog + Math.log10(factor);
-                }
-            }
+            effRateLog = this.applySmoothRustSoftcap(effRateLog);
 
             if (typeof this.applyPreCrystRustRateSoftcap === 'function') {
                 effRateLog = this.applyPreCrystRustRateSoftcap(effRateLog);
@@ -1480,19 +1480,7 @@
                     : (typeof this.getDimMultLog === 'function' ? this.getDimMultLog(rustProducerId) : new Decimal(0));
                 let rawRateLog = Decimal.add(countLog, baseProdLog).add(multLog);
 
-                const softcapLimit = (typeof this.getRustSoftcapLimit === 'function') ? this.getRustSoftcapLimit() : 10000.0;
-                const curP = state.pointsLog ? (state.pointsLog.toNumber ? state.pointsLog.toNumber() : Number(state.pointsLog)) : 0;
-                const softcapFactor = (typeof this.getRustSoftcapFactor === 'function') ? this.getRustSoftcapFactor(state.pointsLog) : 1.0;
-
-                let effRateLog = rawRateLog;
-                if (curP >= softcapLimit || decGt(rawRateLog, softcapLimit)) {
-                    if (decGt(rawRateLog, softcapLimit)) {
-                        const excessRate = rawRateLog.sub(softcapLimit).toNumber();
-                        effRateLog = new Decimal(softcapLimit + Math.log10(1.0 + Math.max(0, excessRate) * softcapFactor * 0.01));
-                    } else {
-                        effRateLog = effRateLog.add(Math.log10(softcapFactor));
-                    }
-                }
+                let effRateLog = this.applySmoothRustSoftcap(rawRateLog);
 
                 if (typeof this.applyPreCrystRustRateSoftcap === 'function') {
                     effRateLog = this.applyPreCrystRustRateSoftcap(effRateLog);

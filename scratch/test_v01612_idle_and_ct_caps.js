@@ -81,7 +81,7 @@ resetState();
 state.crystallizationCount = 5;
 assert(Calc.getRustSoftcapLimit() === 2800, `Pre-CT1 limit === 2800 (got ${Calc.getRustSoftcapLimit()})`);
 state.trialLevels = { 1: 1 };
-assert(Calc.getRustSoftcapLimit() === 8000, `CT1 limit === 8000 (got ${Calc.getRustSoftcapLimit()})`);
+assert(Calc.getRustSoftcapLimit() === 7600, `CT1 limit === 7600 (got ${Calc.getRustSoftcapLimit()})`);
 state.trialLevels = { 1: 1, 2: 1 };
 assert(Calc.getRustSoftcapLimit() === 45000, `CT2 limit === 45000 (got ${Calc.getRustSoftcapLimit()})`);
 state.trialLevels = { 1: 1, 2: 1, 3: 1 };
@@ -156,6 +156,25 @@ state.activeCrystalTrial = 3;
 assert(Calc.getRustSoftcapLimit() >= 30000, `CT3 active trial raw cap >= 30000 (got ${Calc.getRustSoftcapLimit()})`);
 state.activeCrystalTrial = 4;
 assert(Calc.getRustSoftcapLimit() >= 60000, `CT4 active trial raw cap >= 60000 (got ${Calc.getRustSoftcapLimit()})`);
+
+// 6. Smooth softcap monotonicity across all 5 CT tiers (no vertical wall cliff / RPS drop)
+for (const [label, trials] of [['Pre-CT1', {}], ['CT1', {1:1}], ['CT2', {1:1,2:1}], ['CT3', {1:1,2:1,3:1}], ['CT4', {1:1,2:1,3:1,4:1}]]) {
+    resetState();
+    state.crystallizationCount = 20;
+    state.trialLevels = trials;
+    const lim = Calc.getRustSoftcapLimit();
+    const rA = Calc.applySmoothRustSoftcap(lim * 0.80);
+    const rB = Calc.applySmoothRustSoftcap(lim * 1.00);
+    const rC = Calc.applySmoothRustSoftcap(lim * 2.00);
+    const rD = Calc.applySmoothRustSoftcap(lim * 5.00);
+    assert(rA < rB && rB < rC && rC < rD, `${label}: applySmoothRustSoftcap is strictly monotonic (${rA.toFixed(0)} < ${rB.toFixed(0)} < ${rC.toFixed(0)} < ${rD.toFixed(0)})`);
+}
+
+// 7. CM8 exhibition slot additive fix (Study 1 + CM6 + CM8 = 4 slots)
+resetState();
+state.unlockedStudies = [1];
+state.crystalMilestones = ['cryst_mile_6', 'cryst_mile_8'];
+assert(Calc.getMaxExhibitionSlots() === 4, `Study 1 + CM6 + CM8 grants 4 slots (got ${Calc.getMaxExhibitionSlots()})`);
 
 console.log('========================================================================');
 console.log(`RESULTS: ${passed} / ${passed + failed} PASSED (${((passed / (passed + failed)) * 100).toFixed(1)}%)`);
