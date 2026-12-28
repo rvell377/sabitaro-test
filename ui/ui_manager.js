@@ -1362,6 +1362,25 @@ window.currentTab = "dimensions";
                 case 'auto_off':
                     debug.allAuto(false);
                     break;
+                case 'apply_scenario_auto':
+                    if (typeof debug.applyScenarioPreset === 'function') {
+                        debug.applyScenarioPreset();
+                    }
+                    break;
+                case 'undo_warp': {
+                    const ok = (typeof debug.undoLastWarp === 'function') ? debug.undoLastWarp() : false;
+                    const resBox = document.getElementById('debug-warp-result');
+                    if (resBox) {
+                        resBox.style.display = 'block';
+                        resBox.innerHTML = ok
+                            ? '<span style="color:#f39c12; font-weight:bold;">↩ ワープ前の状態にロールバックしました。</span>'
+                            : '<span style="color:#aaa;">復元可能なワープ履歴がありません。</span>';
+                    }
+                    if (ok && this.showToast) {
+                        this.showToast({ name: 'タイムワープ取消', icon: '↩', desc: 'ワープ前の状態に復元しました。' });
+                    }
+                    break;
+                }
                 case 'validate':
                     debug.validate();
                     break;
@@ -3209,6 +3228,46 @@ window.currentTab = "dimensions";
                     debug.setSpeed(speed);
                     this.update(true);
                 }
+            });
+            const executeDebugTimeWarp = (hours) => {
+                if (!Number.isFinite(hours) || hours <= 0 || !window.debug || typeof debug.timeWarp !== 'function') return;
+                const autoBuyEl = document.getElementById('debug-warp-autobuy');
+                const autoBuyUpgrades = autoBuyEl ? !!autoBuyEl.checked : false;
+                const summary = debug.timeWarp(hours, { autoBuyUpgrades });
+                if (!summary) return;
+                const resBox = document.getElementById('debug-warp-result');
+                if (resBox) {
+                    const fmt = (logStr) => {
+                        try {
+                            const d = new Decimal(logStr);
+                            return (typeof formatLog === 'function') ? formatLog(d, state.notation || 'Scientific') : logStr;
+                        } catch (e) {
+                            return String(logStr);
+                        }
+                    };
+                    const crystBadge = summary.canCrystallize
+                        ? '<span style="color:#2ecc71; font-weight:bold;">💎 結晶化可能 (≥1e924.75)</span>'
+                        : '<span style="color:#aaa;">結晶化: 未到達</span>';
+                    resBox.style.display = 'block';
+                    resBox.innerHTML = `
+                        <div style="color:#00d5ff; font-weight:bold; margin-bottom:2px;">⏩ +${summary.hours}h ワープ完了 ${autoBuyUpgrades ? '(強化自動購入ON)' : ''}</div>
+                        <div>錆: ${fmt(summary.before.pointsLog)} → <b style="color:#fff;">${fmt(summary.after.pointsLog)}</b></div>
+                        <div>IP: ${fmt(summary.before.infinityPointsLog)} → <b style="color:var(--color-infinity, #3498db);">${fmt(summary.after.infinityPointsLog)}</b></div>
+                        <div>BC回数: ${summary.before.infinityCount} → <b>${summary.after.infinityCount}</b> | ${crystBadge}</div>
+                    `;
+                }
+                this.update(true);
+            };
+            document.querySelectorAll('.debug-warp-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const hours = parseFloat(btn.getAttribute('data-warp-hours'));
+                    executeDebugTimeWarp(hours);
+                };
+            });
+            addEv(document.getElementById('debug-warp-apply-btn'), 'click', () => {
+                const inp = document.getElementById('debug-warp-hours-input');
+                const hours = inp ? parseFloat(inp.value) : NaN;
+                executeDebugTimeWarp(hours);
             });
             document.querySelectorAll('.debug-step-btn').forEach(btn => {
                 btn.onclick = () => {

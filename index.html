@@ -1358,6 +1358,27 @@
                         <button id="debug-speed-apply-btn" class="debug-btn" style="min-width: 60px;">適用</button>
                     </div>
                     <div class="debug-divider"></div>
+                    <span class="debug-section-title">⏩ シナリオ体験タイムワープ</span>
+                    <div class="debug-row" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;">
+                        <button class="debug-warp-btn debug-btn" data-warp-hours="1">+1h</button>
+                        <button class="debug-warp-btn debug-btn" data-warp-hours="6">+6h</button>
+                        <button class="debug-warp-btn debug-btn" data-warp-hours="24">+24h</button>
+                        <button class="debug-warp-btn debug-btn" data-warp-hours="72">+72h</button>
+                        <button class="debug-warp-btn debug-btn" data-warp-hours="168">+168h</button>
+                    </div>
+                    <div class="debug-input-group" style="margin-top: 4px;">
+                        <input type="number" id="debug-warp-hours-input" class="debug-input" placeholder="カスタム時間 (h)" step="0.5" min="0.1">
+                        <button id="debug-warp-apply-btn" class="debug-btn" style="min-width: 60px;">実行</button>
+                    </div>
+                    <div class="debug-row" style="justify-content: space-between; align-items: center; margin-top: 6px; gap: 6px;">
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #ddd; cursor: pointer;">
+                            <input type="checkbox" id="debug-warp-autobuy" checked>
+                            ワープ中に強化を自動購入
+                        </label>
+                        <button class="debug-action-btn debug-btn" data-debug-action="undo_warp" style="padding: 4px 8px; font-size: 0.72rem; background: rgba(243, 156, 18, 0.2); border-color: #f39c12;">↩ ワープ前に戻す</button>
+                    </div>
+                    <div id="debug-warp-result" style="margin-top: 6px; padding: 6px 8px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 4px; font-size: 0.7rem; color: #ccc; line-height: 1.45; display: none;"></div>
+                    <div class="debug-divider"></div>
                     <span class="debug-section-title">ステージジャンプ / 進行</span>
                     <div class="debug-row" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
                         <button class="debug-action-btn debug-btn" data-debug-action="pre_infinity">Pre Infinity</button>
@@ -1387,6 +1408,7 @@
                             <button class="debug-action-btn debug-btn" data-debug-action="auto_on" style="flex: 1;">Auto ON</button>
                             <button class="debug-action-btn debug-btn" data-debug-action="auto_off" style="flex: 1;">Auto OFF</button>
                         </div>
+                        <button class="debug-action-btn debug-btn" data-debug-action="apply_scenario_auto" style="grid-column: 1 / -1; background: rgba(46, 204, 113, 0.2); border-color: #2ecc71;">🎯 シナリオ推奨オート適用</button>
                     </div>
                 </div>
                 <!-- リソースタブ -->

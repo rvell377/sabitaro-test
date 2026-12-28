@@ -246,7 +246,11 @@
             }
 
             if ((state.debugMode || Calc.getChallengeReward(8) === 'auto') && state.autobuyers.sacrifice) {
-                if (decGt(Decimal.mul(state.dimensions[0].countLog, 0.2), Decimal.add(state.sacrificeMultiplierLog, 0.04))) Action.sacrifice();
+                const sacSettings = (state.autobuyers && state.autobuyers.sacrificeSettings) || { multiplier: "1.1" };
+                const parsedSacLog = parsePrecisionInputLog(sacSettings.multiplier, 'relative', 0.04);
+                const parsedSacNum = (parsedSacLog && typeof parsedSacLog.toNumber === 'function') ? parsedSacLog.toNumber() : 0.04;
+                const sacThresholdLog = isNaN(parsedSacNum) ? 0.04 : Math.max(0.001, parsedSacNum);
+                if (decGt(Decimal.mul(state.dimensions[0].countLog, 0.2), Decimal.add(state.sacrificeMultiplierLog, sacThresholdLog))) Action.sacrifice();
             }
         }
     };

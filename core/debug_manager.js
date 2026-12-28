@@ -4,6 +4,49 @@
  */
 
 (function(window) {
+    // タイムワープ巻き戻し用内部スナップショット
+    let _lastWarpSnapshot = null;
+
+    const serializeStateSnapshot = (s) => {
+        const replacer = (key, value) => {
+            if (key === 'clickHistory') return [];
+            if (typeof Decimal !== 'undefined' && value instanceof Decimal) return value.toString();
+            if (value === -Infinity) return "-Infinity";
+            if (value === Infinity) return "Infinity";
+            return value;
+        };
+        return JSON.stringify(s, replacer);
+    };
+
+    const fallbackDeepRestore = (obj) => {
+        if (!obj || typeof obj !== 'object') return obj;
+        for (const k in obj) {
+            const val = obj[k];
+            const isDecimalKey = k.endsWith('Log') || ['countLog', 'tickCostLog', 'pointsLog', 'prestigePointsLog', 'infinityPointsLog', 'eternityPointsLog', 'sacrificeMultiplierLog'].includes(k);
+            if (isDecimalKey && typeof Decimal !== 'undefined') {
+                if (val === "-Infinity" || val === -Infinity || val === null || val === undefined) obj[k] = new Decimal(-Infinity);
+                else if (val === "Infinity" || val === Infinity) obj[k] = new Decimal(Infinity);
+                else {
+                    try {
+                        const d = new Decimal(val);
+                        obj[k] = (isNaN(d.mag) || isNaN(d.layer)) ? new Decimal(-Infinity) : d;
+                    } catch (e) {
+                        obj[k] = new Decimal(-Infinity);
+                    }
+                }
+            } else if (val === "Infinity") {
+                obj[k] = Infinity;
+            } else if (val === "-Infinity") {
+                obj[k] = -Infinity;
+            } else if (Array.isArray(val)) {
+                val.forEach(item => { if (item && typeof item === 'object') fallbackDeepRestore(item); });
+            } else if (val && typeof val === 'object') {
+                fallbackDeepRestore(val);
+            }
+        }
+        return obj;
+    };
+
     // ==========================================
     // 1. パース & フォーマットユーティリティ
     // ==========================================
@@ -1144,6 +1187,233 @@
         setSpeed: (val = 1) => { 
             window.debugSpeed = val;
             console.log(`Debug speed set to x${val}`); 
+        },
+
+        timeWarp: (hours, options = {}) => {
+            const warpHours = Number(hours);
+            if (!Number.isFinite(warpHours) || warpHours <= 0) {
+                console.warn(`Invalid timeWarp hours: ${hours}`);
+                return null;
+            }
+            const autoBuyUpgrades = !!(options && options.autoBuyUpgrades);
+
+            // 1. ワープ前の完全スナップショットを保存 (ロールバック用)
+            _lastWarpSnapshot = serializeStateSnapshot(window.state);
+
+            const toLogStr = (v) => {
+                if (v === undefined || v === null) return '-Infinity';
+                if (typeof v.toString === 'function') return v.toString();
+                return String(v);
+            };
+
+            const captureSummary = () => ({
+                pointsLog: toLogStr(state.pointsLog),
+                infinityPointsLog: toLogStr(state.infinityPointsLog),
+                prestigeCount: state.prestigeCount || 0,
+                infinityCount: state.infinityCount || 0,
+                totalInfinityCount: state.totalInfinityCount || 0,
+                crystallizationCount: state.crystallizationCount || 0,
+                totalGameTime: state.totalGameTime || 0
+            });
+
+            const before = captureSummary();
+
+            const totalSeconds = warpHours * 3600;
+            const steps = Math.min(800, Math.max(120, Math.ceil(warpHours * 12)));
+            const stepDt = totalSeconds / steps;
+
+            const baseNow = Math.max(Date.now(), (state.startTime || Date.now()) + (state.totalGameTime || 0) * 1000);
+            let virtualNow = baseNow;
+
+            if (state.lastCrunchTime > virtualNow) state.lastCrunchTime = virtualNow;
+            if (state.lastPrestigeTime > virtualNow) state.lastPrestigeTime = virtualNow;
+            if (window.gameLogic && window.gameLogic.autobuyerLastRuns) {
+                const runs = window.gameLogic.autobuyerLastRuns;
+                for (const k in runs) {
+                    if (runs[k] > virtualNow) runs[k] = virtualNow;
+                }
+            }
+
+            const buyAffordableUpgrades = () => {
+                if (!window.GAME_DATA || !window.Shop || typeof Shop.buyUpgrade !== 'function') return;
+                if (Array.isArray(GAME_DATA.upgrades)) {
+                    for (let j = 0; j < GAME_DATA.upgrades.length; j++) {
+                        const u = GAME_DATA.upgrades[j];
+                        if (state.upgrades.includes(u.id)) continue;
+                        if (u.id && u.id.startsWith('bi_rust_upg_') && !state.isInfinityBroken) continue;
+                        const cost = (window.Calc && typeof Calc.getUpgradeCostLog === 'function')
+                            ? Calc.getUpgradeCostLog(u, 'upg')
+                            : new Decimal(u.costLog !== undefined ? u.costLog : Math.log10(u.cost || 10));
+                        if (typeof decGte === 'function' ? decGte(state.pointsLog, Decimal.sub(cost, 1e-12)) : Decimal.gte(state.pointsLog, Decimal.sub(cost, 1e-12))) {
+                            Shop.buyUpgrade(u, 'upg', 'pointsLog');
+                        }
+                    }
+                }
+                const hasIP = (state.infinityCount > 0) || (typeof decGte === 'function' ? decGte(state.infinityPointsLog, 0) : Decimal.gte(state.infinityPointsLog, 0));
+                if (hasIP && Array.isArray(GAME_DATA.infinityUpgrades)) {
+                    for (let j = 0; j < GAME_DATA.infinityUpgrades.length; j++) {
+                        const u = GAME_DATA.infinityUpgrades[j];
+                        if (state.infinityUpgrades.includes(u.id)) continue;
+                        const cost = (window.Calc && typeof Calc.getUpgradeCostLog === 'function')
+                            ? Calc.getUpgradeCostLog(u, 'inf_upg')
+                            : new Decimal(Math.log10(u.cost || 1));
+                        if (typeof decGte === 'function' ? decGte(state.infinityPointsLog, Decimal.sub(cost, 1e-12)) : Decimal.gte(state.infinityPointsLog, Decimal.sub(cost, 1e-12))) {
+                            Shop.buyUpgrade(u, 'inf_upg', 'infinityPointsLog');
+                        }
+                    }
+                }
+            };
+
+            const prevOfflineFlag = !!state.isProcessingOfflineTime;
+            try {
+                state.isProcessingOfflineTime = true;
+                for (let i = 0; i < steps; i++) {
+                    virtualNow += stepDt * 1000;
+
+                    state.totalRealTime = (state.totalRealTime || 0) + stepDt;
+                    state.totalGameTime = (state.totalGameTime || 0) + stepDt;
+                    state.prestigeRealTime = (state.prestigeRealTime || 0) + stepDt;
+                    state.prestigeGameTime = (state.prestigeGameTime || 0) + stepDt;
+                    state.infinityRealTime = (state.infinityRealTime || 0) + stepDt;
+                    state.infinityGameTime = (state.infinityGameTime || 0) + stepDt;
+                    state.eternityRealTime = (state.eternityRealTime || 0) + stepDt;
+                    state.eternityGameTime = (state.eternityGameTime || 0) + stepDt;
+                    state.crystallizationRealTime = (state.crystallizationRealTime || 0) + stepDt;
+                    state.crystallizationGameTime = (state.crystallizationGameTime || 0) + stepDt;
+
+                    if (window.gameLogic && typeof gameLogic.produce === 'function') {
+                        gameLogic.produce(stepDt);
+                    } else if ((state.crystallizationCount || 0) > 0 && window.gameLogic && typeof gameLogic.tickCrystallization === 'function') {
+                        gameLogic.tickCrystallization(stepDt);
+                    }
+
+                    if (window.gameLogic && typeof gameLogic.runAutobuyers === 'function') {
+                        gameLogic.runAutobuyers('max', virtualNow);
+                    }
+
+                    if (autoBuyUpgrades) {
+                        buyAffordableUpgrades();
+                    }
+
+                    if (window.gameLogic && typeof gameLogic.checkMilestones === 'function') {
+                        gameLogic.checkMilestones();
+                    }
+                }
+            } finally {
+                state.isProcessingOfflineTime = prevOfflineFlag;
+            }
+
+            // 通常再生 (x1 / Date.now) に戻した際にタイマーが未来時刻で詰まらないよう再アンカー
+            const realNow = Date.now();
+            const crunchElapsedMs = Math.max(0, virtualNow - (state.lastCrunchTime || virtualNow));
+            const prestigeElapsedMs = Math.max(0, virtualNow - (state.lastPrestigeTime || virtualNow));
+            state.lastCrunchTime = realNow - crunchElapsedMs;
+            state.lastPrestigeTime = realNow - prestigeElapsedMs;
+            state.lastUpdate = realNow;
+            if (window.gameLogic && window.gameLogic.autobuyerLastRuns) {
+                window.gameLogic.autobuyerLastRuns = {};
+            }
+
+            const after = captureSummary();
+            const canCrystallize = (typeof decGte === 'function' && state.pointsLog)
+                ? decGte(state.pointsLog, 924.75)
+                : (state.pointsLog && typeof Decimal !== 'undefined' ? Decimal.gte(state.pointsLog, 924.75) : false);
+
+            if (window.uiManager && typeof window.uiManager.update === 'function') {
+                window.uiManager.update(true);
+            } else if (window.updateUI) {
+                window.updateUI(true);
+            }
+            if (window.saveGame) window.saveGame(true);
+
+            return {
+                hours: warpHours,
+                before,
+                after,
+                canCrystallize
+            };
+        },
+
+        undoLastWarp: () => {
+            if (!_lastWarpSnapshot) {
+                return false;
+            }
+            try {
+                let restored = JSON.parse(_lastWarpSnapshot);
+                if (window.stateManager && typeof window.stateManager.deepRestore === 'function') {
+                    restored = window.stateManager.deepRestore(restored);
+                } else {
+                    restored = fallbackDeepRestore(restored);
+                }
+                if (window.stateMigrations && typeof window.stateMigrations.migrate === 'function' && typeof window.createInitialState === 'function') {
+                    window.stateMigrations.migrate(restored, window.createInitialState());
+                }
+                for (const key of Object.keys(window.state)) {
+                    if (!(key in restored)) {
+                        delete window.state[key];
+                    }
+                }
+                Object.assign(window.state, restored);
+                window.state.isProcessingOfflineTime = false;
+                window.state.lastUpdate = Date.now();
+                if (window.gameLogic && window.gameLogic.autobuyerLastRuns) {
+                    window.gameLogic.autobuyerLastRuns = {};
+                }
+                _lastWarpSnapshot = null;
+
+                if (window.uiManager && typeof window.uiManager.update === 'function') {
+                    window.uiManager.update(true);
+                } else if (window.updateUI) {
+                    window.updateUI(true);
+                }
+                if (window.saveGame) window.saveGame(true);
+                return true;
+            } catch (e) {
+                console.error("undoLastWarp failed:", e);
+                return false;
+            }
+        },
+
+        hasWarpSnapshot: () => !!_lastWarpSnapshot,
+
+        applyScenarioPreset: () => {
+            if (!state.autobuyers) state.autobuyers = {};
+            for (let i = 1; i <= 8; i++) {
+                state.autobuyers[`d${i}`] = true;
+            }
+            state.autobuyers.tick = true;
+            state.autobuyers.sacrifice = true;
+            state.autobuyers.sacrificeSettings = Object.assign(
+                { multiplier: "2" },
+                state.autobuyers.sacrificeSettings || {},
+                { multiplier: "2" }
+            );
+            state.autobuyers.prestige = true;
+            state.autobuyers.prestigeSettings = Object.assign(
+                { mode: "relative", value: "2", lastPrestigeGainLog: "0" },
+                state.autobuyers.prestigeSettings || {},
+                { mode: "relative", value: "2" }
+            );
+            state.autobuyers.crunch = true;
+            state.autobuyers.crunchSettings = Object.assign(
+                { mode: "peak", value: "308", lastCrunchGainLog: "0", peakThreshold: 0.8, minTimeLimit: 5, peakEffLog: new Decimal(-Infinity) },
+                state.autobuyers.crunchSettings || {},
+                { mode: "peak", peakThreshold: 0.8, minTimeLimit: 5, peakEffLog: new Decimal(-Infinity) }
+            );
+            if (window.saveGame) window.saveGame(true);
+            const ui = (typeof window !== 'undefined' && window.uiManager) || null;
+            if (ui) {
+                if (typeof ui.updateAutobuyerUI === 'function') ui.updateAutobuyerUI(true);
+                if (typeof ui.update === 'function') ui.update(true);
+                if (typeof ui.showToast === 'function') {
+                    ui.showToast({
+                        name: 'シナリオ推奨オート適用',
+                        icon: '🎯',
+                        desc: 'D1〜D8・Tick・自動供犠(x2)・自動転生(前回比x2)・自動クランチ(ピーク80%/5秒)を有効化しました。'
+                    });
+                }
+            }
+            return true;
         },
 
         addOfflineTime: (seconds) => {

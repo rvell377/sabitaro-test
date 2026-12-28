@@ -113,7 +113,7 @@
         },
 
         updateAutobuyerUI: function(force = false) {
-            if (!this.elements.autobuyerList) return;
+            if (!this.elements || !this.elements.autobuyerList) return;
             const currentHash = JSON.stringify(state.autobuyers) + JSON.stringify(state.challengeLevels) + state.eternalUpgrades.length;
             if (!force && currentHash === lastAutobuyerHash) return;
             lastAutobuyerHash = currentHash;
@@ -285,9 +285,30 @@
                 addBuyer('prestige', '自動転生', true, 'SMART', prestigeSettingsHtml);
             }
 
-            // 自動次元供犠 (IC8)
-            const sacrificeUnlocked = (gameLogic.getChallengeReward(8) === 'auto');
-            addBuyer('sacrifice', '次元供犠', sacrificeUnlocked, sacrificeUnlocked ? "SMART" : "");
+            // 自動次元供犠 (IC8) + 倍率設定
+            const sacrificeUnlocked = (gameLogic.getChallengeReward(8) === 'auto') || !!state.debugMode;
+            let sacrificeSettingsHtml = "";
+            if (sacrificeUnlocked) {
+                if (!state.autobuyers.sacrificeSettings) {
+                    state.autobuyers.sacrificeSettings = { multiplier: "1.1" };
+                }
+                const sacS = state.autobuyers.sacrificeSettings;
+                const sacValRaw = (sacS.multiplier !== undefined && sacS.multiplier !== null && String(sacS.multiplier).trim() !== '') ? String(sacS.multiplier) : "1.1";
+                const sacInitRes = (typeof validatePrecisionInput === 'function') ? validatePrecisionInput(sacValRaw, 'relative') : { valid: true, previewText: '' };
+                const safeSacVal = sacValRaw.replace(/"/g, '&quot;');
+                sacrificeSettingsHtml = `
+                    <div class="precision-panel" style="margin-top:10px; padding:10px; background:rgba(0,0,0,0.3); border-radius:5px; border:1px solid #f39c12;">
+                        <div style="font-size:0.7rem; color:#f39c12; margin-bottom:5px;">⚙️ 自動供犠設定</div>
+                        <div style="font-size:0.68rem; color:var(--text-dim, #aaa); margin-bottom:4px;">発動倍率 (例: 1.1 / 2 / 10 / 1.37e3 / 1e5 / 1.5K)</div>
+                        <input type="text" value="${safeSacVal}"
+                            oninput="if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, 'relative', this.value);"
+                            onchange="const res = validatePrecisionInput(this.value, 'relative'); if (!res.valid || !res.logDecimal || res.logDecimal.lt(0.001)) { alert('無効な値です。1より大きい倍率を入力してください (例: 1.1, 2, 10, 1.37e3, 1e5, 1.5K)。'); this.value = '1.1'; state.autobuyers.sacrificeSettings.multiplier = '1.1'; } else { state.autobuyers.sacrificeSettings.multiplier = this.value.trim(); } if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, 'relative', this.value); saveGame();"
+                            style="width:100%; margin-top:4px; background:#111; color:#f39c12; border:1px solid #444; font-size:0.8rem; text-align:center; border-radius:3px;">
+                        <div class="precision-preview" style="font-size:0.68rem; margin-top:4px; text-align:center; color:${sacInitRes.valid ? 'var(--text-dim, #aaa)' : '#ff6b6b'};">${sacInitRes.previewText || ''}</div>
+                    </div>
+                `;
+            }
+            addBuyer('sacrifice', '次元供犠', sacrificeUnlocked, sacrificeUnlocked ? "SMART" : "", sacrificeSettingsHtml);
         },
 
         updateAchievementUI: function(force = false) {

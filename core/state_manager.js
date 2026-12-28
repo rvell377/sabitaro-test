@@ -85,6 +85,9 @@
                 value: "20", // 目標値 (log10)
                 lastPrestigeGainLog: "0"
             },
+            sacrificeSettings: {
+                multiplier: "1.1"
+            },
             dimBuyMode: "max", // "max" (一括購入) or "single" (1個ずつ購入)
             dimBuyModes: {} // 各次元個別の購入モード設定 (任意)
         },

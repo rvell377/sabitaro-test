@@ -56,41 +56,83 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tick = (dt, gdt) => {
         const now = Date.now();
-        // 統計更新
-        if (window.debugSpeed !== 0) {
-            state.totalRealTime += dt; state.totalGameTime += gdt;
-            state.prestigeRealTime += dt; state.prestigeGameTime += gdt;
-            state.infinityRealTime += dt; state.infinityGameTime += gdt;
-            state.eternityRealTime += dt; state.eternityGameTime += gdt;
-            state.crystallizationRealTime = (state.crystallizationRealTime || 0) + dt;
-            state.crystallizationGameTime = (state.crystallizationGameTime || 0) + gdt;
-        }
+        const speed = (window.debugSpeed !== undefined ? window.debugSpeed : 1);
+        const isAccelerated = (speed > 1 && !state.isProcessingOfflineTime);
 
-        // 高速処理中かどうかの判定に基づいた基準時間の算出
-        // Date.now() は 1フレーム内で一定なため、高速処理中は gameTime (開始時からの経過秒) をベースにした仮想ミリ秒を使用
-        const virtualNow = state.isProcessingOfflineTime ? (state.startTime + state.totalGameTime * 1000) : now;
+        if (isAccelerated) {
+            const subSteps = Math.min(12, Math.max(1, Math.ceil(gdt / 0.25)));
+            const stepDt = dt / subSteps;
+            const stepGdt = gdt / subSteps;
+            const buyQty = (window.uiManager && window.uiManager.buyQuantity) ? window.uiManager.buyQuantity : '1';
 
-        // 高速BC検知
-        const crunchesThisTick = state.infinityCount - lastCrunchCount;
-        lastCrunchCount = state.infinityCount;
-        crunchSpeedStatus = (crunchesThisTick >= 2) ? 1 : 0;
+            for (let s = 0; s < subSteps; s++) {
+                state.totalRealTime += stepDt; state.totalGameTime += stepGdt;
+                state.prestigeRealTime += stepDt; state.prestigeGameTime += stepGdt;
+                state.infinityRealTime += stepDt; state.infinityGameTime += stepGdt;
+                state.eternityRealTime += stepDt; state.eternityGameTime += stepGdt;
+                state.crystallizationRealTime = (state.crystallizationRealTime || 0) + stepDt;
+                state.crystallizationGameTime = (state.crystallizationGameTime || 0) + stepGdt;
 
-        // 自動購入
-        let interval = 0.05;
-        if (window.debugSpeed !== 0) {
-            autobuyerTimer += dt;
-            if (autobuyerTimer >= interval) {
-                const buyQty = (window.uiManager && window.uiManager.buyQuantity) ? window.uiManager.buyQuantity : '1';
+                const virtualNow = state.startTime + state.totalGameTime * 1000;
+                if (state.lastCrunchTime > virtualNow) state.lastCrunchTime = virtualNow;
+                if (state.lastPrestigeTime > virtualNow) state.lastPrestigeTime = virtualNow;
+                if (window.gameLogic && window.gameLogic.autobuyerLastRuns) {
+                    const runs = window.gameLogic.autobuyerLastRuns;
+                    for (const k in runs) {
+                        if (runs[k] > virtualNow) runs[k] = virtualNow;
+                    }
+                }
+
                 window.gameLogic.runAutobuyers(buyQty, virtualNow);
-                autobuyerTimer = 0;
-            }
-        }
 
-        // 生産ロジック (リセット発生tickでは旧次元の生産混入を防止するためスキップ)
-        if (window.resetOccurredThisTick) {
-            window.resetOccurredThisTick = false;
+                if (window.resetOccurredThisTick) {
+                    window.resetOccurredThisTick = false;
+                } else {
+                    window.gameLogic.produce(stepGdt);
+                }
+            }
+            autobuyerTimer = 0;
+
+            const crunchesThisTick = state.infinityCount - lastCrunchCount;
+            lastCrunchCount = state.infinityCount;
+            crunchSpeedStatus = (crunchesThisTick >= 2) ? 1 : 0;
         } else {
-            window.gameLogic.produce(gdt);
+            // 統計更新
+            if (window.debugSpeed !== 0) {
+                state.totalRealTime += dt; state.totalGameTime += gdt;
+                state.prestigeRealTime += dt; state.prestigeGameTime += gdt;
+                state.infinityRealTime += dt; state.infinityGameTime += gdt;
+                state.eternityRealTime += dt; state.eternityGameTime += gdt;
+                state.crystallizationRealTime = (state.crystallizationRealTime || 0) + dt;
+                state.crystallizationGameTime = (state.crystallizationGameTime || 0) + gdt;
+            }
+
+            // 高速処理中かどうかの判定に基づいた基準時間の算出
+            // Date.now() は 1フレーム内で一定なため、高速処理中は gameTime (開始時からの経過秒) をベースにした仮想ミリ秒を使用
+            const virtualNow = state.isProcessingOfflineTime ? (state.startTime + state.totalGameTime * 1000) : now;
+
+            // 高速BC検知
+            const crunchesThisTick = state.infinityCount - lastCrunchCount;
+            lastCrunchCount = state.infinityCount;
+            crunchSpeedStatus = (crunchesThisTick >= 2) ? 1 : 0;
+
+            // 自動購入
+            let interval = 0.05;
+            if (window.debugSpeed !== 0) {
+                autobuyerTimer += dt;
+                if (autobuyerTimer >= interval) {
+                    const buyQty = (window.uiManager && window.uiManager.buyQuantity) ? window.uiManager.buyQuantity : '1';
+                    window.gameLogic.runAutobuyers(buyQty, virtualNow);
+                    autobuyerTimer = 0;
+                }
+            }
+
+            // 生産ロジック (リセット発生tickでは旧次元の生産混入を防止するためスキップ)
+            if (window.resetOccurredThisTick) {
+                window.resetOccurredThisTick = false;
+            } else {
+                window.gameLogic.produce(gdt);
+            }
         }
 
         // マイルストーン監視

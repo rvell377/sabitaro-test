@@ -52,6 +52,9 @@
                 if (loaded.autobuyers.crunchSettings) {
                     loaded.autobuyers.crunchSettings.peakEffLog = new Decimal(-Infinity);
                 }
+                if (!loaded.autobuyers.sacrificeSettings) {
+                    loaded.autobuyers.sacrificeSettings = { multiplier: "1.1" };
+                }
             } else {
                 if (!loaded.autobuyers.crunchSettings) {
                     if (initialState && initialState.autobuyers && initialState.autobuyers.crunchSettings) {
@@ -77,6 +80,13 @@
                 }
                 if (!loaded.autobuyers.prestigeSettings && initialState && initialState.autobuyers && initialState.autobuyers.prestigeSettings) {
                     loaded.autobuyers.prestigeSettings = JSON.parse(JSON.stringify(initialState.autobuyers.prestigeSettings));
+                }
+                if (!loaded.autobuyers.sacrificeSettings) {
+                    loaded.autobuyers.sacrificeSettings = (initialState && initialState.autobuyers && initialState.autobuyers.sacrificeSettings)
+                        ? JSON.parse(JSON.stringify(initialState.autobuyers.sacrificeSettings))
+                        : { multiplier: "1.1" };
+                } else if (loaded.autobuyers.sacrificeSettings.multiplier === undefined || loaded.autobuyers.sacrificeSettings.multiplier === null || String(loaded.autobuyers.sacrificeSettings.multiplier).trim() === '') {
+                    loaded.autobuyers.sacrificeSettings.multiplier = "1.1";
                 }
             }
 
