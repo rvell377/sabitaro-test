@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#4c2870"/>
+      <stop offset="48%" stop-color="#1b112b"/>
+      <stop offset="100%" stop-color="#07040d"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="36%" r="42%">
+      <stop offset="0%" stop-color="#ffd700" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#a855f7" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="monument" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2b857"/>
+      <stop offset="40%" stop-color="#8c4a27"/>
+      <stop offset="75%" stop-color="#3b2338"/>
+      <stop offset="100%" stop-color="#1c1324"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c5616"/>
+      <stop offset="50%" stop-color="#ffe082"/>
+      <stop offset="100%" stop-color="#7c5616"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="100" r="102" fill="url(#halo)"/>
+  <!-- Radiant Halo Ring -->
+  <circle cx="128" cy="88" r="56" fill="none" stroke="#ffd700" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="6 4" filter="url(#glow)"/>
+  <circle cx="128" cy="88" r="44" fill="none" stroke="#c084fc" stroke-opacity="0.7" stroke-width="1.5"/>
+  <!-- Majestic Brass-Rimmed Pedestal -->
+  <path d="M56 202 L200 202 L212 224 L44 224 Z" fill="#1b1426" stroke="url(#brass)" stroke-width="2"/>
+  <rect x="66" y="190" width="124" height="14" rx="2" fill="#291d38" stroke="url(#brass)" stroke-width="1.5"/>
+  <rect x="100" y="207" width="56" height="10" rx="2" fill="url(#brass)"/>
+  <!-- Crystal Crown / Spires Behind Deity -->
+  <g filter="url(#glow)">
+    <polygon points="128,16 140,66 116,66" fill="#ffd700"/>
+    <polygon points="94,32 114,76 90,84" fill="#ef4444"/>
+    <polygon points="162,32 166,84 142,76" fill="#a855f7"/>
+    <polygon points="72,64 98,96 78,108" fill="#60a5fa"/>
+    <polygon points="184,64 178,108 158,96" fill="#2ecc71"/>
+  </g>
+  <!-- Heroic Stylized Iron-Nail Guardian / Sabitaro Monument -->
+  <path d="M96 190 L102 118 Q106 96 128 96 Q150 96 154 118 L160 190 Z" fill="url(#monument)" stroke="#f6d365" stroke-width="2"/>
+  <!-- Guardian Head / Nail Cap Crown -->
+  <ellipse cx="128" cy="76" rx="26" ry="12" fill="url(#brass)" stroke="#fff3c4" stroke-width="1.5"/>
+  <circle cx="128" cy="86" r="16" fill="#2d1b2e" stroke="#f6d365" stroke-width="1.6"/>
+  <!-- Radiant Eyes & Chest Crystal Core -->
+  <g filter="url(#glow)">
+    <circle cx="122" cy="85" r="2.8" fill="#fff7cc"/>
+    <circle cx="134" cy="85" r="2.8" fill="#fff7cc"/>
+    <polygon points="128,116 142,138 128,160 114,138" fill="#c084fc" stroke="#ffffff" stroke-width="1.6"/>
+  </g>
+  <!-- Flanking Base Crystals -->
+  <polygon points="62,190 78,144 94,190" fill="#f59e0b" opacity="0.9"/>
+  <polygon points="162,190 178,144 194,190" fill="#ef4444" opacity="0.9"/>
+  <polygon points="78,190 92,160 104,190" fill="#a855f7" opacity="0.88"/>
+  <polygon points="152,190 164,160 178,190" fill="#60a5fa" opacity="0.88"/>
+</svg>

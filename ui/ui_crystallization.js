@@ -805,6 +805,9 @@
                 } else {
                     const sculpture = GAME_DATA.sculptures.find(s => s.id === sculptureId);
                     const displayName = sculpture ? sculpture.name : sculptureId;
+                    const imgHtml = (sculpture && sculpture.image)
+                        ? `<div class="sculpture-pedestal-thumb"><img class="sculpture-pedestal-img" src="${sculpture.image}" alt="${displayName}" loading="lazy"></div>`
+                        : '';
                     const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier(sculptureId) : 1.0;
                     const pData = (state.sculpturePolish && state.sculpturePolish[sculptureId]) || { level: 0 };
                     const dragAttr = (state.uiMode !== 'mobile') ? ' draggable="true"' : '';
@@ -812,6 +815,7 @@
                         <div class="gallery-pedestal-card" data-slot-idx="${slotIdx}"${dragAttr} data-sculpture-id="${sculptureId}" style="min-height: 140px;">
                             <div>
                                 <span class="brass-plaque" style="font-size: 0.65rem; margin-bottom: 8px;">PEDESTAL #${slotIdx + 1}</span>
+                                ${imgHtml}
                                 <div style="font-weight: bold; color: #e0d0ff; font-size: 1.05rem; text-shadow: 0 0 10px rgba(162, 107, 253, 0.5); margin: 6px 0;">${displayName}</div>
                                 <div style="font-size: 0.75rem; color: #ffd700; margin-bottom: 2px;">研磨 Lv.${pData.level || 0} (×${pMult.toFixed(2)})</div>
                                 <div style="font-size: 0.75rem; color: #a26bfd;">展示中 (加護発動中)</div>
@@ -855,17 +859,98 @@
                 }
             }
 
-            // 3. Render Sculpture Catalog
-            let catalogHTML = '';
+            // 3. Render Sculpture Catalog (構造は解放/展示/モード変化時のみ再構築し、素材量や研磨ゲージはインプレース更新でちらつき・クリック抜けを完全防止)
+            const catalogStructHash = `${(state.unlockedSculptures || []).join(',')}|${(state.exhibitionSlots || []).map(x => x || '').join(',')}|${state.uiMode || 'classic'}`;
+            const hasExistingCards = typeof catalogContainer.querySelector === 'function' ? !!catalogContainer.querySelector('.gallery-catalog-card') : !!catalogContainer.innerHTML;
+            if (catalogStructHash !== this._lastGalleryCatalogStructHash || !hasExistingCards) {
+                this._lastGalleryCatalogStructHash = catalogStructHash;
+                let catalogHTML = '';
+                GAME_DATA.sculptures.forEach(sc => {
+                    const isCrafted = state.unlockedSculptures.includes(sc.id);
+                    const isExhibited = state.exhibitionSlots.includes(sc.id);
+                    const imgHtml = sc.image
+                        ? `<div class="sculpture-catalog-thumb"><img class="sculpture-catalog-img" src="${sc.image}" alt="${sc.name}" loading="lazy"></div>`
+                        : '';
+
+                    let statusText = '';
+                    let actionBtnHTML = '';
+                    if (isExhibited) {
+                        statusText = `<span style="color: #a26bfd; font-weight: bold;">[ 展示中 ]</span>`;
+                        actionBtnHTML = `<button id="sc-action-btn-${sc.id}" class="gallery-exhibiting-btn" disabled style="width: 100%; padding: 8px; font-weight: bold; background: #333; color: #777; border: 1px solid #444; border-radius: 4px; cursor: not-allowed; opacity: 0.6;">展示中 (Active)</button>`;
+                    } else if (isCrafted) {
+                        statusText = `<span style="color: #2ecc71; font-weight: bold;">[ クラフト済・展示可能 ]</span>`;
+                        const hasEmptySlot = state.exhibitionSlots.includes(null);
+                        const btnLabel = hasEmptySlot ? "展示する" : "展示する (入替)";
+                        const btnBg = hasEmptySlot ? "#a26bfd" : "#8e44ad";
+                        actionBtnHTML = `<button id="sc-action-btn-${sc.id}" class="gallery-exhibit-btn" data-id="${sc.id}" style="width: 100%; padding: 8px; font-weight: bold; background: ${btnBg}; color: #fff; border: none; border-radius: 4px; cursor: pointer; transition: background 0.2s;">${btnLabel}</button>`;
+                    } else {
+                        statusText = `<span style="color: #e67e22; font-weight: bold;">[ 未クラフト ]</span>`;
+                        actionBtnHTML = `<button id="sc-action-btn-${sc.id}" class="gallery-craft-btn" data-id="${sc.id}" style="width: 100%; padding: 8px; font-weight: bold; background: #555; color: #fff; border: none; border-radius: 4px; cursor: not-allowed; opacity: 0.5;">クラフト</button>`;
+                    }
+
+                    let polishSectionHTML = '';
+                    if (isCrafted) {
+                        polishSectionHTML = `
+                            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; padding: 10px; margin-bottom: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                    <span id="sc-polish-lvl-${sc.id}" style="font-size: 0.82rem; color: #ffd700; font-weight: bold;">✨ 研磨度: Lv.0 / 10</span>
+                                    <span id="sc-polish-mult-${sc.id}" style="font-size: 0.82rem; color: #00d5ff; font-family: monospace;">効果倍率: ×1.00</span>
+                                </div>
+                                <div style="width: 100%; height: 6px; background: rgba(0,0,0,0.4); border-radius: 3px; overflow: hidden; margin-bottom: 6px;">
+                                    <div id="sc-polish-bar-${sc.id}" style="width: 0%; height: 100%; background: linear-gradient(90deg, #ffd700, #00d5ff); transition: width 0.2s;"></div>
+                                </div>
+                                <div id="sc-polish-xp-${sc.id}" style="font-size: 0.72rem; color: var(--text-dim); text-align: right; margin-bottom: 8px;">0 / 60 XP</div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                                    <button id="sc-polish-btn-${sc.id}" class="gallery-polish-btn" data-id="${sc.id}" style="padding: 6px 4px; font-size: 0.75rem; background: #444; color: #fff; border: 1px solid #333; border-radius: 4px; cursor: not-allowed; line-height: 1.2;">
+                                        💎 素材研磨 (+50%XP)<br><small id="sc-polish-cost-${sc.id}" style="font-size: 0.68rem; opacity: 0.85;"></small>
+                                    </button>
+                                    <button id="sc-manual-btn-${sc.id}" class="gallery-manual-btn" data-id="${sc.id}" style="padding: 6px 4px; font-size: 0.75rem; background: #444; color: #fff; border: 1px solid #333; border-radius: 4px; cursor: not-allowed; line-height: 1.2;">
+                                        🧤 職人の手入れ (+30s)<br><small id="sc-manual-cd-${sc.id}" style="font-size: 0.68rem; opacity: 0.85;">CT: 2.0s</small>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const dragAttrs = (isCrafted && !isExhibited && state.uiMode !== 'mobile')
+                        ? ` draggable="true" data-sculpture-id="${sc.id}"`
+                        : '';
+                    catalogHTML += `
+                        <div class="gallery-catalog-card"${dragAttrs} style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <div class="sculpture-catalog-header">
+                                    ${imgHtml}
+                                    <div style="flex: 1; min-width: 0;">
+                                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
+                                            <span style="font-weight: bold; font-size: 1.05rem; color: #a26bfd;">💎 ${sc.name}</span>
+                                            <span style="font-size: 0.78rem;">${statusText}</span>
+                                        </div>
+                                        <div style="font-size: 0.85rem; color: #ccc; line-height: 1.45;">${sc.desc}</div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.82rem; color: var(--text-dim); margin: 10px 0 12px;">必要素材: <span id="sc-cost-${sc.id}"></span></div>
+                                ${polishSectionHTML}
+                            </div>
+                            <div>
+                                ${actionBtnHTML}
+                            </div>
+                        </div>
+                    `;
+                });
+                catalogContainer.innerHTML = catalogHTML;
+            }
+
+            // 3b. In-place dynamic updates for costs, craft availability, and polish gauges (DOM破壊なし)
+            const now = Date.now();
             GAME_DATA.sculptures.forEach(sc => {
                 const isCrafted = state.unlockedSculptures.includes(sc.id);
                 const isExhibited = state.exhibitionSlots.includes(sc.id);
 
-                // Cost checks and formatting
+                // Cost texts & craft affordability
                 let costTexts = [];
                 let canAfford = true;
                 for (const [resource, amt] of Object.entries(sc.cost)) {
-                    const playerAmt = state.crystalMass[resource] || 0;
+                    const playerAmt = (state.crystalMass && state.crystalMass[resource]) || 0;
                     const nameJP = resource === 'goethite' ? '針鉄鉱' :
                                    resource === 'hematite' ? '赤鉄鉱' :
                                    resource === 'magnetite' ? '磁鉄鉱' :
@@ -875,27 +960,25 @@
                     costTexts.push(`<span style="color: ${hasEnough ? '#2ecc71' : '#e74c3c'};">${nameJP}: ${playerAmt.toFixed(2)} / ${amt}g</span>`);
                 }
                 const costHTML = costTexts.join(', ');
-
-                // Status indicator text
-                let statusText = '';
-                let actionBtnHTML = '';
-
-                if (isExhibited) {
-                    statusText = `<span style="color: #a26bfd; font-weight: bold;">[ 展示中 ]</span>`;
-                    actionBtnHTML = `<button class="gallery-exhibiting-btn" disabled style="width: 100%; padding: 8px; font-weight: bold; background: #333; color: #777; border: 1px solid #444; border-radius: 4px; cursor: not-allowed; opacity: 0.6;">展示中 (Active)</button>`;
-                } else if (isCrafted) {
-                    statusText = `<span style="color: #2ecc71; font-weight: bold;">[ クラフト済・展示可能 ]</span>`;
-                    const hasEmptySlot = state.exhibitionSlots.includes(null);
-                    const btnLabel = hasEmptySlot ? "展示する" : "展示する (入替)";
-                    const btnBg = hasEmptySlot ? "#a26bfd" : "#8e44ad";
-                    actionBtnHTML = `<button class="gallery-exhibit-btn" data-id="${sc.id}" style="width: 100%; padding: 8px; font-weight: bold; background: ${btnBg}; color: #fff; border: none; border-radius: 4px; cursor: pointer; transition: background 0.2s;">${btnLabel}</button>`;
-                } else {
-                    statusText = `<span style="color: #e67e22; font-weight: bold;">[ 未クラフト ]</span>`;
-                    actionBtnHTML = `<button class="gallery-craft-btn" data-id="${sc.id}" ${canAfford ? '' : 'disabled'} style="width: 100%; padding: 8px; font-weight: bold; background: ${canAfford ? '#e67e22' : '#555'}; color: #fff; border: none; border-radius: 4px; cursor: ${canAfford ? 'pointer' : 'not-allowed'}; opacity: ${canAfford ? '1' : '0.5'};">クラフト</button>`;
+                const costEl = document.getElementById(`sc-cost-${sc.id}`);
+                if (costEl && costEl.innerHTML !== costHTML) {
+                    costEl.innerHTML = costHTML;
                 }
 
-                // Polish & Care Section for crafted sculptures
-                let polishSectionHTML = '';
+                if (!isCrafted && !isExhibited) {
+                    const craftBtn = document.getElementById(`sc-action-btn-${sc.id}`);
+                    if (craftBtn) {
+                        const shouldDisable = !canAfford;
+                        if (craftBtn.disabled !== shouldDisable) craftBtn.disabled = shouldDisable;
+                        const nextBg = canAfford ? '#e67e22' : '#555';
+                        const nextCursor = canAfford ? 'pointer' : 'not-allowed';
+                        const nextOpacity = canAfford ? '1' : '0.5';
+                        if (craftBtn.style.background !== nextBg) craftBtn.style.background = nextBg;
+                        if (craftBtn.style.cursor !== nextCursor) craftBtn.style.cursor = nextCursor;
+                        if (craftBtn.style.opacity !== nextOpacity) craftBtn.style.opacity = nextOpacity;
+                    }
+                }
+
                 if (isCrafted) {
                     const polishData = (state.sculpturePolish && state.sculpturePolish[sc.id]) || { level: 0, xp: 0 };
                     const pLvl = polishData.level || 0;
@@ -905,70 +988,66 @@
                     const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier(sc.id) : 1.0;
                     const xpPct = (pLvl >= maxLvl) ? 100 : Math.min(100, Math.floor((pXp / pReq) * 100));
 
-                    // Polish material cost: 15% * (1 + 0.1 * L)
                     const matCostTexts = [];
                     let canAffordPolish = (pLvl < maxLvl);
                     for (const [res, amt] of Object.entries(sc.cost)) {
                         const need = Math.max(1, Math.round(amt * 0.15 * (1 + pLvl * 0.1)));
-                        const playerAmt = state.crystalMass[res] || 0;
+                        const playerAmt = (state.crystalMass && state.crystalMass[res]) || 0;
                         const nameJP = res === 'goethite' ? '針' : res === 'hematite' ? '赤' : res === 'magnetite' ? '磁' : 'アカ';
                         if (playerAmt < need) canAffordPolish = false;
                         matCostTexts.push(`${nameJP}: ${need}g`);
                     }
-                    const polishCostLabel = matCostTexts.join(' / ');
+                    const polishCostLabel = `(${matCostTexts.join(' / ')})`;
 
-                    const lastManual = (Action.lastManualPolishTimes && Action.lastManualPolishTimes[sc.id]) || 0;
-                    const now = Date.now();
-                    const cdRemaining = Math.max(0, ((2000 - (now - lastManual)) / 1000)).toFixed(1);
-                    const isManualOnCd = cdRemaining > 0;
+                    const lastManual = (window.Action && Action.lastManualPolishTimes && Action.lastManualPolishTimes[sc.id]) || 0;
+                    const cdRemNum = Math.max(0, (2000 - (now - lastManual)) / 1000);
+                    const isManualOnCd = cdRemNum > 0;
+                    const canManual = !isManualOnCd && pLvl < maxLvl;
 
-                    polishSectionHTML = `
-                        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; padding: 10px; margin-bottom: 12px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                <span style="font-size: 0.82rem; color: #ffd700; font-weight: bold;">✨ 研磨度: Lv.${pLvl} / ${maxLvl}</span>
-                                <span style="font-size: 0.82rem; color: #00d5ff; font-family: monospace;">効果倍率: ×${pMult.toFixed(2)}</span>
-                            </div>
-                            <div style="width: 100%; height: 6px; background: rgba(0,0,0,0.4); border-radius: 3px; overflow: hidden; margin-bottom: 6px;">
-                                <div style="width: ${xpPct}%; height: 100%; background: linear-gradient(90deg, #ffd700, #00d5ff); transition: width 0.2s;"></div>
-                            </div>
-                            <div style="font-size: 0.72rem; color: var(--text-dim); text-align: right; margin-bottom: 8px;">
-                                ${pLvl >= maxLvl ? 'MAX LEVEL' : `${Math.floor(pXp)} / ${pReq} XP`}
-                            </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                                <button class="gallery-polish-btn" data-id="${sc.id}" ${canAffordPolish ? '' : 'disabled'} style="padding: 6px 4px; font-size: 0.75rem; background: ${canAffordPolish ? 'rgba(243, 156, 18, 0.8)' : '#444'}; color: #fff; border: 1px solid ${canAffordPolish ? '#f39c12' : '#333'}; border-radius: 4px; cursor: ${canAffordPolish ? 'pointer' : 'not-allowed'}; line-height: 1.2;">
-                                    💎 素材研磨 (+50%XP)<br><small style="font-size: 0.68rem; opacity: 0.85;">(${polishCostLabel})</small>
-                                </button>
-                                <button class="gallery-manual-btn" data-id="${sc.id}" ${(!isManualOnCd && pLvl < maxLvl) ? '' : 'disabled'} style="padding: 6px 4px; font-size: 0.75rem; background: ${(!isManualOnCd && pLvl < maxLvl) ? 'rgba(52, 152, 219, 0.8)' : '#444'}; color: #fff; border: 1px solid ${(!isManualOnCd && pLvl < maxLvl) ? '#3498db' : '#333'}; border-radius: 4px; cursor: ${(!isManualOnCd && pLvl < maxLvl) ? 'pointer' : 'not-allowed'}; line-height: 1.2;">
-                                    🧤 職人の手入れ (+30s)<br><small style="font-size: 0.68rem; opacity: 0.85;">${isManualOnCd ? `CT: ${cdRemaining}s` : 'CT: 2.0s'}</small>
-                                </button>
-                            </div>
-                        </div>
-                    `;
+                    const lvlEl = document.getElementById(`sc-polish-lvl-${sc.id}`);
+                    const multEl = document.getElementById(`sc-polish-mult-${sc.id}`);
+                    const barEl = document.getElementById(`sc-polish-bar-${sc.id}`);
+                    const xpEl = document.getElementById(`sc-polish-xp-${sc.id}`);
+                    const pBtn = document.getElementById(`sc-polish-btn-${sc.id}`);
+                    const pCostEl = document.getElementById(`sc-polish-cost-${sc.id}`);
+                    const mBtn = document.getElementById(`sc-manual-btn-${sc.id}`);
+                    const mCdEl = document.getElementById(`sc-manual-cd-${sc.id}`);
+
+                    const nextLvlTxt = `✨ 研磨度: Lv.${pLvl} / ${maxLvl}`;
+                    const nextMultTxt = `効果倍率: ×${pMult.toFixed(2)}`;
+                    const nextBarW = `${xpPct}%`;
+                    const nextXpTxt = pLvl >= maxLvl ? 'MAX LEVEL' : `${Math.floor(pXp)} / ${pReq} XP`;
+                    const nextCdTxt = isManualOnCd ? `CT: ${cdRemNum.toFixed(1)}s` : 'CT: 2.0s';
+
+                    if (lvlEl && lvlEl.textContent !== nextLvlTxt) lvlEl.textContent = nextLvlTxt;
+                    if (multEl && multEl.textContent !== nextMultTxt) multEl.textContent = nextMultTxt;
+                    if (barEl && barEl.style.width !== nextBarW) barEl.style.width = nextBarW;
+                    if (xpEl && xpEl.textContent !== nextXpTxt) xpEl.textContent = nextXpTxt;
+                    if (pCostEl && pCostEl.textContent !== polishCostLabel) pCostEl.textContent = polishCostLabel;
+                    if (mCdEl && mCdEl.textContent !== nextCdTxt) mCdEl.textContent = nextCdTxt;
+
+                    if (pBtn) {
+                        const pDisabled = !canAffordPolish;
+                        if (pBtn.disabled !== pDisabled) pBtn.disabled = pDisabled;
+                        const pBg = canAffordPolish ? 'rgba(243, 156, 18, 0.8)' : '#444';
+                        const pBorder = canAffordPolish ? '1px solid #f39c12' : '1px solid #333';
+                        const pCur = canAffordPolish ? 'pointer' : 'not-allowed';
+                        if (pBtn.style.background !== pBg) pBtn.style.background = pBg;
+                        if (pBtn.style.border !== pBorder) pBtn.style.border = pBorder;
+                        if (pBtn.style.cursor !== pCur) pBtn.style.cursor = pCur;
+                    }
+                    if (mBtn) {
+                        const mDisabled = !canManual;
+                        if (mBtn.disabled !== mDisabled) mBtn.disabled = mDisabled;
+                        const mBg = canManual ? 'rgba(52, 152, 219, 0.8)' : '#444';
+                        const mBorder = canManual ? '1px solid #3498db' : '1px solid #333';
+                        const mCur = canManual ? 'pointer' : 'not-allowed';
+                        if (mBtn.style.background !== mBg) mBtn.style.background = mBg;
+                        if (mBtn.style.border !== mBorder) mBtn.style.border = mBorder;
+                        if (mBtn.style.cursor !== mCur) mBtn.style.cursor = mCur;
+                    }
                 }
-
-                const dragAttrs = (isCrafted && !isExhibited && state.uiMode !== 'mobile')
-                    ? ` draggable="true" data-sculpture-id="${sc.id}"`
-                    : '';
-                catalogHTML += `
-                    <div class="gallery-catalog-card"${dragAttrs} style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between;">
-                        <div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                <span style="font-weight: bold; font-size: 1.1rem; color: #a26bfd;">💎 ${sc.name}</span>
-                                ${statusText}
-                            </div>
-                            <div style="font-size: 0.9rem; color: #ccc; margin-bottom: 12px;">${sc.desc}</div>
-                            <div style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 15px;">必要素材: ${costHTML}</div>
-                            ${polishSectionHTML}
-                        </div>
-                        <div>
-                            ${actionBtnHTML}
-                        </div>
-                    </div>
-                `;
             });
-            if (catalogContainer.innerHTML !== catalogHTML) {
-                catalogContainer.innerHTML = catalogHTML;
-            }
 
             // 4. Render Active Buffs
             let buffsHTML = '';
@@ -1024,7 +1103,7 @@
                     }
                 }
 
-                // 2.5 Render Lattice Summary Card in main subtab
+                // 2.5 Render Lattice Summary Card in main subtab (hash-guarded to prevent 30fps innerHTML flicker)
                 const summaryContainer = document.getElementById('cryst-lattice-summary-container');
                 if (summaryContainer) {
                     const totalStudies = (window.GAME_DATA && GAME_DATA.crystalStudies) ? GAME_DATA.crystalStudies.length : 16;
@@ -1040,33 +1119,37 @@
                         });
                     }
 
-                    const accent = '#a26bfd';
-                    summaryContainer.innerHTML = `
-                        <div style="background: linear-gradient(135deg, rgba(162, 107, 253, 0.08), rgba(0,0,0,0.3)); border-radius: 12px; padding: 15px; border: 1px solid rgba(162, 107, 253, 0.3); margin-top: 15px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                                <div>
-                                    <h4 style="margin: 0; color: ${accent}; font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
-                                        <span>⚛️ 結晶格子ツリー 進行状況</span>
-                                    </h4>
-                                    <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 3px;">習得済み研究: <b>${unlockedCount} / ${totalStudies}</b> (${pct}%) ｜ 投資済みCP: <b>${spentCP} CP</b></div>
+                    const summaryHash = `${unlockedCount}|${totalStudies}|${spentCP}|${unlocked.join(',')}`;
+                    if (summaryHash !== this._lastLatticeSummaryHash || !summaryContainer.innerHTML) {
+                        this._lastLatticeSummaryHash = summaryHash;
+                        const accent = '#a26bfd';
+                        summaryContainer.innerHTML = `
+                            <div style="background: linear-gradient(135deg, rgba(162, 107, 253, 0.08), rgba(0,0,0,0.3)); border-radius: 12px; padding: 15px; border: 1px solid rgba(162, 107, 253, 0.3); margin-top: 15px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div>
+                                        <h4 style="margin: 0; color: ${accent}; font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
+                                            <span>⚛️ 結晶格子ツリー 進行状況</span>
+                                        </h4>
+                                        <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 3px;">習得済み研究: <b>${unlockedCount} / ${totalStudies}</b> (${pct}%) ｜ 投資済みCP: <b>${spentCP} CP</b></div>
+                                    </div>
+                                    <button id="open-lattice-overlay-summary-btn" class="modern-btn" style="padding: 6px 14px; font-size: 0.85rem; background: rgba(162, 107, 253, 0.25); border: 1px solid ${accent}; color: #fff; cursor: pointer; border-radius: 6px; font-weight: bold; transition: all 0.2s;">
+                                        🌐 ツリー全画面展開
+                                    </button>
                                 </div>
-                                <button id="open-lattice-overlay-summary-btn" class="modern-btn" style="padding: 6px 14px; font-size: 0.85rem; background: rgba(162, 107, 253, 0.25); border: 1px solid ${accent}; color: #fff; cursor: pointer; border-radius: 6px; font-weight: bold; transition: all 0.2s;">
-                                    🌐 ツリー全画面展開
-                                </button>
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 80px; overflow-y: auto; padding: 4px; background: rgba(0,0,0,0.2); border-radius: 6px;">
+                                    ${unlockedCount > 0 ? unlocked.map(id => {
+                                        const st = (window.GAME_DATA && GAME_DATA.crystalStudies) ? GAME_DATA.crystalStudies.find(s => s.id === id) : null;
+                                        return `<span style="font-size: 0.72rem; padding: 2px 8px; background: rgba(162, 107, 253, 0.2); border: 1px solid rgba(162, 107, 253, 0.4); border-radius: 4px; color: #e0d0ff;">#${id} ${st ? st.name : ''}</span>`;
+                                    }).join('') : '<span style="font-size: 0.75rem; color: var(--text-dim); padding: 4px;">研究はまだ習得されていません。ツリーを開いて研究を習得しましょう。</span>'}
+                                </div>
                             </div>
-                            <div style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 80px; overflow-y: auto; padding: 4px; background: rgba(0,0,0,0.2); border-radius: 6px;">
-                                ${unlockedCount > 0 ? unlocked.map(id => {
-                                    const st = (window.GAME_DATA && GAME_DATA.crystalStudies) ? GAME_DATA.crystalStudies.find(s => s.id === id) : null;
-                                    return `<span style="font-size: 0.72rem; padding: 2px 8px; background: rgba(162, 107, 253, 0.2); border: 1px solid rgba(162, 107, 253, 0.4); border-radius: 4px; color: #e0d0ff;">#${id} ${st ? st.name : ''}</span>`;
-                                }).join('') : '<span style="font-size: 0.75rem; color: var(--text-dim); padding: 4px;">研究はまだ習得されていません。ツリーを開いて研究を習得しましょう。</span>'}
-                            </div>
-                        </div>
-                    `;
-                    const openBtn = document.getElementById('open-lattice-overlay-summary-btn');
-                    if (openBtn) {
-                        openBtn.onclick = () => {
-                            this.openLatticeOverlay();
-                        };
+                        `;
+                        const openBtn = document.getElementById('open-lattice-overlay-summary-btn');
+                        if (openBtn) {
+                            openBtn.onclick = () => {
+                                this.openLatticeOverlay();
+                            };
+                        }
                     }
                 }
 
@@ -1091,9 +1174,6 @@
                 // 5. Check hash of the state
                 const currentHash = state.crystalPoints + "_" + JSON.stringify(state.unlockedStudies) + "_" + state.respecCrystalStudies;
                 if (currentHash === this._lastLatticeHash) {
-                    requestAnimationFrame(() => {
-                        this.drawLatticeConnections();
-                    });
                     return;
                 }
                 this._lastLatticeHash = currentHash;
@@ -1888,12 +1968,14 @@
                 if (!target) return;
                 
                 // Craft button
-                if (target.classList.contains('gallery-craft-btn')) {
-                    const id = target.getAttribute('data-id');
+                const craftBtn = typeof target.closest === 'function' ? target.closest('.gallery-craft-btn') : (target.classList && target.classList.contains('gallery-craft-btn') ? target : null);
+                if (craftBtn) {
+                    const id = craftBtn.getAttribute('data-id');
                     if (window.Action && typeof Action.craftSculpture === 'function') {
                         const success = Action.craftSculpture(id);
                         if (success) {
                             if (window.SoundManager && typeof SoundManager.play === 'function') SoundManager.play('click');
+                            self._lastGalleryCatalogStructHash = null;
                             self.update(true);
                             if (window.uiManager && typeof window.uiManager.showToast === 'function') {
                                 const sc = (window.GAME_DATA && GAME_DATA.sculptures) ? GAME_DATA.sculptures.find(s => s.id === id) : null;
@@ -1919,8 +2001,9 @@
                 }
 
                 // Exhibit button
-                if (target.classList.contains('gallery-exhibit-btn')) {
-                    const id = target.getAttribute('data-id');
+                const exhibitBtn = typeof target.closest === 'function' ? target.closest('.gallery-exhibit-btn') : (target.classList && target.classList.contains('gallery-exhibit-btn') ? target : null);
+                if (exhibitBtn) {
+                    const id = exhibitBtn.getAttribute('data-id');
                     if (window.Action && typeof Action.exhibitSculpture === 'function') {
                         const isAlreadyExhibited = state.exhibitionSlots && state.exhibitionSlots.includes(id);
                         const hasEmptySlot = state.exhibitionSlots && state.exhibitionSlots.includes(null);
@@ -1953,6 +2036,7 @@
                         const success = Action.exhibitSculpture(id);
                         if (success) {
                             if (window.SoundManager && typeof SoundManager.play === 'function') SoundManager.play('click');
+                            self._lastGalleryCatalogStructHash = null;
                             self.update(true);
                             if (window.uiManager && typeof window.uiManager.showToast === 'function') {
                                 const sc = (window.GAME_DATA && GAME_DATA.sculptures) ? GAME_DATA.sculptures.find(s => s.id === id) : null;

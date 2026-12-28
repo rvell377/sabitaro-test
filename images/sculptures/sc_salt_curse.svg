@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e3628"/>
+      <stop offset="50%" stop-color="#12121a"/>
+      <stop offset="100%" stop-color="#050508"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#58d68d" stop-opacity="0.35"/>
+      <stop offset="55%" stop-color="#e67e22" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="idol" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6b3a1e"/>
+      <stop offset="50%" stop-color="#3a2016"/>
+      <stop offset="100%" stop-color="#1c110d"/>
+    </linearGradient>
+    <linearGradient id="salt" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b8ff9e"/>
+      <stop offset="45%" stop-color="#2ecc71"/>
+      <stop offset="100%" stop-color="#145a32"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffbe55"/>
+      <stop offset="55%" stop-color="#d35400"/>
+      <stop offset="100%" stop-color="#6e2c00"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="122" r="96" fill="url(#aura)"/>
+  <!-- Pedestal -->
+  <ellipse cx="128" cy="222" rx="72" ry="13" fill="#0b0c10" stroke="#4f7c58" stroke-width="1.5"/>
+  <path d="M68 210 L188 210 L198 225 L58 225 Z" fill="#14181a" stroke="#5b8a64" stroke-width="1"/>
+  <!-- Jagged Salt Crystals Behind -->
+  <polygon points="86,155 58,86 96,120" fill="url(#salt)" opacity="0.88"/>
+  <polygon points="170,155 198,82 160,122" fill="url(#salt)" opacity="0.88"/>
+  <polygon points="116,80 100,26 128,68" fill="url(#amber)" opacity="0.9"/>
+  <polygon points="140,80 158,30 132,70" fill="url(#salt)" opacity="0.9"/>
+  <!-- Corroded Idol Body -->
+  <path d="M98 208 L92 140 Q94 114 108 106 L104 78 Q128 58 152 78 L148 106 Q162 114 164 140 L158 208 Z" fill="url(#idol)" stroke="#8c5432" stroke-width="2"/>
+  <!-- Mask / Face Carving -->
+  <path d="M108 82 Q128 68 148 82 L144 108 Q128 118 112 108 Z" fill="#2a1710" stroke="#a6633c" stroke-width="1.4"/>
+  <!-- Glowing Eerie Eyes & Chest Sigil -->
+  <g filter="url(#glow)">
+    <polygon points="114,90 123,93 116,98" fill="#82ff9e"/>
+    <polygon points="142,90 133,93 140,98" fill="#82ff9e"/>
+    <polygon points="128,128 142,148 128,170 114,148" fill="none" stroke="#ff9f43" stroke-width="2"/>
+    <circle cx="128" cy="148" r="5" fill="#82ff9e"/>
+  </g>
+  <!-- Foreground Akaganeite Crystal Encrustations -->
+  <polygon points="74,210 92,160 106,210" fill="url(#amber)" opacity="0.92"/>
+  <polygon points="150,210 166,158 184,210" fill="url(#amber)" opacity="0.92"/>
+  <polygon points="88,210 102,178 112,210" fill="url(#salt)" opacity="0.9"/>
+  <polygon points="144,210 158,176 168,210" fill="url(#salt)" opacity="0.9"/>
+</svg>

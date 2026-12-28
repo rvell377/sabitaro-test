@@ -6,6 +6,8 @@
 (function(window) {
     let lastAutobuyerHash = "";
     let lastAchievementHash = "";
+    let lastMilestoneCardsHash = "";
+    let lastMilestoneGoalKey = "";
 
     const UITemplates = {
         updateMilestoneUI: function() {
@@ -14,28 +16,60 @@
             // 状態を明示的に取得して描画
             const goalInfo = gameLogic.getNextGoalInfo();
             const accent = goalInfo ? goalInfo.themeColor : 'var(--color-prestige)';
-            
-            // 1. 最優先目標（タブのトップに強調表示）
-            let topHtml = "";
-            if (goalInfo) {
-                topHtml = `
-                    <div class="upgrade-card" style="background: linear-gradient(135deg, ${accent}22, rgba(0,0,0,0.4)); border: 2px solid ${accent}; padding: 20px; margin-bottom: 20px;">
-                        <div style="font-size: 0.8rem; color: ${accent}; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;">👑 現在の最優先目標</div>
-                        <div style="font-size: 1.3rem; font-weight: bold; margin-bottom: 12px;">${goalInfo.name} <span style="color: ${accent}; font-family: monospace;">(${goalInfo.progress.toFixed(1)}%)</span></div>
-                        <div style="width:100%; height:12px; background:rgba(255,255,255,0.05); border-radius:6px; overflow:hidden; border: 1px solid rgba(255,255,255,0.1); margin-bottom:12px;">
-                            <div style="width:${goalInfo.progress}%; height:100%; background: linear-gradient(90deg, ${accent}, #fff); box-shadow: 0 0 10px ${accent}88; transition: width 0.3s ease;"></div>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
-                            <span style="color: var(--text-dim);"><b style="color:${accent}">報酬:</b> ${goalInfo.rewardPreview}</span>
-                            <span style="color: #fff; font-weight: bold;">目標: <span style="color:${accent}">${goalInfo.remainingText}</span></span>
-                        </div>
-                    </div>
-                `;
+            const isCrystExperienced = ((state.totalCrystallizationCount || 0) > 0 || (state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || (state.rawCrystallon || 0) > 0 || (state.crystalMilestones && state.crystalMilestones.length > 0));
+            const showIM = (gameLogic.isPostBC() || (state.totalInfinityCount || 0) > 0 || (state.infinityCount || 0) > 0 || isCrystExperienced);
+
+            // 構造コンテナを初回のみ作成し、毎フレームの全体 innerHTML 破壊によるちらつきを防止
+            let topHost = document.getElementById('milestone-top-goal-host');
+            let cardsHost = document.getElementById('milestone-cards-host');
+            if (!topHost || !cardsHost) {
+                this.elements.milestoneList.innerHTML = '<div id="milestone-top-goal-host"></div><div id="milestone-cards-host"></div>';
+                topHost = document.getElementById('milestone-top-goal-host');
+                cardsHost = document.getElementById('milestone-cards-host');
+                lastMilestoneGoalKey = "";
+                lastMilestoneCardsHash = "";
             }
+
+            // 1. 最優先目標（枠は目標切替時のみ再構築し、進捗バー・数値のみ差分更新）
+            if (goalInfo) {
+                const goalKey = `${goalInfo.name}|${accent}|${goalInfo.rewardPreview}`;
+                if (goalKey !== lastMilestoneGoalKey) {
+                    lastMilestoneGoalKey = goalKey;
+                    topHost.innerHTML = `
+                        <div class="upgrade-card" style="background: linear-gradient(135deg, ${accent}22, rgba(0,0,0,0.4)); border: 2px solid ${accent}; padding: 20px; margin-bottom: 20px;">
+                            <div style="font-size: 0.8rem; color: ${accent}; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;">👑 現在の最優先目標</div>
+                            <div style="font-size: 1.3rem; font-weight: bold; margin-bottom: 12px;">${goalInfo.name} <span id="milestone-goal-pct" style="color: ${accent}; font-family: monospace;">(${goalInfo.progress.toFixed(1)}%)</span></div>
+                            <div style="width:100%; height:12px; background:rgba(255,255,255,0.05); border-radius:6px; overflow:hidden; border: 1px solid rgba(255,255,255,0.1); margin-bottom:12px;">
+                                <div id="milestone-goal-bar" style="width:${goalInfo.progress}%; height:100%; background: linear-gradient(90deg, ${accent}, #fff); box-shadow: 0 0 10px ${accent}88; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                                <span style="color: var(--text-dim);"><b style="color:${accent}">報酬:</b> ${goalInfo.rewardPreview}</span>
+                                <span style="color: #fff; font-weight: bold;">目標: <span id="milestone-goal-rem" style="color:${accent}">${goalInfo.remainingText}</span></span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const pctEl = document.getElementById('milestone-goal-pct');
+                    const barEl = document.getElementById('milestone-goal-bar');
+                    const remEl = document.getElementById('milestone-goal-rem');
+                    const nextPct = `(${goalInfo.progress.toFixed(1)}%)`;
+                    const nextWidth = `${goalInfo.progress}%`;
+                    if (pctEl && pctEl.textContent !== nextPct) pctEl.textContent = nextPct;
+                    if (barEl && barEl.style.width !== nextWidth) barEl.style.width = nextWidth;
+                    if (remEl && remEl.textContent !== goalInfo.remainingText) remEl.textContent = goalInfo.remainingText;
+                }
+            } else if (lastMilestoneGoalKey !== "NONE") {
+                lastMilestoneGoalKey = "NONE";
+                topHost.innerHTML = "";
+            }
+
+            // 2〜4. マイルストーン一覧（達成状況や解禁状態が変わった時のみ再描画）
+            const cardsHash = `${isCrystExperienced ? 1 : 0}|${showIM ? 1 : 0}|${(state.crystalMilestones || []).join(',')}|${(state.infinityMilestones || []).join(',')}|${(state.prestigeMilestones || []).join(',')}`;
+            if (cardsHash === lastMilestoneCardsHash) return;
+            lastMilestoneCardsHash = cardsHash;
 
             // 2. 結晶化マイルストーン (CM) 一覧
             let cmHtml = "";
-            const isCrystExperienced = ((state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || (state.rawCrystallon || 0) > 0 || (state.crystalMilestones && state.crystalMilestones.length > 0));
             if (GAME_DATA.crystalMilestones && isCrystExperienced) {
                 const cmList = GAME_DATA.crystalMilestones.map(m => {
                     const reached = state.crystalMilestones && state.crystalMilestones.includes(m.id);
@@ -68,7 +102,7 @@
 
             // 3. 無限マイルストーン (IM) 一覧
             let imHtml = "";
-            if (gameLogic.isPostBC() || state.infinityCount > 0 || isCrystExperienced) {
+            if (showIM) {
                 const imList = GAME_DATA.infinityMilestones.map(m => {
                     const reached = state.infinityMilestones.includes(m.id);
                     return `
@@ -109,7 +143,7 @@
             const pmHeader = `<div style="margin: 20px 0 10px; border-bottom: 1px solid var(--color-prestige); padding-bottom: 5px; color: var(--color-prestige); font-size: 0.85rem; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">🚩 転生マイルストーン</div>`;
             const pmContainer = `<div class="upgrade-grid" style="margin-top: 0; padding-top: 0;">${pmList}</div>`;
 
-            this.elements.milestoneList.innerHTML = topHtml + cmHtml + imHtml + pmHeader + pmContainer;
+            cardsHost.innerHTML = cmHtml + imHtml + pmHeader + pmContainer;
         },
 
         updateAutobuyerUI: function(force = false) {

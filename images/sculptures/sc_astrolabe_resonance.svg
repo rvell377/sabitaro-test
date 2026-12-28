@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#3a1e5c"/>
+      <stop offset="55%" stop-color="#140d24"/>
+      <stop offset="100%" stop-color="#06040c"/>
+    </radialGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#d8b4fe"/>
+      <stop offset="75%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#4c1d95" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <!-- Pedestal & Stand -->
+  <ellipse cx="128" cy="224" rx="70" ry="12" fill="#0b0714" stroke="#d4af37" stroke-width="1.5"/>
+  <path d="M118 186 L138 186 L146 220 L110 220 Z" fill="#2b213a" stroke="#d4af37" stroke-width="1.4"/>
+  <!-- 4 Resonating Rings -->
+  <g fill="none" filter="url(#glow)">
+    <circle cx="128" cy="116" r="74" stroke="#f59e0b" stroke-width="3.2"/>
+    <ellipse cx="128" cy="116" rx="70" ry="30" transform="rotate(-32 128 116)" stroke="#ef4444" stroke-width="2.6"/>
+    <ellipse cx="128" cy="116" rx="70" ry="30" transform="rotate(32 128 116)" stroke="#60a5fa" stroke-width="2.6"/>
+    <ellipse cx="128" cy="116" rx="32" ry="68" stroke="#c084fc" stroke-width="2.2"/>
+  </g>
+  <!-- 4 Cardinal Mineral Prisms -->
+  <g filter="url(#glow)">
+    <!-- Goethite Gold (Top) -->
+    <polygon points="128,28 138,44 128,60 118,44" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"/>
+    <!-- Hematite Crimson (Right) -->
+    <polygon points="214,116 198,126 182,116 198,106" fill="#ef4444" stroke="#fca5a5" stroke-width="1.2"/>
+    <!-- Magnetite Blue-Black (Bottom) -->
+    <polygon points="128,172 138,188 128,204 118,188" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.2"/>
+    <!-- Violet Crystal (Left) -->
+    <polygon points="42,116 58,126 74,116 58,106" fill="#a855f7" stroke="#e9d5ff" stroke-width="1.2"/>
+  </g>
+  <!-- Central Harmonic Core -->
+  <circle cx="128" cy="116" r="28" fill="url(#core)"/>
+  <polygon points="128,96 144,116 128,136 112,116" fill="#f3e8ff" stroke="#a855f7" stroke-width="1.8" filter="url(#glow)"/>
+</svg>

@@ -4932,3 +4932,57 @@ body.ui-mode-mobile #bgm-next-btn {
         font-size: 0.66rem;
     }
 }
+
+/* --- Sculpture Artwork Thumbnails (Catalog & Museum Pedestals) --- */
+.sculpture-catalog-header {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.sculpture-catalog-thumb {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(162, 107, 253, 0.25), #09070f);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 0 8px rgba(162, 107, 253, 0.15);
+}
+
+.sculpture-catalog-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sculpture-pedestal-thumb {
+    width: 88px;
+    height: 88px;
+    margin: 6px auto 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.25), #09070f);
+    border: 1.5px solid rgba(212, 175, 55, 0.6);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65), 0 0 12px rgba(162, 107, 253, 0.25);
+}
+
+.sculpture-pedestal-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .sculpture-catalog-thumb {
+        width: 58px;
+        height: 58px;
+    }
+    .sculpture-pedestal-thumb {
+        width: 72px;
+        height: 72px;
+    }
+}

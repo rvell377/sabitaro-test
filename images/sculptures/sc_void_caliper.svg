@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#2a1126"/>
+      <stop offset="55%" stop-color="#110914"/>
+      <stop offset="100%" stop-color="#050307"/>
+    </radialGradient>
+    <radialGradient id="voidCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000"/>
+      <stop offset="52%" stop-color="#1e0633"/>
+      <stop offset="76%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crimsonMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b91c1c"/>
+      <stop offset="50%" stop-color="#5b1219"/>
+      <stop offset="100%" stop-color="#2b090e"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <!-- Pedestal -->
+  <ellipse cx="128" cy="222" rx="74" ry="12" fill="#09050d" stroke="#7f1d1d" stroke-width="1.5"/>
+  <!-- Vernier Caliper Main Beam -->
+  <g transform="rotate(-12 128 120)">
+    <rect x="34" y="84" width="192" height="20" rx="3" fill="url(#crimsonMetal)" stroke="#f87171" stroke-width="1.5"/>
+    <!-- Scale Ticks -->
+    <g stroke="#fca5a5" stroke-width="1.2" opacity="0.75">
+      <line x1="56" y1="86" x2="56" y2="94"/><line x1="72" y1="86" x2="72" y2="97"/>
+      <line x1="88" y1="86" x2="88" y2="94"/><line x1="104" y1="86" x2="104" y2="97"/>
+      <line x1="120" y1="86" x2="120" y2="94"/><line x1="136" y1="86" x2="136" y2="97"/>
+      <line x1="152" y1="86" x2="152" y2="94"/><line x1="168" y1="86" x2="168" y2="97"/>
+      <line x1="184" y1="86" x2="184" y2="94"/><line x1="200" y1="86" x2="200" y2="97"/>
+    </g>
+    <!-- Fixed Left Jaw -->
+    <path d="M52 104 L76 104 L88 182 L66 196 L52 162 Z" fill="url(#crimsonMetal)" stroke="#f87171" stroke-width="1.6"/>
+    <!-- Sliding Right Jaw + Vernier Carriage -->
+    <rect x="132" y="78" width="44" height="32" rx="3" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+    <path d="M138 110 L162 110 L162 162 L148 196 L126 182 Z" fill="url(#crimsonMetal)" stroke="#f87171" stroke-width="1.6"/>
+    <!-- Akaganeite Crystal Encrustation -->
+    <polygon points="154,78 166,52 174,78" fill="#2ecc71" opacity="0.88"/>
+    <polygon points="140,78 146,58 156,78" fill="#f59e0b" opacity="0.88"/>
+  </g>
+  <!-- Void Singularity Pinched Between Jaws -->
+  <circle cx="118" cy="166" r="34" fill="url(#voidCore)" filter="url(#glow)"/>
+  <circle cx="118" cy="166" r="14" fill="#000000" stroke="#e9d5ff" stroke-width="2" filter="url(#glow)"/>
+  <ellipse cx="118" cy="166" rx="28" ry="7" transform="rotate(-18 118 166)" fill="none" stroke="#c084fc" stroke-width="1.6" filter="url(#glow)"/>
+</svg>

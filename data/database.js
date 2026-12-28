@@ -1539,6 +1539,7 @@ window.GAME_DATA = {
         {
             id: 'sc_scraper',
             name: '初代・錆太郎のスクレイパー',
+            image: 'images/sculptures/sc_scraper.jpg',
             desc: '通常クリックパワーが10倍になり、毎秒1回自動クリックが発動する',
             effectDesc: '通常クリック効果 x10 ＆ 秒間1回自動クリック',
             cost: { goethite: 10 }
@@ -1546,6 +1547,7 @@ window.GAME_DATA = {
         {
             id: 'sc_gear',
             name: '無限の錆歯車',
+            image: 'images/sculptures/sc_gear.jpg',
             desc: 'オートバイヤーの購入量が2倍になる',
             effectDesc: 'オートバイヤー購入量 x2',
             cost: { magnetite: 15 }
@@ -1553,6 +1555,7 @@ window.GAME_DATA = {
         {
             id: 'sc_tablet',
             name: '永遠の考古学石板',
+            image: 'images/sculptures/sc_tablet.svg',
             desc: '結晶化リセット時の獲得結晶点（CP）が2倍になる',
             effectDesc: '獲得結晶点 (CP) x2',
             cost: { goethite: 50, hematite: 50, magnetite: 50 }
@@ -1560,6 +1563,7 @@ window.GAME_DATA = {
         {
             id: 'sc_salt_curse',
             name: '塩化アカガネイトの呪像',
+            image: 'images/sculptures/sc_salt_curse.svg',
             desc: '通常次元の生産力（RPS）が 1/100 に低下する代わりに、ビッグクランチ時の獲得IP量が1000倍になる',
             effectDesc: '通常次元生産 x0.01 ＆ 獲得IP x1000',
             cost: { akaganeite: 5 }
@@ -1567,6 +1571,7 @@ window.GAME_DATA = {
         {
             id: 'sc_precision_chisel',
             name: '超硬質タガネ',
+            image: 'images/sculptures/sc_precision_chisel.svg',
             desc: '通常クリックパワーが100倍になり、毎秒9回自動クリックが発動。さらにクリックパワー対数値の12%が全次元倍率に対数加算される',
             effectDesc: '通常クリック x100 ＆ 秒間9回自動クリック ＆ クリック対数の12%を全次元倍率に加算',
             cost: { goethite: 150, magnetite: 75 }
@@ -1574,6 +1579,7 @@ window.GAME_DATA = {
         {
             id: 'sc_chronos_dial',
             name: '歪曲時空の天体儀',
+            image: 'images/sculptures/sc_chronos_dial.jpg',
             desc: 'ゲーム進行速度が+40%加速し、オートバイヤーの購入間隔が35%短縮、オフライン進行効率が+30%向上する',
             effectDesc: 'ゲーム速度 +40% ＆ バイヤー間隔 -35% ＆ オフライン効率 +30%',
             cost: { magnetite: 300, hematite: 100 }
@@ -1581,6 +1587,7 @@ window.GAME_DATA = {
         {
             id: 'sc_transmutation_furnace',
             name: '紅蓮の転炉・相転移炉',
+            image: 'images/sculptures/sc_transmutation_furnace.jpg',
             desc: '熱トポタキシ相転移の基本変換効率が98%に上昇、相転移速度が4倍になり、相転移中は獲得IPが1000倍になる',
             effectDesc: '相転移効率 98% ＆ 相転移速度 x4 ＆ 相転移中獲得IP x1000',
             cost: { hematite: 800, goethite: 400 }
@@ -1588,6 +1595,7 @@ window.GAME_DATA = {
         {
             id: 'sc_astrolabe_resonance',
             name: '調和の四重奏共鳴儀',
+            image: 'images/sculptures/sc_astrolabe_resonance.svg',
             desc: '結晶調和指数の下限が0.40に固定され、調和エネルギー獲得量が3.5倍になる。さらに各共鳴モードの指数が+0.06強化される',
             effectDesc: '調和指数下限 40% ＆ HE獲得量 x3.5 ＆ 共鳴指数 +0.06',
             cost: { goethite: 600, hematite: 600, magnetite: 600 }
@@ -1595,6 +1603,7 @@ window.GAME_DATA = {
         {
             id: 'sc_void_caliper',
             name: '虚無を測るノギス',
+            image: 'images/sculptures/sc_void_caliper.svg',
             desc: '通常次元の生産力（RPS）が1e-10に激減するが、獲得IPが大幅増加(+30 + 8*log10(1+Akaganeite))し、アカガネイトによる磁鉄鉱デバフを無効化する',
             effectDesc: '通常次元生産 x1e-10 ＆ 獲得IP爆増 ＆ アカガネイトの磁鉄デバフ無効化',
             cost: { akaganeite: 40, hematite: 1500 }
@@ -1602,6 +1611,7 @@ window.GAME_DATA = {
         {
             id: 'sc_monument_sabi',
             name: '錆太郎顕彰碑・無尽蔵の錆神像',
+            image: 'images/sculptures/sc_monument_sabi.svg',
             desc: '結晶化リセット時の獲得CPが3倍になり、粗結晶の15%がリセット後も維持される。さらに彫刻の最大研磨レベルが25に拡張される',
             effectDesc: '獲得CP x3 ＆ 粗結晶15%維持 ＆ 彫刻最大研磨Lv25',
             cost: { goethite: 2500, hematite: 2500, magnetite: 2500, akaganeite: 80 }

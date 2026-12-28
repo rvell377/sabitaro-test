@@ -1862,10 +1862,50 @@ window.currentTab = "dimensions";
             setTimeout(() => flash.remove(), 1000);
         },
 
+        updateChallengeCooldownButtons: function() {
+            if (!this.elements.challengeList || !window.GAME_DATA || !GAME_DATA.challenges) return;
+            const now = Date.now();
+            GAME_DATA.challenges.forEach(ch => {
+                const btn = document.getElementById(`handle-ch-${ch.id}`);
+                if (!btn) return;
+                const isActive = state.activeChallenge === ch.id;
+                const currentLvl = (state.challengeLevels && state.challengeLevels[ch.id]) || 0;
+                const maxLvl = ch.maxLevel || ch.goalLogs.length;
+                const isMax = currentLvl >= maxLvl;
+
+                let remainMs = 0;
+                if (state.challengeCooldowns && state.challengeCooldowns[ch.id]) {
+                    remainMs = state.challengeCooldowns[ch.id] - now;
+                    if (remainMs <= 0) {
+                        delete state.challengeCooldowns[ch.id];
+                        remainMs = 0;
+                    }
+                }
+                const isOnCd = !isActive && remainMs > 0;
+                const remainSec = isOnCd ? Math.ceil(remainMs / 1000) : 0;
+                const nextText = isActive
+                    ? '挑戦中止'
+                    : (isOnCd ? `⏳ クールダウン中 (${remainSec}s)` : (isMax ? 'さらなる高みへ' : '挑戦開始'));
+
+                if (btn.disabled !== isOnCd) btn.disabled = isOnCd;
+                const nextOpacity = isOnCd ? '0.6' : '';
+                const nextBg = isOnCd ? '#555' : '';
+                const nextCursor = isOnCd ? 'not-allowed' : '';
+                if (btn.style.opacity !== nextOpacity) btn.style.opacity = nextOpacity;
+                if (btn.style.background !== nextBg) btn.style.background = nextBg;
+                if (btn.style.cursor !== nextCursor) btn.style.cursor = nextCursor;
+                if (btn.textContent !== nextText) btn.textContent = nextText;
+            });
+        },
+
         updateChallengeUI: function(force = false) {
             if (!this.elements.challengeList) return;
-            const currentHash = JSON.stringify(state.challengeLevels) + (state.activeChallenge || "null");
-            if (!force && currentHash === lastChallengeHash) return;
+            const achUnlockFlag = ((state.achievements && state.achievements.length) || 0) >= 36 ? 1 : 0;
+            const currentHash = JSON.stringify(state.challengeLevels) + "|" + (state.activeChallenge || "null") + "|" + achUnlockFlag;
+            if (!force && currentHash === lastChallengeHash) {
+                this.updateChallengeCooldownButtons();
+                return;
+            }
             lastChallengeHash = currentHash;
 
             this.elements.challengeList.innerHTML = '';
@@ -1988,9 +2028,9 @@ window.currentTab = "dimensions";
 
                     ${levelAdjustmentHtml}
 
-                    <button class="buy-btn" style="width:100%; margin-top:12px; height:28px; font-size:0.75rem; ${(!isActive && (window.Action && typeof Action.isChallengeOnCooldown === 'function' ? Action.isChallengeOnCooldown(ch.id) : (state.challengeCooldowns && state.challengeCooldowns[ch.id] && Date.now() < state.challengeCooldowns[ch.id]))) ? 'opacity: 0.6; background: #555;' : ''}" 
+                    <button class="buy-btn" style="width:100%; margin-top:12px; height:28px; font-size:0.75rem;" 
                             id="handle-ch-${ch.id}">
-                        ${isActive ? '挑戦中止' : ((window.Action && typeof Action.isChallengeOnCooldown === 'function' ? Action.isChallengeOnCooldown(ch.id) : (state.challengeCooldowns && state.challengeCooldowns[ch.id] && Date.now() < state.challengeCooldowns[ch.id])) ? `⏳ クールダウン中 (${Math.ceil(((state.challengeCooldowns && state.challengeCooldowns[ch.id]) - Date.now()) / 1000)}s)` : (isMax ? 'さらなる高みへ' : '挑戦開始'))}
+                        ${isActive ? '挑戦中止' : (isMax ? 'さらなる高みへ' : '挑戦開始')}
                     </button>
                 `;
                 this.elements.challengeList.appendChild(div);
@@ -2034,8 +2074,13 @@ window.currentTab = "dimensions";
                             saveGame();
                         }
                     } else {
-                        if (window.Action && typeof Action.isChallengeOnCooldown === 'function' && Action.isChallengeOnCooldown(ch.id)) {
-                            const remainSec = Math.ceil((state.challengeCooldowns[ch.id] - Date.now()) / 1000);
+                        const now = Date.now();
+                        const cdExpire = (state.challengeCooldowns && state.challengeCooldowns[ch.id]) || 0;
+                        const isOnCooldown = (window.Action && typeof Action.isChallengeOnCooldown === 'function')
+                            ? Action.isChallengeOnCooldown(ch.id, now)
+                            : (cdExpire > now);
+                        if (isOnCooldown || cdExpire > now) {
+                            const remainSec = Math.max(1, Math.ceil((cdExpire - now) / 1000));
                             if (this.showToast) {
                                 this.showToast({
                                     name: '⏳ クールダウン中',
@@ -2044,6 +2089,7 @@ window.currentTab = "dimensions";
                                     tier: 'warning'
                                 });
                             }
+                            this.updateChallengeCooldownButtons();
                             return;
                         }
                         if (confirm(`${ch.name}を開始？リセットされます。`)) {
@@ -2088,7 +2134,9 @@ window.currentTab = "dimensions";
                             this.update(true);
                         }
                     };
-                }            });
+                }
+            });
+            this.updateChallengeCooldownButtons();
         },
 
 

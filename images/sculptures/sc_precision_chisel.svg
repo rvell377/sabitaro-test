@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="66%">
+      <stop offset="0%" stop-color="#2c2444"/>
+      <stop offset="55%" stop-color="#11101b"/>
+      <stop offset="100%" stop-color="#06060b"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="35%" stop-color="#1e293b"/>
+      <stop offset="70%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#a2d2ff"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff3b0"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <!-- Velvet Stand -->
+  <ellipse cx="128" cy="218" rx="78" ry="13" fill="#0a0812" stroke="#8a6b35" stroke-width="1.4"/>
+  <path d="M68 206 L188 206 L196 220 L60 220 Z" fill="#1c1428" stroke="#a6813e" stroke-width="1"/>
+  <!-- Chisel Diagonal Hero Pose -->
+  <g transform="rotate(-38 128 124)">
+    <!-- Pommel -->
+    <rect x="114" y="24" width="28" height="14" rx="4" fill="url(#gold)" stroke="#fde68a" stroke-width="1"/>
+    <!-- Octagonal Magnetite Shaft -->
+    <polygon points="116,38 140,38 138,162 118,162" fill="url(#steel)" stroke="#94a3b8" stroke-width="1.5"/>
+    <!-- Golden Goethite Fluted Inlay -->
+    <rect x="125" y="46" width="6" height="108" rx="2" fill="url(#gold)" filter="url(#glow)"/>
+    <circle cx="128" cy="64" r="3" fill="#fff"/>
+    <circle cx="128" cy="100" r="3" fill="#fff"/>
+    <circle cx="128" cy="136" r="3" fill="#fff"/>
+    <!-- Collar -->
+    <rect x="112" y="156" width="32" height="10" rx="2" fill="url(#gold)"/>
+    <!-- Razor Tapered Blade -->
+    <polygon points="116,166 140,166 148,212 108,212" fill="url(#steel)" stroke="#cbd5e1" stroke-width="1.5"/>
+    <polygon points="108,212 148,212 144,224 112,224" fill="url(#edge)" filter="url(#glow)"/>
+  </g>
+  <!-- Energy Spark at Blade Tip -->
+  <g filter="url(#glow)" stroke="#fde68a" stroke-width="2" stroke-linecap="round">
+    <line x1="186" y1="180" x2="186" y2="206"/>
+    <line x1="173" y1="193" x2="199" y2="193"/>
+    <circle cx="186" cy="193" r="4" fill="#ffffff" stroke="none"/>
+  </g>
+</svg>

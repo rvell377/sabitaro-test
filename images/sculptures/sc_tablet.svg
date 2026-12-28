@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#352052"/>
+      <stop offset="55%" stop-color="#140e20"/>
+      <stop offset="100%" stop-color="#07050c"/>
+    </radialGradient>
+    <radialGradient id="spot" cx="50%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#d4af37" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3e3b48"/>
+      <stop offset="50%" stop-color="#23202a"/>
+      <stop offset="100%" stop-color="#141218"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9e6b16"/>
+      <stop offset="50%" stop-color="#ffd966"/>
+      <stop offset="100%" stop-color="#b87a1c"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6b151c"/>
+      <stop offset="50%" stop-color="#e74c3c"/>
+      <stop offset="100%" stop-color="#7c1922"/>
+    </linearGradient>
+    <linearGradient id="obsidian" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1b2234"/>
+      <stop offset="50%" stop-color="#6078a8"/>
+      <stop offset="100%" stop-color="#141926"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <rect width="256" height="256" fill="url(#spot)"/>
+  <!-- Pedestal -->
+  <ellipse cx="128" cy="222" rx="76" ry="14" fill="#0b0812" stroke="#6f5328" stroke-width="1.5"/>
+  <path d="M62 212 L194 212 L204 226 L52 226 Z" fill="#181322" stroke="#8a6b35" stroke-width="1"/>
+  <!-- Ancient Stone Tablet -->
+  <path d="M74 44 Q128 24 182 44 L188 196 Q128 206 68 196 Z" fill="url(#stone)" stroke="#8c7a62" stroke-width="2.5"/>
+  <path d="M80 50 Q128 33 176 50 L181 190 Q128 199 75 190 Z" fill="none" stroke="#d4af37" stroke-opacity="0.35" stroke-width="1.2"/>
+  <!-- Three Mineral Strata Bands -->
+  <path d="M76 92 Q128 84 184 94 L185 106 Q128 96 75 104 Z" fill="url(#gold)" opacity="0.85"/>
+  <path d="M74 128 Q128 138 186 126 L186 138 Q128 150 73 140 Z" fill="url(#crimson)" opacity="0.85"/>
+  <path d="M72 162 Q128 154 187 164 L187 176 Q128 166 71 174 Z" fill="url(#obsidian)" opacity="0.9"/>
+  <!-- Geometric Orbital Engravings -->
+  <g filter="url(#glow)" stroke="#f5d77f" fill="none" stroke-linecap="round">
+    <circle cx="128" cy="116" r="34" stroke-width="1.8" stroke-opacity="0.9"/>
+    <circle cx="128" cy="116" r="20" stroke-width="1.2" stroke-dasharray="4 3" stroke="#a26bfd"/>
+    <ellipse cx="128" cy="116" rx="44" ry="15" transform="rotate(-24 128 116)" stroke-width="1.3" stroke-opacity="0.8"/>
+    <ellipse cx="128" cy="116" rx="44" ry="15" transform="rotate(24 128 116)" stroke-width="1.3" stroke-opacity="0.8"/>
+    <polygon points="128,96 144,116 128,136 112,116" fill="#ffd966" fill-opacity="0.22" stroke="#fff0b3" stroke-width="1.5"/>
+    <circle cx="128" cy="116" r="5" fill="#fff4c4"/>
+    <circle cx="128" cy="64" r="4" fill="#ffd966"/>
+    <circle cx="96" cy="166" r="3" fill="#e74c3c"/>
+    <circle cx="160" cy="166" r="3" fill="#70a1ff"/>
+  </g>
+  <!-- Crystal Accents -->
+  <polygon points="62,188 78,162 84,196" fill="#ffd966" opacity="0.85"/>
+  <polygon points="196,186 180,158 174,196" fill="#e74c3c" opacity="0.85"/>
+  <polygon points="184,196 196,174 202,198" fill="#a26bfd" opacity="0.75"/>
+</svg>
