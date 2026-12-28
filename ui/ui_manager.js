@@ -1882,16 +1882,21 @@ window.currentTab = "dimensions";
                 let settingsHtml = "";
                 if (ch.id === 6 && currentLvl >= 5) {
                     const s = state.autobuyers.crunchSettings || { mode: "fixed", value: "308" };
+                    const initRes = (typeof validatePrecisionInput === 'function') ? validatePrecisionInput(s.value, s.mode || 'fixed') : { valid: true, previewText: '' };
+                    const safeVal = String(s.value !== undefined ? s.value : "308").replace(/"/g, '&quot;');
                     settingsHtml = `
                         <div class="precision-panel" style="margin-top:10px; padding:10px; background:rgba(0,0,0,0.3); border-radius:5px; border:1px solid var(--color-infinity);">
                             <div style="font-size:0.7rem; color:var(--color-infinity); margin-bottom:5px;">⚙️ 精密クランチ設定</div>
-                            <select onchange="state.autobuyers.crunchSettings.mode = this.value; saveGame();" style="width:100%; background:#222; color:#fff; border:1px solid #444; font-size:0.75rem; border-radius:3px; padding:2px;">
-                                <option value="fixed" ${s.mode === 'fixed' ? 'selected' : ''}>固定目標 (Log10)</option>
+                            <select onchange="state.autobuyers.crunchSettings.mode = this.value; if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, this.value); saveGame();" style="width:100%; background:#222; color:#fff; border:1px solid #444; font-size:0.75rem; border-radius:3px; padding:2px;">
+                                <option value="fixed" ${s.mode === 'fixed' ? 'selected' : ''}>固定目標 (例: 1.37e3 / 1e308 / 1.5M / Log10)</option>
                                 <option value="relative" ${s.mode === 'relative' ? 'selected' : ''}>前回比 (n倍)</option>
                                 <option value="time" ${s.mode === 'time' ? 'selected' : ''}>時間指定 (秒)</option>
                             </select>
-                            <input type="text" value="${s.value}" onchange="state.autobuyers.crunchSettings.value = this.value; saveGame();" 
+                            <input type="text" value="${safeVal}"
+                                oninput="if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, state.autobuyers.crunchSettings.mode, this.value);"
+                                onchange="const m = state.autobuyers.crunchSettings.mode || 'fixed'; const res = validatePrecisionInput(this.value, m); if (!res.valid) { alert('無効な値です。指数表記 (例: 1.37e3, 1e500, ee4)・単位 (1.5M, 100万)・Log10 (308, log308) を入力してください。'); const fb = (m === 'time' ? '1' : (m === 'relative' ? '2' : '308')); this.value = fb; state.autobuyers.crunchSettings.value = fb; } else { state.autobuyers.crunchSettings.value = this.value.trim(); } if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, m, this.value); saveGame();"
                                 style="width:100%; margin-top:5px; background:#111; color:var(--color-infinity); border:1px solid #444; font-size:0.8rem; text-align:center; border-radius:3px;">
+                            <div class="precision-preview" style="font-size:0.68rem; margin-top:4px; text-align:center; color:${initRes.valid ? 'var(--text-dim, #aaa)' : '#ff6b6b'};">${initRes.previewText || ''}</div>
                         </div>
                     `;
                 }
@@ -2767,6 +2772,51 @@ window.currentTab = "dimensions";
             modal.style.display = 'flex';
         },
 
+        refreshInlinePrecisionPreview: function(panelEl, mode, rawVal) {
+            if (!panelEl || typeof validatePrecisionInput !== 'function') return;
+            const previewEl = panelEl.querySelector('.precision-preview');
+            if (!previewEl) return;
+            let val = rawVal;
+            if (val === undefined) {
+                const inp = panelEl.querySelector('input[type="text"]');
+                val = inp ? inp.value : '';
+            }
+            const res = validatePrecisionInput(val, mode || 'fixed');
+            previewEl.textContent = res.previewText || '';
+            previewEl.style.color = res.valid ? 'var(--text-dim, #aaa)' : '#ff6b6b';
+        },
+
+        refreshCrunchModalPreview: function(mode, rawVal) {
+            if (typeof validatePrecisionInput !== 'function') return;
+            const valGroup = document.getElementById('crunch-value-group');
+            const valInput = document.getElementById('crunch-value-input');
+            if (!valGroup || !valInput) return;
+            let previewEl = document.getElementById('crunch-value-preview');
+            if (!previewEl && typeof document.createElement === 'function') {
+                previewEl = document.createElement('div');
+                previewEl.id = 'crunch-value-preview';
+                previewEl.style.fontSize = '0.75rem';
+                previewEl.style.marginTop = '4px';
+                previewEl.style.marginBottom = '4px';
+                const valDesc = document.getElementById('crunch-value-desc');
+                if (valDesc && valDesc.parentNode === valGroup) {
+                    valGroup.insertBefore(previewEl, valDesc);
+                } else {
+                    valGroup.appendChild(previewEl);
+                }
+            }
+            if (!previewEl) return;
+            const currentMode = mode || (state.autobuyers.crunchSettings && state.autobuyers.crunchSettings.mode) || 'fixed';
+            if (currentMode === 'peak') {
+                previewEl.textContent = '';
+                return;
+            }
+            const v = (rawVal !== undefined) ? rawVal : valInput.value;
+            const res = validatePrecisionInput(v, currentMode);
+            previewEl.textContent = res.previewText || '';
+            previewEl.style.color = res.valid ? 'var(--color-infinity, #7ef9ff)' : '#ff6b6b';
+        },
+
         updateCrunchSettingsModalPanel: function(mode) {
             const valGroup = document.getElementById('crunch-value-group');
             const peakGroup = document.getElementById('crunch-peak-group');
@@ -2781,15 +2831,16 @@ window.currentTab = "dimensions";
                 if (peakGroup) peakGroup.style.display = 'none';
                 
                 if (mode === 'fixed') {
-                    if (valLabel) valLabel.textContent = '目標Rust量 (Log10) (例: 308)';
-                    if (valDesc) valDesc.textContent = 'JavaScriptの限界値などの固定値でクランチを実行します。';
+                    if (valLabel) valLabel.textContent = '固定目標 (例: 1.37e3 / 1e308 / 1.5M / Log10)';
+                    if (valDesc) valDesc.textContent = '指数表記 (1.37e3, 1e500, ee4)・英語/日本語単位 (1.5M, 100万)・Log10 (308, log308) に対応しています。';
                 } else if (mode === 'relative') {
-                    if (valLabel) valLabel.textContent = '前回比 (n倍) (例: 2)';
+                    if (valLabel) valLabel.textContent = '前回比 (n倍) (例: 2 / 1e3 / 100万)';
                     if (valDesc) valDesc.textContent = '前回の獲得IP量のn倍に達したらクランチを実行します。';
                 } else if (mode === 'time') {
                     if (valLabel) valLabel.textContent = '目標時間 (秒) (例: 30)';
                     if (valDesc) valDesc.textContent = '指定秒数が経過したらクランチを実行します。';
                 }
+                this.refreshCrunchModalPreview(mode);
             }
         },
 
@@ -3225,17 +3276,25 @@ window.currentTab = "dimensions";
                     });
                 });
                 
-                // Value input change
+                // Value input live preview + change validation
                 const valInput = document.getElementById('crunch-value-input');
+                addEv(valInput, 'input', (e) => {
+                    const mode = (state.autobuyers.crunchSettings && state.autobuyers.crunchSettings.mode) || 'fixed';
+                    self.refreshCrunchModalPreview(mode, e.target.value);
+                });
                 addEv(valInput, 'change', (e) => {
-                    let v = parseFloat(e.target.value);
-                    if (isNaN(v) || !isFinite(v) || v < 0) {
-                        alert('無効な値です。数値を入力してください。');
-                        e.target.value = state.autobuyers.crunchSettings.value || "308";
+                    const mode = (state.autobuyers.crunchSettings && state.autobuyers.crunchSettings.mode) || 'fixed';
+                    const res = (typeof validatePrecisionInput === 'function')
+                        ? validatePrecisionInput(e.target.value, mode)
+                        : { valid: !isNaN(parseFloat(e.target.value)) && isFinite(parseFloat(e.target.value)) && parseFloat(e.target.value) >= 0 };
+                    if (!res.valid) {
+                        alert('無効な値です。指数表記 (例: 1.37e3, 1e500, ee4)・単位 (1.5M, 100万)・Log10 (308, log308) を入力してください。');
+                        e.target.value = state.autobuyers.crunchSettings.value || (mode === 'time' ? "1" : (mode === 'relative' ? "2" : "308"));
                     } else {
-                        state.autobuyers.crunchSettings.value = e.target.value;
+                        state.autobuyers.crunchSettings.value = e.target.value.trim();
                         saveGame();
                     }
+                    self.refreshCrunchModalPreview(mode, e.target.value);
                 });
                 
                 // Slider input

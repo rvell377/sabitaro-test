@@ -137,14 +137,17 @@
                 if (ipGainValid) {
                     if (reward === 'precision') {
                         if (settings.mode === "fixed") { 
-                            const targetVal = safeParseFloat(settings.value, 308);
-                            if (decGte(state.pointsLog, targetVal)) shouldCrunch = true; 
+                            const targetLog = parsePrecisionInputLog(settings.value, 'fixed', 308);
+                            if (decGte(state.pointsLog, targetLog)) shouldCrunch = true; 
                         }
                         else if (settings.mode === "relative") { 
-                            if (decGte(gain, Decimal.add(settings.lastCrunchGainLog || 0, Math.log10(safeParseFloat(settings.value, 2) || 1)))) shouldCrunch = true; 
+                            const relLog = parsePrecisionInputLog(settings.value, 'relative', Math.log10(2));
+                            if (decGte(gain, Decimal.add(settings.lastCrunchGainLog || 0, relLog))) shouldCrunch = true; 
                         }
                         else if (settings.mode === "time") { 
-                            if ((now - (state.lastCrunchTime || now)) / 1000 >= safeParseFloat(settings.value, 1)) shouldCrunch = true; 
+                            const timeRes = validatePrecisionInput(settings.value, 'time');
+                            const targetSec = (timeRes.valid && timeRes.seconds !== null) ? timeRes.seconds : 1;
+                            if ((now - (state.lastCrunchTime || now)) / 1000 >= targetSec) shouldCrunch = true; 
                         }
                         else if (settings.mode === "peak") {
                             const T = Math.max(0.001, (now - (state.lastCrunchTime || now)) / 1000);
@@ -220,21 +223,16 @@
 
                 if (!tooSmall && decGte(gain, 0)) {
                     if (settings.mode === "fixed") { 
-                        let targetLog;
-                        const rawNum = safeParseFloat(settings.value, 20);
-                        if (rawNum > 1000 || (typeof settings.value === 'string' && settings.value.toLowerCase().includes('e'))) {
-                            targetLog = Math.log10(rawNum);
-                        } else {
-                            targetLog = rawNum;
-                        }
+                        const targetLog = parsePrecisionInputLog(settings.value, 'fixed', 20);
                         if (decGte(gain, targetLog)) shouldPrestige = true;
                     }
                     else if (settings.mode === "relative") { 
-                        const relMul = Math.max(1, safeParseFloat(settings.value, 2));
-                        if (decGte(gain, Decimal.add(settings.lastPrestigeGainLog || 0, Math.log10(relMul)))) shouldPrestige = true; 
+                        const relLog = parsePrecisionInputLog(settings.value, 'relative', Math.log10(2));
+                        if (decGte(gain, Decimal.add(settings.lastPrestigeGainLog || 0, relLog))) shouldPrestige = true; 
                     }
                     else if (settings.mode === "time") { 
-                        let val = safeParseFloat(settings.value, 1);
+                        const timeRes = validatePrecisionInput(settings.value, 'time');
+                        let val = (timeRes.valid && timeRes.seconds !== null) ? timeRes.seconds : 1;
                         if (state.achievements.includes('ach_101')) val /= 2.5;
                         if ((now - state.lastPrestigeTime) / 1000 >= val) shouldPrestige = true; 
                     }
