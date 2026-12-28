@@ -538,7 +538,7 @@ test('12. updateStatUI displays all enhanced stats cleanly', () => {
     sandbox.uiManager.elements = { statContainer: statEl };
     sandbox.uiManager.updateStatUI();
 
-    const html = statEl.innerHTML;
+    const html = (statEl.innerHTML || '') + (statEl._children || statEl.children || []).map(c => c.innerHTML || '').join('');
     assert(html.includes('3回 (累計: 17回)'), 'displays infinityCount & totalInfinityCount');
     assert(html.includes('2回 (累計: 5回)'), 'displays crystallizationCount & totalCrystallizationCount');
     assert(html.includes('今回の結晶化'), 'displays crystallization time row');

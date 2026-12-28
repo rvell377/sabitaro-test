@@ -406,6 +406,36 @@
                 loaded.totalCrystallizationCount = Math.max(Number(loaded.totalCrystallizationCount || 0), Number(loaded.crystallizationCount || 0));
             }
 
+            // Max & Cumulative Rust tracking migration
+            const curPts = (loaded.pointsLog instanceof Decimal) ? loaded.pointsLog : new Decimal(loaded.pointsLog !== undefined ? loaded.pointsLog : 1);
+            if (loaded.maxPointsLog === undefined || loaded.maxPointsLog === null) {
+                loaded.maxPointsLog = curPts;
+            } else {
+                const mp = (loaded.maxPointsLog instanceof Decimal) ? loaded.maxPointsLog : new Decimal(loaded.maxPointsLog);
+                loaded.maxPointsLog = decGt(curPts, mp) ? curPts : mp;
+            }
+            if (loaded.totalRustLog === undefined || loaded.totalRustLog === null) {
+                loaded.totalRustLog = loaded.maxPointsLog;
+            } else {
+                const tr = (loaded.totalRustLog instanceof Decimal) ? loaded.totalRustLog : new Decimal(loaded.totalRustLog);
+                loaded.totalRustLog = decGt(loaded.maxPointsLog, tr) ? loaded.maxPointsLog : tr;
+            }
+
+            // Automation toggles & stats migration
+            if (loaded.autobuyers && typeof loaded.autobuyers === 'object') {
+                if (loaded.autobuyers.autoClick === undefined) loaded.autobuyers.autoClick = true;
+                if (loaded.autobuyers.normalUpgrades === undefined) loaded.autobuyers.normalUpgrades = true;
+                if (loaded.autobuyers.infUpgrades === undefined) loaded.autobuyers.infUpgrades = false;
+            }
+            if (!loaded.autoStats || typeof loaded.autoStats !== 'object') {
+                loaded.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+            } else {
+                ['dimBuys', 'tickBuys', 'upgradeBuys', 'crunches', 'prestiges', 'sacrifices', 'autoClicks'].forEach(k => {
+                    const v = Number(loaded.autoStats[k]);
+                    loaded.autoStats[k] = (Number.isFinite(v) && v >= 0) ? v : 0;
+                });
+            }
+
             // Migrate legacy duplicate top-level crystal aliases into canonical fields and delete stale duplicates
             if (loaded.polishingPowder !== undefined) {
                 const legacyVal = Number(loaded.polishingPowder);

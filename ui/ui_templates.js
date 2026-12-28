@@ -148,19 +148,23 @@
 
         updateAutobuyerUI: function(force = false) {
             if (!this.elements || !this.elements.autobuyerList) return;
-            const currentHash = JSON.stringify(state.autobuyers) + JSON.stringify(state.challengeLevels) + state.eternalUpgrades.length;
+            const rawAutoClickRate = (window.Calc && typeof Calc.getRawAutoClickRate === 'function') ? Calc.getRawAutoClickRate() : 0;
+            const currentHash = JSON.stringify(state.autobuyers) + "|" + JSON.stringify(state.challengeLevels) + "|" + state.eternalUpgrades.length + "|" + (state.infinityUpgrades ? state.infinityUpgrades.length : 0) + "|" + (state.isInfinityBroken ? 1 : 0) + "|" + (state.debugMode ? 1 : 0) + "|" + rawAutoClickRate.toFixed(2);
             if (!force && currentHash === lastAutobuyerHash) return;
             lastAutobuyerHash = currentHash;
 
             this.elements.autobuyerList.innerHTML = '';
-            const addBuyer = (key, label, condition, intervalText = "", extraHtml = "", headerExtraHtml = "") => {
+            const unlockedKeys = [];
+            const addBuyer = (key, label, condition, intervalText = "", extraHtml = "", headerExtraHtml = "", customTitle = null) => {
                 if (!condition) return;
-                const active = state.autobuyers[key];
+                unlockedKeys.push(key);
+                const active = (key === 'autoClick' || key === 'normalUpgrades') ? (state.autobuyers[key] !== false) : !!state.autobuyers[key];
+                const titleText = customTitle || `${label} 自動購入`;
                 const div = document.createElement('div');
                 div.className = `upgrade-card ${active ? 'bought' : ''}`;
                 div.innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="card-title">${label} 自動購入 ${intervalText ? `<span class="interval-badge">${intervalText}</span>` : ''}</span>
+                        <span class="card-title">${titleText} ${intervalText ? `<span class="interval-badge">${intervalText}</span>` : ''}</span>
                         <div style="display:flex; align-items:center; gap:8px;">
                             ${headerExtraHtml}
                             <div class="toggle-btn ${active ? 'active' : ''}" id="toggle-auto-${key}">
@@ -173,10 +177,40 @@
                 this.elements.autobuyerList.appendChild(div);
                 const btn = document.getElementById(`toggle-auto-${key}`);
                 if (btn) btn.onclick = () => { 
-                    state.autobuyers[key] = !state.autobuyers[key]; 
+                    state.autobuyers[key] = !active; 
+                    if (window.saveGame) saveGame();
                     this.updateAutobuyerUI(true); 
                 };
             };
+
+            // 一括ON/OFF バー
+            const bulkBar = document.createElement('div');
+            bulkBar.className = 'upgrade-card';
+            bulkBar.style.cssText = 'padding: 10px 14px; margin-bottom: 10px; background: rgba(46, 204, 113, 0.06); border: 1px solid rgba(46, 204, 113, 0.25); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;';
+            bulkBar.innerHTML = `
+                <div>
+                    <span style="font-size:0.85rem; color:#2ecc71; font-weight:bold;">🤖 自動化一括制御</span>
+                    <div style="font-size:0.72rem; color:var(--text-dim); margin-top:2px;">解禁済みの自動化をまとめてON/OFFします</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button id="auto-all-on-btn" class="shop-btn" style="padding:4px 10px; font-size:0.75rem; background:#27ae60; color:#fff; border:1px solid rgba(255,255,255,0.25); border-radius:4px; cursor:pointer; font-weight:bold;">すべてON</button>
+                    <button id="auto-all-off-btn" class="shop-btn" style="padding:4px 10px; font-size:0.75rem; background:#c0392b; color:#fff; border:1px solid rgba(255,255,255,0.25); border-radius:4px; cursor:pointer; font-weight:bold;">すべてOFF</button>
+                </div>
+            `;
+            this.elements.autobuyerList.appendChild(bulkBar);
+
+            // 自動クリック (彫刻 / 永久強化 / デバッグ)
+            const autoClickUnlocked = rawAutoClickRate > 0 || !!state.debugMode;
+            const autoClickRateLabel = rawAutoClickRate > 0 ? `${rawAutoClickRate.toFixed(1)}回/s` : '待機中';
+            addBuyer('autoClick', '自動クリック', autoClickUnlocked, autoClickRateLabel, '', '', '🖱️ 自動クリック (Auto-Click)');
+
+            // 通常強化 自動購入 (inf_auto_upg / IM10 / デバッグ)
+            const normalUpgAutoUnlocked = (state.infinityUpgrades && state.infinityUpgrades.includes('inf_auto_upg')) || (state.infinityMilestones && state.infinityMilestones.includes('inf_mile_10')) || !!state.debugMode;
+            addBuyer('normalUpgrades', '通常強化', normalUpgAutoUnlocked, 'INSTANT', '', '', '✨ 通常強化 自動購入');
+
+            // ∞強化 自動購入 (BI / 結晶化 / デバッグ)
+            const infUpgAutoUnlocked = !!state.isInfinityBroken || (state.totalCrystallizationCount || 0) > 0 || !!state.debugMode;
+            addBuyer('infUpgrades', '∞強化', infUpgAutoUnlocked, 'INSTANT', '', '', '♾️ ∞強化 自動購入');
 
             // 次元の自動購入モード一括制御バー（いずれかの次元オートバイヤーが解禁されている場合）
             const hasAnyDimBuyer = [1, 2, 3, 4, 5, 6, 7, 8].some(i => {
@@ -343,6 +377,24 @@
                 `;
             }
             addBuyer('sacrifice', '次元供犠', sacrificeUnlocked, sacrificeUnlocked ? "SMART" : "", sacrificeSettingsHtml);
+
+            // 一括ON/OFFボタンのイベント接続
+            const allOnBtn = document.getElementById('auto-all-on-btn');
+            const allOffBtn = document.getElementById('auto-all-off-btn');
+            if (allOnBtn) {
+                allOnBtn.onclick = () => {
+                    unlockedKeys.forEach(k => { state.autobuyers[k] = true; });
+                    if (window.saveGame) saveGame();
+                    this.updateAutobuyerUI(true);
+                };
+            }
+            if (allOffBtn) {
+                allOffBtn.onclick = () => {
+                    unlockedKeys.forEach(k => { state.autobuyers[k] = false; });
+                    if (window.saveGame) saveGame();
+                    this.updateAutobuyerUI(true);
+                };
+            }
         },
 
         updateAchievementUI: function(force = false) {

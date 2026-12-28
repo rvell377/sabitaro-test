@@ -75,7 +75,12 @@
                         effectiveBuyQty = (dimMode === 'single') ? 1 : buyQuantity;
                     }
                     if (interval === 0 || now - (this.autobuyerLastRuns[`d${i+1}`] || 0) >= interval) {
+                        const prevBought = state.dimensions[i].bought;
                         Shop.buyDimension(i, effectiveBuyQty);
+                        if (state.dimensions[i].bought > prevBought) {
+                            if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                            state.autoStats.dimBuys += (state.dimensions[i].bought - prevBought);
+                        }
                         this.autobuyerLastRuns[`d${i+1}`] = now;
                     }
                 }
@@ -96,12 +101,18 @@
                     if (hasCM4) interval = 0;
                     const effectiveBuyQty = (state.debugMode || reward === 'max' || hasCM4) ? 'max' : buyQuantity;
                     if (interval === 0 || now - (this.autobuyerLastRuns.tick || 0) >= interval) {
+                        const prevTick = state.tickReductionCount || 0;
                         Shop.buyTick(effectiveBuyQty);
+                        if ((state.tickReductionCount || 0) > prevTick) {
+                            if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                            state.autoStats.tickBuys += ((state.tickReductionCount || 0) - prevTick);
+                        }
                         this.autobuyerLastRuns.tick = now;
                     }
                 }
             }
-            if (state.infinityUpgrades.includes('inf_auto_upg')) {
+            const canAutoNormalUpg = state.infinityUpgrades.includes('inf_auto_upg');
+            if (canAutoNormalUpg && state.autobuyers.normalUpgrades !== false) {
                 const totalUpgradesCount = (window.GAME_DATA && GAME_DATA.upgrades) ? GAME_DATA.upgrades.length : 0;
                 if (state.allUpgradesBought && state.upgrades.length < totalUpgradesCount) {
                     state.allUpgradesBought = false;
@@ -112,13 +123,36 @@
                         if (!state.upgrades.includes(u.id)) {
                             allBought = false;
                             const cost = Calc.getUpgradeCostLog(u, 'upg');
-                            if (decGte(state.pointsLog, cost)) Shop.buyUpgrade(u, 'upg', 'pointsLog');
+                            if (decGte(state.pointsLog, cost)) {
+                                const beforeLen = state.upgrades.length;
+                                Shop.buyUpgrade(u, 'upg', 'pointsLog');
+                                if (state.upgrades.length > beforeLen) {
+                                    if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                                    state.autoStats.upgradeBuys++;
+                                }
+                            }
                         }
                     });
                     if (allBought) {
                         state.allUpgradesBought = true;
                     }
                 }
+            }
+            const canAutoInfUpg = state.isInfinityBroken || (state.totalCrystallizationCount || 0) > 0 || state.debugMode;
+            if (canAutoInfUpg && state.autobuyers.infUpgrades === true && window.GAME_DATA && Array.isArray(GAME_DATA.infinityUpgrades)) {
+                GAME_DATA.infinityUpgrades.forEach(u => {
+                    if (!state.infinityUpgrades.includes(u.id)) {
+                        const cost = Calc.getUpgradeCostLog(u, 'inf');
+                        if (decGte(state.infinityPointsLog, cost)) {
+                            const beforeLen = state.infinityUpgrades.length;
+                            Shop.buyUpgrade(u, 'inf', 'infinityPointsLog');
+                            if (state.infinityUpgrades.length > beforeLen) {
+                                if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                                state.autoStats.upgradeBuys++;
+                            }
+                        }
+                    }
+                });
             }
             
             // Crunch Autobuyer
@@ -199,6 +233,8 @@
                         }
                     }
                     state.infinityPointsLog = addLog(state.infinityPointsLog, gain); 
+                    if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                    state.autoStats.crunches++;
                     Action.applyReset('infinity', false, true, now); 
                     this.autobuyerLastRuns.crunch = now; 
                 }
@@ -241,6 +277,8 @@
                 if (shouldPrestige) {
                     if (settings) settings.lastPrestigeGainLog = gain.toString();
                     state.prestigePointsLog = addLog(state.prestigePointsLog, gain);
+                    if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                    state.autoStats.prestiges++;
                     Action.applyReset('prestige', false, true, now);
                 }
             }
@@ -250,7 +288,12 @@
                 const parsedSacLog = parsePrecisionInputLog(sacSettings.multiplier, 'relative', 0.04);
                 const parsedSacNum = (parsedSacLog && typeof parsedSacLog.toNumber === 'function') ? parsedSacLog.toNumber() : 0.04;
                 const sacThresholdLog = isNaN(parsedSacNum) ? 0.04 : Math.max(0.001, parsedSacNum);
-                if (decGt(Decimal.mul(state.dimensions[0].countLog, 0.2), Decimal.add(state.sacrificeMultiplierLog, sacThresholdLog))) Action.sacrifice();
+                if (decGt(Decimal.mul(state.dimensions[0].countLog, 0.2), Decimal.add(state.sacrificeMultiplierLog, sacThresholdLog))) {
+                    if (Action.sacrifice()) {
+                        if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                        state.autoStats.sacrifices++;
+                    }
+                }
             }
         }
     };

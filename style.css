@@ -4986,3 +4986,34 @@ body.ui-mode-mobile #bgm-next-btn {
         height: 72px;
     }
 }
+
+/* --- Stats Category Filter Bar --- */
+.stat-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.stat-filter-btn {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-dim, #aaa);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.stat-filter-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.stat-filter-btn.active {
+    background: rgba(0, 213, 255, 0.2);
+    border-color: var(--color-primary, #00d5ff);
+    color: #fff;
+}

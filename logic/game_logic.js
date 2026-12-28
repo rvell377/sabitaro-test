@@ -356,6 +356,9 @@
                 const autoClickLog = this.getClickPowerLog().add(Math.log10(clicksPerSec)).add(dtLog);
                 if (decGt(Decimal.sub(state.pointsLog, autoClickLog), 14)) state.pendingPointsLog = addLog(state.pendingPointsLog, autoClickLog);
                 else state.pointsLog = addLog(state.pointsLog, autoClickLog);
+                state.totalRustLog = addLog(state.totalRustLog !== undefined ? state.totalRustLog : new Decimal(-Infinity), autoClickLog);
+                if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                state.autoStats.autoClicks = (state.autoStats.autoClicks || 0) + (clicksPerSec * dt);
             }
 
             // 次次元による生産 (T8 -> T1)
@@ -400,6 +403,7 @@
                     if (decGt(Decimal.sub(state.pointsLog, prodLog), 14)) state.pendingPointsLog = addLog(state.pendingPointsLog, prodLog);
                     else state.pointsLog = addLog(state.pointsLog, prodLog);
                 }
+                state.totalRustLog = addLog(state.totalRustLog !== undefined ? state.totalRustLog : new Decimal(-Infinity), prodLog);
             }
 
             // バッファ合算 (低生産量時の精度維持)
@@ -410,6 +414,14 @@
 
             // 無限未到達時のキャップ
             if (!state.isInfinityBroken && decGte(state.pointsLog, NUMBER_LIMIT_LOG)) state.pointsLog = new Decimal(NUMBER_LIMIT_LOG);
+
+            // 最大保有錆・累計獲得錆の整合性維持
+            if (state.maxPointsLog === undefined || state.maxPointsLog === null || decGt(state.pointsLog, state.maxPointsLog)) {
+                state.maxPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
+            }
+            if (state.totalRustLog === undefined || state.totalRustLog === null || decLt(state.totalRustLog, state.maxPointsLog)) {
+                state.totalRustLog = Decimal.fromValue_noAlloc(state.maxPointsLog);
+            }
             
             // パッシブIP獲得 (10% ＝ 対数で -1.0)
             if (state.infinityUpgrades.includes('passive_crunch')) {

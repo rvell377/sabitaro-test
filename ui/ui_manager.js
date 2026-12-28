@@ -2151,57 +2151,222 @@ window.currentTab = "dimensions";
                 }
             }
             const notation = state.notation;
+
+            // 進捗フラグ（ネタバレ防止: 未到達の階層・システムは非表示）
+            const hasCryst = ((state.totalCrystallizationCount || 0) > 0 || (state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || (state.rawCrystallon || 0) > 0 || decGte(state.pointsLog, 924.75));
+            const hasInf = ((state.totalInfinityCount || 0) > 0 || (state.infinityCount || 0) > 0 || decGt(state.infinityPointsLog, -Infinity) || hasCryst);
+            const hasPre = ((state.totalPrestigeCount || 0) > 0 || (state.prestigeCount || 0) > 0 || decGt(state.prestigePointsLog, -Infinity) || hasInf);
+            const hasAuto = Boolean(state.hasUnlockedAutomation) || hasInf || hasCryst || !!state.debugMode;
+            const hasEternity = ((state.eternalCount || 0) > 0 || decGt(state.eternityPointsLog, -Infinity));
+
+            // フィルタ状態の検証（未解禁タブが選ばれていたら all に戻す）
+            if (!this._statFilterMode) this._statFilterMode = 'all';
+            if (this._statFilterMode === 'auto' && !hasAuto) this._statFilterMode = 'all';
+            if (this._statFilterMode === 'crystal' && !hasCryst) this._statFilterMode = 'all';
+            const filterMode = this._statFilterMode;
+
+            // 構造コンテナを初回のみ作成（フィルタボタンが毎フレーム破壊されないようにする）
+            let filterBar = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('stat-filter-bar') : null;
+            let bodyHost = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('stat-body-host') : null;
+            if (!filterBar || !bodyHost) {
+                if (typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof this.elements.statContainer.appendChild === 'function') {
+                    this.elements.statContainer.innerHTML = '';
+                    filterBar = document.createElement('div');
+                    if (typeof filterBar.setAttribute === 'function') filterBar.setAttribute('id', 'stat-filter-bar');
+                    else filterBar.id = 'stat-filter-bar';
+                    filterBar.className = 'stat-filter-bar';
+                    bodyHost = document.createElement('div');
+                    if (typeof bodyHost.setAttribute === 'function') bodyHost.setAttribute('id', 'stat-body-host');
+                    else bodyHost.id = 'stat-body-host';
+                    this.elements.statContainer.appendChild(filterBar);
+                    this.elements.statContainer.appendChild(bodyHost);
+                    this._lastStatFilterHash = null;
+                }
+            }
+
+            const showFilterBar = hasAuto || hasCryst;
+            const filterHash = `${showFilterBar ? 1 : 0}|${hasAuto ? 1 : 0}|${hasCryst ? 1 : 0}|${filterMode}`;
+            if (filterBar && filterHash !== this._lastStatFilterHash) {
+                this._lastStatFilterHash = filterHash;
+                if (!showFilterBar) {
+                    if (filterBar.style) filterBar.style.display = 'none';
+                    filterBar.innerHTML = '';
+                } else {
+                    if (filterBar.style) filterBar.style.display = 'flex';
+                    const btns = [
+                        { id: 'all', label: '📊 すべて' },
+                        { id: 'manual', label: '🛠️ 手動・一般' }
+                    ];
+                    if (hasAuto) btns.push({ id: 'auto', label: '🤖 自動化統計' });
+                    if (hasCryst) btns.push({ id: 'crystal', label: '💎 錆結晶統計' });
+                    filterBar.innerHTML = btns.map(b =>
+                        `<button type="button" class="stat-filter-btn ${filterMode === b.id ? 'active' : ''}" data-stat-filter="${b.id}">${b.label}</button>`
+                    ).join('');
+                    if (typeof filterBar.querySelectorAll === 'function') {
+                        filterBar.querySelectorAll('.stat-filter-btn').forEach(btn => {
+                            btn.onclick = () => {
+                                this._statFilterMode = btn.getAttribute('data-stat-filter') || 'all';
+                                this.updateStatUI();
+                            };
+                        });
+                    }
+                }
+            }
+
             const statItem = (label, real, game) => `
                 <div class="stat-item" style="border-bottom: 1px solid #333; padding: 5px 0;">
                     <span class="stat-label" style="display:block; font-size:0.8rem; color:#888;">${label}</span>
                     <span class="stat-value" style="font-size:0.9rem;">実: ${formatTime(real)} / <span style="color:var(--color-secondary)">ゲ: ${formatTime(game)}</span></span>
                 </div>`;
 
-            let milestonesHtml = "";
-            if (state.prestigeMilestones.length > 0) {
-                let listItems = state.prestigeMilestones.map(mId => {
-                    const m = GAME_DATA.prestigeMilestones.find(x => x.id === mId);
-                    if (!m) return "";
-                    let condText = "";
-                    if (m.goal !== undefined) condText = `${m.goal}回`;
-                    else if (m.goalPP !== undefined) condText = `${m.goalPP}PP`;
-                    else if (m.goalRust !== undefined) condText = `e${m.goalRust}錆`;
-                    return `<div style="font-size:0.75rem; border-bottom:1px solid rgba(255,255,255,0.05); padding:2px 0;">・${m.name} (${condText}): ${m.desc}</div>`;
-                }).join("");
-                milestonesHtml = `<div class="stat-group" style="margin-top:10px; background:rgba(0,100,0,0.15); padding:10px; border-radius:5px;"><strong style="font-size:0.8rem; color:#4caf50">🚩 達成マイルストーン (${state.prestigeMilestones.length})</strong><div style="margin-top:5px;">${listItems}</div></div>`;
-            }
+            const showManual = (filterMode === 'all' || filterMode === 'manual');
+            const showAuto = hasAuto && (filterMode === 'all' || filterMode === 'auto');
+            const showCryst = hasCryst && (filterMode === 'all' || filterMode === 'crystal');
+
+            const maxRustLog = (state.maxPointsLog !== undefined && state.maxPointsLog !== null && decGt(state.maxPointsLog, state.pointsLog))
+                ? state.maxPointsLog
+                : state.pointsLog;
+            const totalRustLog = (state.totalRustLog !== undefined && state.totalRustLog !== null && decGt(state.totalRustLog, maxRustLog))
+                ? state.totalRustLog
+                : maxRustLog;
+            const effRpsLog = (window.Calc && typeof Calc.getEffectiveRustPerSecLog === 'function')
+                ? Calc.getEffectiveRustPerSecLog()
+                : new Decimal(-Infinity);
 
             const totalNewsCount = (window.GAME_DATA && Array.isArray(GAME_DATA.news)) ? GAME_DATA.news.length : 0;
             const seenNewsUniqueCount = Array.isArray(state.seenNewsIds) ? state.seenNewsIds.length : 0;
             const totalAchCount = (window.GAME_DATA && Array.isArray(GAME_DATA.achievements)) ? GAME_DATA.achievements.length : 0;
             const unlockedAchCount = Array.isArray(state.achievements) ? state.achievements.length : 0;
 
-            const nextStatHtml = `
-                <div class="stat-item"><span class="stat-label">現在の錆</span><span class="stat-value">${formatLog(state.pointsLog, notation)}</span></div>
-                <div class="stat-item"><span class="stat-label">実績達成</span><span class="stat-value">${unlockedAchCount} / ${totalAchCount} (x${formatLog(gameLogic.getAchievementMultLog(), notation)})</span></div>
-                ${milestonesHtml}
+            let sectionsHtml = '';
+
+            // 1. 錆・資源統計（手動・一般）
+            if (showManual) {
+                sectionsHtml += `
+                <div class="stat-group" style="margin-top:8px; background:rgba(0,0,0,0.2); padding:10px; border-radius:5px;">
+                    <strong style="font-size:0.82rem; color:var(--color-primary)">⚙️ 錆・資源統計</strong>
+                    <div class="stat-item"><span class="stat-label">現在の錆</span><span class="stat-value">${formatLog(state.pointsLog, notation)}</span></div>
+                    <div class="stat-item"><span class="stat-label">最大保有錆 (自己ベスト)</span><span class="stat-value" style="color:#f1c40f;">${formatLog(maxRustLog, notation)}</span></div>
+                    <div class="stat-item"><span class="stat-label">累計獲得錆</span><span class="stat-value" style="color:#e67e22;">${formatLog(totalRustLog, notation)}</span></div>
+                    <div class="stat-item"><span class="stat-label">現在の毎秒生産 (RPS)</span><span class="stat-value">${formatLog(effRpsLog, notation)}/s</span></div>
+                    <div class="stat-item"><span class="stat-label">実績達成</span><span class="stat-value">${unlockedAchCount} / ${totalAchCount} (x${formatLog(gameLogic.getAchievementMultLog(), notation)})</span></div>
+                    ${hasPre ? `<div class="stat-item"><span class="stat-label">保有・錆の記憶 (PP)</span><span class="stat-value" style="color:var(--color-prestige);">${decGt(state.prestigePointsLog, -Infinity) ? formatLog(state.prestigePointsLog, notation) : '0'} (x${formatLog(gameLogic.getPrestigeMultLog(), notation)})</span></div>` : ''}
+                    ${hasInf ? `<div class="stat-item"><span class="stat-label">保有・∞錆 (IP)</span><span class="stat-value" style="color:var(--color-infinity);">${formatLog(state.infinityPointsLog, notation)} ${state.isInfinityBroken ? '[限界突破済]' : ''}</span></div>` : ''}
+                    ${hasEternity ? `<div class="stat-item"><span class="stat-label">保有・永錆 (EP)</span><span class="stat-value" style="color:var(--color-eternal);">${formatLog(state.eternityPointsLog, notation)}</span></div>` : ''}
+                </div>`;
+
+                // 2. 時間・回数統計（進捗に応じて行を表示）
+                sectionsHtml += `
                 <div class="stat-group" style="margin-top:10px; background:rgba(0,0,0,0.2); padding:10px; border-radius:5px;">
-                    <strong style="font-size:0.8rem; color:var(--color-primary)">⏳ 時間統計</strong>
+                    <strong style="font-size:0.82rem; color:var(--color-primary)">⏳ 時間・回数統計</strong>
                     ${statItem("プレイ合計", state.totalRealTime, state.totalGameTime)}
-                    ${statItem("今回の転生", state.prestigeRealTime, state.prestigeGameTime)}
-                    ${statItem("今回のクランチ", state.infinityRealTime, state.infinityGameTime)}
-                    ${statItem("今回の結晶化", state.crystallizationRealTime || 0, state.crystallizationGameTime || 0)}
-                </div>
-                <div class="stat-group" style="margin-top:10px;">
-                    <div class="stat-item"><span class="stat-label">総研磨</span><span class="stat-value">${state.totalClicks}回</span></div>
-                    <div class="stat-item"><span class="stat-label">転生回数</span><span class="stat-value">${state.prestigeCount}回 (累計: ${state.totalPrestigeCount}回)</span></div>
-                    <div class="stat-item"><span class="stat-label">無限回数</span><span class="stat-value">${state.infinityCount}回 (累計: ${state.totalInfinityCount || 0}回)</span></div>
-                    <div class="stat-item"><span class="stat-label">結晶化回数</span><span class="stat-value">${state.crystallizationCount || 0}回 (累計: ${state.totalCrystallizationCount || 0}回)</span></div>
-                    <div class="stat-item"><span class="stat-label">永錆 (EP)</span><span class="stat-value">${formatLog(state.eternityPointsLog, notation)}</span></div>
-                </div>
+                    ${hasPre ? statItem("今回の転生", state.prestigeRealTime, state.prestigeGameTime) : ''}
+                    ${hasInf ? statItem("今回のクランチ", state.infinityRealTime, state.infinityGameTime) : ''}
+                    ${hasCryst ? statItem("今回の結晶化", state.crystallizationRealTime || 0, state.crystallizationGameTime || 0) : ''}
+                    <div class="stat-item"><span class="stat-label">手動研磨回数</span><span class="stat-value">${(state.totalClicks || 0).toLocaleString()}回</span></div>
+                    ${hasPre ? `<div class="stat-item"><span class="stat-label">転生回数</span><span class="stat-value">${state.prestigeCount || 0}回 (累計: ${state.totalPrestigeCount || 0}回)</span></div>` : ''}
+                    ${hasInf ? `<div class="stat-item"><span class="stat-label">無限回数 (BC)</span><span class="stat-value">${state.infinityCount || 0}回 (累計: ${state.totalInfinityCount || 0}回)</span></div>` : ''}
+                    ${hasCryst ? `<div class="stat-item"><span class="stat-label">結晶化回数</span><span class="stat-value">${state.crystallizationCount || 0}回 (累計: ${state.totalCrystallizationCount || 0}回)</span></div>` : ''}
+                </div>`;
+            }
+
+            // 3. 自動化統計（自動化解放後のみ表示）
+            if (showAuto) {
+                const as = state.autoStats || { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                const activeCount = (typeof this.getActiveAutobuyerCount === 'function') ? this.getActiveAutobuyerCount() : 0;
+                const unlockedCount = (typeof this.getUnlockedAutobuyerCount === 'function') ? this.getUnlockedAutobuyerCount() : 0;
+                const curAutoClickRate = (window.Calc && typeof Calc.getAutoClickRate === 'function') ? Calc.getAutoClickRate() : 0;
+                const rawAutoClickRate = (window.Calc && typeof Calc.getRawAutoClickRate === 'function') ? Calc.getRawAutoClickRate() : curAutoClickRate;
+                const autoClickStatus = rawAutoClickRate <= 0
+                    ? '未解放'
+                    : (state.autobuyers && state.autobuyers.autoClick === false ? `OFF (潜在 ${rawAutoClickRate.toFixed(1)}回/s)` : `ON (${curAutoClickRate.toFixed(1)}回/s)`);
+
+                sectionsHtml += `
+                <div class="stat-group" style="margin-top:10px; background:rgba(46, 204, 113, 0.08); border:1px solid rgba(46, 204, 113, 0.25); padding:10px; border-radius:5px;">
+                    <strong style="font-size:0.82rem; color:#2ecc71">🤖 自動化統計</strong>
+                    <div class="stat-item"><span class="stat-label">稼働中の自動化</span><span class="stat-value">${activeCount} / ${unlockedCount}</span></div>
+                    <div class="stat-item"><span class="stat-label">自動クリック</span><span class="stat-value">${autoClickStatus} (累計: ${Math.floor(as.autoClicks || 0).toLocaleString()}回)</span></div>
+                    <div class="stat-item"><span class="stat-label">自動次元購入</span><span class="stat-value">${(as.dimBuys || 0).toLocaleString()}個</span></div>
+                    <div class="stat-item"><span class="stat-label">自動Tick購入</span><span class="stat-value">${(as.tickBuys || 0).toLocaleString()}回</span></div>
+                    <div class="stat-item"><span class="stat-label">自動強化購入</span><span class="stat-value">${(as.upgradeBuys || 0).toLocaleString()}回</span></div>
+                    ${hasPre ? `<div class="stat-item"><span class="stat-label">自動転生</span><span class="stat-value">${(as.prestiges || 0).toLocaleString()}回</span></div>` : ''}
+                    ${hasInf ? `<div class="stat-item"><span class="stat-label">自動クランチ</span><span class="stat-value">${(as.crunches || 0).toLocaleString()}回</span></div>` : ''}
+                    ${hasInf ? `<div class="stat-item"><span class="stat-label">自動次元供犠</span><span class="stat-value">${(as.sacrifices || 0).toLocaleString()}回</span></div>` : ''}
+                </div>`;
+            }
+
+            // 4. 錆結晶統計（結晶化解禁後のみ表示）
+            if (showCryst) {
+                const cm = state.crystalMass || { goethite: 0, hematite: 0, magnetite: 0, akaganeite: 0 };
+                const totalMass = (cm.goethite || 0) + (cm.hematite || 0) + (cm.magnetite || 0) + (cm.akaganeite || 0);
+                const massCap = (window.Calc && typeof Calc.getCrystalMassCap === 'function') ? Calc.getCrystalMassCap() : (state.crystalMassCap || 100);
+                const totalSculptures = (window.GAME_DATA && Array.isArray(GAME_DATA.sculptures)) ? GAME_DATA.sculptures.length : 10;
+                const craftedSculptures = Array.isArray(state.unlockedSculptures) ? state.unlockedSculptures.length : 0;
+                const slots = Array.isArray(state.exhibitionSlots) ? state.exhibitionSlots : [null];
+                const exhibitedCount = slots.filter(Boolean).length;
+                const maxPolishLvl = state.sculpturePolish
+                    ? Object.values(state.sculpturePolish).reduce((mx, p) => Math.max(mx, (p && p.level) || 0), 0)
+                    : 0;
+                const totalStudies = (window.GAME_DATA && Array.isArray(GAME_DATA.crystalStudies)) ? GAME_DATA.crystalStudies.length : 0;
+                const unlockedStudies = Array.isArray(state.unlockedStudies) ? state.unlockedStudies.length : 0;
+                const trialClearedTotal = state.trialLevels
+                    ? Object.values(state.trialLevels).reduce((sum, v) => sum + (Number(v) || 0), 0)
+                    : 0;
+                const heVal = (state.crystalResonance && state.crystalResonance.harmonicEnergy) ? state.crystalResonance.harmonicEnergy : 0;
+                const resMode = (state.crystalResonance && state.crystalResonance.activeMode) || 'needle';
+                const resModeLabel = resMode === 'needle' ? '針相共鳴' : resMode === 'plate' ? '板相共鳴' : resMode === 'octa' ? '八相共鳴' : '交響共鳴';
+
+                sectionsHtml += `
+                <div class="stat-group" style="margin-top:10px; background:rgba(162, 107, 253, 0.09); border:1px solid rgba(162, 107, 253, 0.3); padding:10px; border-radius:5px;">
+                    <strong style="font-size:0.82rem; color:#c084fc">💎 錆結晶統計</strong>
+                    <div class="stat-item"><span class="stat-label">保有結晶点 (CP) / 粗結晶</span><span class="stat-value" style="color:#c084fc;">${(state.crystalPoints || 0).toLocaleString()} CP / ${(state.rawCrystallon || 0).toLocaleString()}</span></div>
+                    <div class="stat-item"><span class="stat-label">結晶質量合計 / 上限</span><span class="stat-value">${totalMass.toFixed(2)}g / ${massCap.toLocaleString()}g</span></div>
+                    <div class="stat-item"><span class="stat-label">結晶相内訳 (針/赤/磁/アカ)</span><span class="stat-value" style="font-size:0.8rem;">🟡${(cm.goethite || 0).toFixed(1)}g / 🔴${(cm.hematite || 0).toFixed(1)}g / 🔵${(cm.magnetite || 0).toFixed(1)}g / 🟢${(cm.akaganeite || 0).toFixed(1)}g</span></div>
+                    <div class="stat-item"><span class="stat-label">彫刻クラフト / 展示 / 最高研磨</span><span class="stat-value">${craftedSculptures}/${totalSculptures}種 ・ 展示 ${exhibitedCount}/${slots.length} ・ Lv.${maxPolishLvl}</span></div>
+                    <div class="stat-item"><span class="stat-label">格子研究 / 試練累計Lv</span><span class="stat-value">${unlockedStudies}/${totalStudies}研究 ・ 試練 Lv.${trialClearedTotal}</span></div>
+                    <div class="stat-item"><span class="stat-label">調和エネルギー / 研磨粉 / 吹鳴</span><span class="stat-value">HE ${heVal.toFixed(1)} (${resModeLabel}) ・ 粉 ${Math.floor(state.crystalPolishingPowder || 0)} ・ 吹鳴 ${state.crystalReactorBlowouts || 0}回</span></div>
+                </div>`;
+            }
+
+            // 5. マイルストーン & ニュース・新聞統計（手動・一般）
+            if (showManual) {
+                let milestonesHtml = "";
+                const pmCount = (state.prestigeMilestones || []).length;
+                const imCount = (state.infinityMilestones || []).length;
+                const cmCount = (state.crystalMilestones || []).length;
+                if (pmCount > 0 || (hasInf && imCount > 0) || (hasCryst && cmCount > 0)) {
+                    let listItems = (state.prestigeMilestones || []).map(mId => {
+                        const m = GAME_DATA.prestigeMilestones.find(x => x.id === mId);
+                        if (!m) return "";
+                        let condText = "";
+                        if (m.goal !== undefined) condText = `${m.goal}回`;
+                        else if (m.goalPP !== undefined) condText = `${m.goalPP}PP`;
+                        else if (m.goalRust !== undefined) condText = `e${m.goalRust}錆`;
+                        return `<div style="font-size:0.75rem; border-bottom:1px solid rgba(255,255,255,0.05); padding:2px 0;">・${m.name} (${condText}): ${m.desc}</div>`;
+                    }).join("");
+                    const summaryParts = [];
+                    if (hasPre) summaryParts.push(`転生 ${pmCount}/${GAME_DATA.prestigeMilestones.length}`);
+                    if (hasInf) summaryParts.push(`無限 ${imCount}/${GAME_DATA.infinityMilestones.length}`);
+                    if (hasCryst && GAME_DATA.crystalMilestones) summaryParts.push(`結晶 ${cmCount}/${GAME_DATA.crystalMilestones.length}`);
+                    milestonesHtml = `<div class="stat-group" style="margin-top:10px; background:rgba(0,100,0,0.15); padding:10px; border-radius:5px;"><strong style="font-size:0.8rem; color:#4caf50">🚩 達成マイルストーン (${summaryParts.join(' / ')})</strong><div style="margin-top:5px;">${listItems}</div></div>`;
+                }
+
+                sectionsHtml += `
+                ${milestonesHtml}
                 <div class="stat-group" style="margin-top:10px; background:rgba(0,0,0,0.2); padding:10px; border-radius:5px;">
                     <strong style="font-size:0.8rem; color:var(--color-primary)">📰 ニュース・新聞統計</strong>
                     <div class="stat-item"><span class="stat-label">ニュース読み込み回数</span><span class="stat-value">${state.newsDisplayCount || 0}回</span></div>
                     <div class="stat-item"><span class="stat-label">新聞記事閲覧回数</span><span class="stat-value">${state.newspaperReadCount || 0}回</span></div>
                     <div class="stat-item"><span class="stat-label">既読記事コレクション</span><span class="stat-value">${seenNewsUniqueCount} / ${totalNewsCount}種</span></div>
                 </div>`;
-            if (this.elements.statContainer.innerHTML !== nextStatHtml) {
-                this.elements.statContainer.innerHTML = nextStatHtml;
+            }
+
+            if (bodyHost) {
+                if (bodyHost.innerHTML !== sectionsHtml) {
+                    bodyHost.innerHTML = sectionsHtml;
+                }
+            } else if (this.elements.statContainer.innerHTML !== sectionsHtml) {
+                this.elements.statContainer.innerHTML = sectionsHtml;
             }
         },
 
@@ -3045,6 +3210,10 @@ window.currentTab = "dimensions";
             addEv(this.elements.metalObject, 'click', (e) => {
                 let pL = gameLogic.getClickPowerLog(); 
                 state.pointsLog = addLog(state.pointsLog, pL); 
+                state.totalRustLog = addLog(state.totalRustLog !== undefined ? state.totalRustLog : new Decimal(-Infinity), pL);
+                if (state.maxPointsLog === undefined || state.maxPointsLog === null || decGt(state.pointsLog, state.maxPointsLog)) {
+                    state.maxPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
+                }
                 state.totalClicks++;
                 const nowClick = Date.now();
                 if (!Array.isArray(state.clickHistory)) state.clickHistory = [];

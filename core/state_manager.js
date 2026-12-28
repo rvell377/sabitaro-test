@@ -46,6 +46,8 @@
     const createInitialState = () => ({
         version: CURRENT_VERSION, 
         pointsLog: new Decimal(1), 
+        maxPointsLog: new Decimal(1),
+        totalRustLog: new Decimal(1),
         prestigePointsLog: new Decimal(-Infinity), 
         infinityPointsLog: new Decimal(-Infinity), 
         eternityPointsLog: new Decimal(-Infinity),
@@ -72,6 +74,7 @@
         autobuyers: { 
             d1: false, d2: false, d3: false, d4: false, d5: false, d6: false, d7: false, d8: false, 
             tick: false, crunch: false, sacrifice: false, prestige: false,
+            autoClick: true, normalUpgrades: true, infUpgrades: false,
             crunchSettings: {
                 mode: "fixed", // "fixed", "relative", "time"
                 value: "308", // 目標値 (log10)
@@ -126,6 +129,15 @@
         prestigeMilestones: [], // 達成済みマイルストーンのID
         infinityMilestones: [], // 達成済み無限マイルストーンのID
         maxPrestigeGainLog: new Decimal(-Infinity), // 今回の転生での最高獲得PP量
+        autoStats: {
+            dimBuys: 0,
+            tickBuys: 0,
+            upgradeBuys: 0,
+            crunches: 0,
+            prestiges: 0,
+            sacrifices: 0,
+            autoClicks: 0
+        },
         // --- v0.1.4 UI Revolution ---
         uiFocusLayer: 0, // 0:Rust, 1:Infinity, 2:Eternity
         historyLog: {

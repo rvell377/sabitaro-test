@@ -1147,7 +1147,7 @@
             return l;
         },
 
-        getAutoClickRate: function() {
+        getRawAutoClickRate: function() {
             if (typeof state === 'undefined' || !state) return 0;
             let clicksPerSec = 0;
             if (state.eternalUpgrades && state.eternalUpgrades.includes('et_auto_p')) clicksPerSec += 10;
@@ -1163,6 +1163,12 @@
                 clicksPerSec *= 2;
             }
             return clicksPerSec;
+        },
+
+        getAutoClickRate: function() {
+            if (typeof state === 'undefined' || !state) return 0;
+            if (state.autobuyers && state.autobuyers.autoClick === false) return 0;
+            return this.getRawAutoClickRate();
         },
 
         getAutoClickRPSLog: function() {
