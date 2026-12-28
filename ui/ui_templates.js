@@ -357,6 +357,23 @@
             let perSecLabel = "毎秒(RPS): ";
             let nextGainLabel = "";
 
+            const isSelectedIn = (el) => {
+                if (!el || typeof window === 'undefined' || typeof window.getSelection !== 'function') return false;
+                try {
+                    const sel = window.getSelection();
+                    if (!sel || sel.isCollapsed) return false;
+                    return (sel.anchorNode && el.contains(sel.anchorNode)) || (sel.focusNode && el.contains(sel.focusNode));
+                } catch (e) {
+                    return false;
+                }
+            };
+            const safeSetText = (el, text) => {
+                if (!el || isSelectedIn(el)) return;
+                if (el.textContent !== text) el.textContent = text;
+            };
+
+            const hasPrestigedEver = (state.totalPrestigeCount || 0) > 0 || (state.prestigeCount || 0) > 0 || (state.totalInfinityCount || 0) > 0 || (state.infinityCount || 0) > 0 || (state.crystallizationCount || 0) > 0 || decGt(state.prestigePointsLog, -Infinity);
+
             if (state.uiFocusLayer === 1) { // Infinity (IP)
                 displayLog = state.infinityPointsLog;
                 unit = "∞錆";
@@ -364,6 +381,7 @@
                 perSecLabel = "IP/sec: ";
                 const iGL = gameLogic.getInfGainLog();
                 if (decGt(iGL, -Infinity)) nextGainLabel = ` | 次回: +${formatLog(iGL, notation)}`;
+                else if ((state.totalInfinityCount || 0) > 0) nextGainLabel = ` | 次回: +0`;
             } else if (state.uiFocusLayer === 2) { // Crystallization (CP)
                 const cpCount = state.crystalPoints || 0;
                 displayLog = cpCount > 0 ? Math.log10(cpCount) : new Decimal(-Infinity);
@@ -382,20 +400,21 @@
                 perSecLabel = "毎秒(RPS): ";
                 const pGL = gameLogic.getPrestigeGainLog();
                 if (decGt(pGL, -Infinity)) nextGainLabel = ` | 次回: +${formatLog(pGL, notation)} 記憶`;
+                else if (hasPrestigedEver) nextGainLabel = ` | 次回: +0 記憶`;
             }
 
             if (state.uiFocusLayer === 2) {
-                this.elements.pointDisplay.textContent = (state.crystalPoints || 0).toLocaleString();
+                safeSetText(this.elements.pointDisplay, (state.crystalPoints || 0).toLocaleString());
             } else {
-                this.elements.pointDisplay.textContent = formatLog(displayLog, notation);
+                safeSetText(this.elements.pointDisplay, formatLog(displayLog, notation));
             }
-            if (this.elements.resourceUnit) this.elements.resourceUnit.textContent = unit;
+            if (this.elements.resourceUnit) safeSetText(this.elements.resourceUnit, unit);
             if (window.debugSpeed === 0) {
                 perSecLog = new Decimal(-Infinity);
             }
             if (this.elements.dynamicStatusLine) {
                 if (state.uiFocusLayer === 2) {
-                    this.elements.dynamicStatusLine.textContent = `${perSecLabel}${(state.rawCrystallon || 0).toLocaleString()}${nextGainLabel}`;
+                    safeSetText(this.elements.dynamicStatusLine, `${perSecLabel}${(state.rawCrystallon || 0).toLocaleString()}${nextGainLabel}`);
                 } else {
                     let autoClickSuffix = "";
                     if (state.uiFocusLayer !== 1 && window.debugSpeed !== 0 && window.Calc && typeof Calc.getAutoClickRate === 'function') {
@@ -405,49 +424,55 @@
                             autoClickSuffix = ` (+クリック: ${formatLog(autoClickRpsLog, notation)}/s)`;
                         }
                     }
-                    this.elements.dynamicStatusLine.textContent = `${perSecLabel}${formatLog(perSecLog, notation)}${autoClickSuffix}${nextGainLabel}`;
+                    safeSetText(this.elements.dynamicStatusLine, `${perSecLabel}${formatLog(perSecLog, notation)}${autoClickSuffix}${nextGainLabel}`);
                 }
             }
 
-            // フォーカスに応じた小さな表示の更新
+            // フォーカスに応じた小さな表示の更新 (自動BC/転生中に消えたり出たりしてちらつかないよう解禁後は常時維持)
             if (this.elements.rustPointsTiny) {
-                if (state.uiFocusLayer !== 0 && decGt(state.pointsLog, -Infinity)) {
+                if (state.uiFocusLayer !== 0 && (decGt(state.pointsLog, -Infinity) || hasPrestigedEver)) {
                     this.elements.rustPointsTiny.style.display = 'inline-block';
-                    this.elements.rustPointsTiny.textContent = `錆: ${formatLog(state.pointsLog, notation)}`;
+                    safeSetText(this.elements.rustPointsTiny, `錆: ${formatLog(state.pointsLog, notation)}`);
                 } else {
                     this.elements.rustPointsTiny.style.display = 'none';
                 }
             }
             if (this.elements.prestigePointsTiny) {
-                this.elements.prestigePointsTiny.textContent = decGt(state.prestigePointsLog, -Infinity) ? `記憶: ${formatLog(state.prestigePointsLog, notation)}` : '';
+                if (hasPrestigedEver) {
+                    this.elements.prestigePointsTiny.style.display = 'inline-block';
+                    safeSetText(this.elements.prestigePointsTiny, `記憶: ${decGt(state.prestigePointsLog, -Infinity) ? formatLog(state.prestigePointsLog, notation) : '0'}`);
+                } else {
+                    this.elements.prestigePointsTiny.style.display = 'none';
+                    safeSetText(this.elements.prestigePointsTiny, '');
+                }
             }
             if (this.elements.infinityPointsTiny) {
-                const isInfUnlocked = (state.infinityCount > 0 || decGt(state.infinityPointsLog, -Infinity) || (state.crystallizationCount || 0) > 0);
+                const isInfUnlocked = ((state.totalInfinityCount || 0) > 0 || state.infinityCount > 0 || decGt(state.infinityPointsLog, -Infinity) || (state.totalCrystallizationCount || 0) > 0 || (state.crystallizationCount || 0) > 0);
                 if (state.uiFocusLayer !== 1 && isInfUnlocked) {
                     this.elements.infinityPointsTiny.style.display = 'inline-block';
                     const totalIPSLog = gameLogic.getTotalIPPerSecLog();
                     if (decGte(totalIPSLog, -100)) {
-                        this.elements.infinityPointsTiny.textContent = `IP: ${formatLog(state.infinityPointsLog, notation)} (+${formatLog(totalIPSLog, notation)}/s)`;
+                        safeSetText(this.elements.infinityPointsTiny, `IP: ${formatLog(state.infinityPointsLog, notation)} (+${formatLog(totalIPSLog, notation)}/s)`);
                     } else {
-                        this.elements.infinityPointsTiny.textContent = `IP: ${formatLog(state.infinityPointsLog, notation)}`;
+                        safeSetText(this.elements.infinityPointsTiny, `IP: ${formatLog(state.infinityPointsLog, notation)}`);
                     }
                 } else {
                     this.elements.infinityPointsTiny.style.display = 'none';
                 }
             }
             if (this.elements.crystalPointsTiny) {
-                const isCrystUnlocked = ((state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || decGte(state.pointsLog, 924.75));
+                const isCrystUnlocked = ((state.totalCrystallizationCount || 0) > 0 || (state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || decGte(state.pointsLog, 924.75));
                 if (state.uiFocusLayer !== 2 && isCrystUnlocked) {
                     this.elements.crystalPointsTiny.style.display = 'inline-block';
-                    this.elements.crystalPointsTiny.textContent = `CP: ${(state.crystalPoints || 0).toLocaleString()}`;
+                    safeSetText(this.elements.crystalPointsTiny, `CP: ${(state.crystalPoints || 0).toLocaleString()}`);
                 } else {
                     this.elements.crystalPointsTiny.style.display = 'none';
                 }
             }
             if (this.elements.eternityPointsTiny) {
-                if (decGt(state.eternityPointsLog, -Infinity)) {
+                if ((state.eternalCount || 0) > 0 || decGt(state.eternityPointsLog, -Infinity)) {
                     this.elements.eternityPointsTiny.style.display = 'inline-block';
-                    this.elements.eternityPointsTiny.textContent = `永: ${formatLog(state.eternityPointsLog, notation)}`;
+                    safeSetText(this.elements.eternityPointsTiny, `永: ${formatLog(state.eternityPointsLog, notation)}`);
                 } else {
                     this.elements.eternityPointsTiny.style.display = 'none';
                 }

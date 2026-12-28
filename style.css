@@ -85,13 +85,24 @@ body {
     padding-top: calc(var(--fixed-header-height, 140px) + 8px);
 }
 
-/* 画像や絵文字などのコピー禁止 */
-img, .metal-object, .achievement-card i, .achievement-card div:first-child, .news-ticker, .points-display, .rps-display, .tab-btn {
+/* 画像やアイコン、操作ボタンなどの誤選択防止（数値や本文はコピー可能に維持） */
+img, .metal-object, .achievement-card i, .achievement-card div:first-child, .news-ticker, .tab-btn {
     user-select: none;
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
     -webkit-user-drag: none;
+}
+
+.points-display, .rps-display, .header-tiny-currencies,
+.stat-item, .history-item, .card-title, .card-desc,
+.news-article-modal-card, #debug-warp-result, #help-tab {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.header-tiny-currencies span {
+    font-variant-numeric: tabular-nums;
 }
 
 .fixed-header {

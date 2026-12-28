@@ -1779,6 +1779,13 @@ window.currentTab = "dimensions";
 
         updateHistoryUI: function() {
             if (!this.elements.historyContainer) return;
+            // ユーザーが履歴テキストを選択・コピー中なら再描画で選択を解除しない
+            if (typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+                const sel = window.getSelection();
+                if (sel && !sel.isCollapsed && ((sel.anchorNode && this.elements.historyContainer.contains(sel.anchorNode)) || (sel.focusNode && this.elements.historyContainer.contains(sel.focusNode)))) {
+                    return;
+                }
+            }
             const notation = state.notation;
             
             // 全ての履歴を統合
@@ -1787,30 +1794,34 @@ window.currentTab = "dimensions";
             allLogs = allLogs.concat(prepare(state.historyLog.prestige, 'prestige'));
             allLogs = allLogs.concat(prepare(state.historyLog.infinity, 'infinity'));
             allLogs = allLogs.concat(prepare(state.historyLog.eternity, 'eternity'));
+            allLogs = allLogs.concat(prepare(state.historyLog.crystallization, 'crystallization'));
             
             allLogs.sort((a, b) => b.timestamp - a.timestamp);
             
+            let nextHtml = '';
             if (allLogs.length === 0) {
-                this.elements.historyContainer.innerHTML = '<div style="padding: 30px; text-align: center; color: var(--text-dim);">まだ履歴がありません。<br><small>転生や Big Crunch を行うとここに記録されます。</small></div>';
-                return;
+                nextHtml = '<div style="padding: 30px; text-align: center; color: var(--text-dim);">まだ履歴がありません。<br><small>転生や Big Crunch を行うとここに記録されます。</small></div>';
+            } else {
+                const typeLabels = { prestige: '転生', infinity: '∞クランチ', eternity: '永久', crystallization: '結晶化' };
+                const typeColors = { prestige: 'var(--color-prestige)', infinity: 'var(--color-infinity)', eternity: 'var(--color-eternal)', crystallization: '#a26bfd' };
+
+                nextHtml = allLogs.map(log => {
+                    // 文字列として保存されている可能性があるため確実に formatLog に渡せる形式にする
+                    const gain = new Decimal(log.gainLog || -Infinity); 
+                    const eff = new Decimal(log.efficiencyLog || -Infinity);
+                    return `
+                        <div class="history-item" style="border-left: 4px solid ${typeColors[log.type]}; background: rgba(255,255,255,0.02); margin-bottom: 8px; padding: 12px; border-radius: 4px; display: grid; grid-template-columns: 100px 1fr 100px 120px; align-items: center;">
+                            <div style="font-weight: bold; color: ${typeColors[log.type]}">${typeLabels[log.type]}</div>
+                            <div class="history-gain" style="font-size: 1.1rem; color: #fff;">+${formatLog(gain, notation)}</div>
+                            <div class="history-time" style="color: var(--text-dim);">${Math.floor(log.realTime || 0)}s</div>
+                            <div class="history-eff" style="font-family: monospace; text-align: right; color: var(--color-secondary);">${formatLog(eff, notation)}/s</div>
+                        </div>
+                    `;
+                }).join('');
             }
-
-            const typeLabels = { prestige: '転生', infinity: '∞クランチ', eternity: '永久' };
-            const typeColors = { prestige: 'var(--color-prestige)', infinity: 'var(--color-infinity)', eternity: 'var(--color-eternal)' };
-
-            this.elements.historyContainer.innerHTML = allLogs.map(log => {
-                // 文字列として保存されている可能性があるため確実に formatLog に渡せる形式にする
-                const gain = new Decimal(log.gainLog || -Infinity); 
-                const eff = new Decimal(log.efficiencyLog || -Infinity);
-                return `
-                    <div class="history-item" style="border-left: 4px solid ${typeColors[log.type]}; background: rgba(255,255,255,0.02); margin-bottom: 8px; padding: 12px; border-radius: 4px; display: grid; grid-template-columns: 100px 1fr 100px 120px; align-items: center;">
-                        <div style="font-weight: bold; color: ${typeColors[log.type]}">${typeLabels[log.type]}</div>
-                        <div class="history-gain" style="font-size: 1.1rem; color: #fff;">+${formatLog(gain, notation)}</div>
-                        <div class="history-time" style="color: var(--text-dim);">${Math.floor(log.realTime || 0)}s</div>
-                        <div class="history-eff" style="font-family: monospace; text-align: right; color: var(--color-secondary);">${formatLog(eff, notation)}/s</div>
-                    </div>
-                `;
-            }).join('');
+            if (this.elements.historyContainer.innerHTML !== nextHtml) {
+                this.elements.historyContainer.innerHTML = nextHtml;
+            }
         },
 
 
@@ -2062,6 +2073,13 @@ window.currentTab = "dimensions";
 
         updateStatUI: function() {
             if (!this.elements.statContainer) return;
+            // ユーザーが統計テキストを選択・コピー中なら再描画で選択を解除しない
+            if (typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+                const sel = window.getSelection();
+                if (sel && !sel.isCollapsed && ((sel.anchorNode && this.elements.statContainer.contains(sel.anchorNode)) || (sel.focusNode && this.elements.statContainer.contains(sel.focusNode)))) {
+                    return;
+                }
+            }
             const notation = state.notation;
             const statItem = (label, real, game) => `
                 <div class="stat-item" style="border-bottom: 1px solid #333; padding: 5px 0;">
@@ -2088,7 +2106,7 @@ window.currentTab = "dimensions";
             const totalAchCount = (window.GAME_DATA && Array.isArray(GAME_DATA.achievements)) ? GAME_DATA.achievements.length : 0;
             const unlockedAchCount = Array.isArray(state.achievements) ? state.achievements.length : 0;
 
-            this.elements.statContainer.innerHTML = `
+            const nextStatHtml = `
                 <div class="stat-item"><span class="stat-label">現在の錆</span><span class="stat-value">${formatLog(state.pointsLog, notation)}</span></div>
                 <div class="stat-item"><span class="stat-label">実績達成</span><span class="stat-value">${unlockedAchCount} / ${totalAchCount} (x${formatLog(gameLogic.getAchievementMultLog(), notation)})</span></div>
                 ${milestonesHtml}
@@ -2112,6 +2130,9 @@ window.currentTab = "dimensions";
                     <div class="stat-item"><span class="stat-label">新聞記事閲覧回数</span><span class="stat-value">${state.newspaperReadCount || 0}回</span></div>
                     <div class="stat-item"><span class="stat-label">既読記事コレクション</span><span class="stat-value">${seenNewsUniqueCount} / ${totalNewsCount}種</span></div>
                 </div>`;
+            if (this.elements.statContainer.innerHTML !== nextStatHtml) {
+                this.elements.statContainer.innerHTML = nextStatHtml;
+            }
         },
 
         showOfflineReport: function() {
