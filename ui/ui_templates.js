@@ -232,22 +232,31 @@
             const crunchIntervalText = (typeof crunchReward === 'number') ? `${crunchReward.toFixed(0)}s` : (crunchReward === 'precision' ? 'SMART' : '');
             let crunchSettingsHtml = "";
             if (crunchReward === 'precision') {
-                const s = state.autobuyers.crunchSettings || { mode: "fixed", value: "308" };
-                const initRes = (typeof validatePrecisionInput === 'function') ? validatePrecisionInput(s.value, s.mode || 'fixed') : { valid: true, previewText: '' };
+                const s = state.autobuyers.crunchSettings || { mode: "fixed", value: "308", peakThreshold: 0.8, minTimeLimit: 5 };
+                const isPeak = (s.mode === 'peak');
+                const initRes = (!isPeak && typeof validatePrecisionInput === 'function') ? validatePrecisionInput(s.value, s.mode || 'fixed') : { valid: true, previewText: '' };
                 const safeVal = String(s.value !== undefined ? s.value : "308").replace(/"/g, '&quot;');
+                const peakPct = Math.round((s.peakThreshold !== undefined ? s.peakThreshold : 0.8) * 100);
+                const minSec = s.minTimeLimit !== undefined ? s.minTimeLimit : 5;
                 crunchSettingsHtml = `
                     <div class="precision-panel" style="margin-top:10px; padding:10px; background:rgba(0,0,0,0.3); border-radius:5px; border:1px solid var(--color-infinity);">
                         <div style="font-size:0.7rem; color:var(--color-infinity); margin-bottom:5px;">⚙️ 精密クランチ設定</div>
-                        <select onchange="state.autobuyers.crunchSettings.mode = this.value; if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, this.value); saveGame();" style="width:100%; background:#222; color:#fff; border:1px solid #444; font-size:0.75rem; border-radius:3px; padding:2px;">
+                        <select onchange="state.autobuyers.crunchSettings.mode = this.value; if(window.uiManager && uiManager.updateAutobuyerUI) { uiManager.updateAutobuyerUI(true); } else if(window.uiManager && uiManager.refreshInlinePrecisionPreview) { uiManager.refreshInlinePrecisionPreview(this.parentElement, this.value); } saveGame();" style="width:100%; background:#222; color:#fff; border:1px solid #444; font-size:0.75rem; border-radius:3px; padding:2px;">
                             <option value="fixed" ${s.mode === 'fixed' ? 'selected' : ''}>固定目標 (例: 1.37e3 / 1e308 / 1.5M / Log10)</option>
                             <option value="relative" ${s.mode === 'relative' ? 'selected' : ''}>前回比 (n倍)</option>
                             <option value="time" ${s.mode === 'time' ? 'selected' : ''}>時間指定 (秒)</option>
+                            <option value="peak" ${isPeak ? 'selected' : ''}>効率優先 (ピーク監視)</option>
                         </select>
-                        <input type="text" value="${safeVal}"
-                            oninput="if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, state.autobuyers.crunchSettings.mode, this.value);"
-                            onchange="const m = state.autobuyers.crunchSettings.mode || 'fixed'; const res = validatePrecisionInput(this.value, m); if (!res.valid) { alert('無効な値です。指数表記 (例: 1.37e3, 1e500, ee4)・単位 (1.5M, 100万)・Log10 (308, log308) を入力してください。'); const fb = (m === 'time' ? '1' : (m === 'relative' ? '2' : '308')); this.value = fb; state.autobuyers.crunchSettings.value = fb; } else { state.autobuyers.crunchSettings.value = this.value.trim(); } if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, m, this.value); saveGame();"
-                            style="width:100%; margin-top:5px; background:#111; color:var(--color-infinity); border:1px solid #444; font-size:0.8rem; text-align:center; border-radius:3px;">
-                        <div class="precision-preview" style="font-size:0.68rem; margin-top:4px; text-align:center; color:${initRes.valid ? 'var(--text-dim, #aaa)' : '#ff6b6b'};">${initRes.previewText || ''}</div>
+                        ${isPeak ? `
+                            <div class="precision-preview" style="font-size:0.72rem; margin-top:6px; text-align:center; color:#00d5ff;">📉 閾値: ${peakPct}% / ⏳ 最小猶予: ${minSec}秒</div>
+                        ` : `
+                            <input type="text" value="${safeVal}"
+                                oninput="if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, state.autobuyers.crunchSettings.mode, this.value);"
+                                onchange="const m = state.autobuyers.crunchSettings.mode || 'fixed'; const res = validatePrecisionInput(this.value, m); if (!res.valid) { alert('無効な値です。指数表記 (例: 1.37e3, 1e500, ee4)・単位 (1.5M, 100万)・Log10 (308, log308) を入力してください。'); const fb = (m === 'time' ? '1' : (m === 'relative' ? '2' : '308')); this.value = fb; state.autobuyers.crunchSettings.value = fb; } else { state.autobuyers.crunchSettings.value = this.value.trim(); } if(window.uiManager && uiManager.refreshInlinePrecisionPreview) uiManager.refreshInlinePrecisionPreview(this.parentElement, m, this.value); saveGame();"
+                                style="width:100%; margin-top:5px; background:#111; color:var(--color-infinity); border:1px solid #444; font-size:0.8rem; text-align:center; border-radius:3px;">
+                            <div class="precision-preview" style="font-size:0.68rem; margin-top:4px; text-align:center; color:${initRes.valid ? 'var(--text-dim, #aaa)' : '#ff6b6b'};">${initRes.previewText || ''}</div>
+                        `}
+                        <button type="button" class="modern-btn" onclick="if(window.uiManager && uiManager.showCrunchSettingsModal) uiManager.showCrunchSettingsModal();" style="width:100%; margin-top:6px; font-size:0.74rem;">⚙️ 詳細設定（ピーク監視・閾値）</button>
                     </div>
                 `;
             }
