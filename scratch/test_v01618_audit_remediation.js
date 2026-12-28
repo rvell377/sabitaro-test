@@ -299,6 +299,17 @@ state.reactorSupersaturation = 150;
 Action.triggerCrystalSurge({ silent: true });
 assert(state.crystalMass.akaganeite === 0, `v0.1.6.20: Optimal Goethite surge produces 0g Akaganeite (got ${state.crystalMass.akaganeite})`);
 
+// [v0.1.6.21] CM5 always keeps Break Infinity (isInfinityBroken = true)
+resetState();
+state.crystallizationCount = 7;
+state.trialLevels = { 1: 1 };
+state.pointsLog = new Decimal(950);
+state.isInfinityBroken = false;
+Action.applyCrystallizationReset(950); // 8th cryst -> unlocks CM5
+assert(state.crystalMilestones.includes('cryst_mile_5') && state.isInfinityBroken === true, 'v0.1.6.21: CM5 keeps isInfinityBroken === true on crystallization reset');
+gameLogic.applyReset('eternity');
+assert(state.isInfinityBroken === true, 'v0.1.6.21: CM5 keeps isInfinityBroken === true across eternity reset');
+
 console.log('========================================================================');
 console.log(`RESULTS: ${passed} / ${passed + failed} PASSED (${((passed / (passed + failed)) * 100).toFixed(1)}%)`);
 console.log('========================================================================');

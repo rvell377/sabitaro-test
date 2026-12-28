@@ -163,7 +163,7 @@
                 if (state.autobuyers && state.autobuyers.prestigeSettings) {
                     state.autobuyers.prestigeSettings.lastPrestigeGainLog = "0";
                 }
-                state.infinityPointsLog = state.achievements.includes('ach_103') ? new Decimal(5) : new Decimal(-Infinity); state.infinityCount = 0; state.isInfinityBroken = false;
+                state.infinityPointsLog = state.achievements.includes('ach_103') ? new Decimal(5) : new Decimal(-Infinity); state.infinityCount = 0; state.isInfinityBroken = Boolean(state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_5'));
                 state.prestigeRealTime = 0; state.prestigeGameTime = 0; state.infinityRealTime = 0; state.infinityGameTime = 0; state.eternityRealTime = 0; state.eternityGameTime = 0;
                 state.dimensions.forEach((d, i) => { d.countLog = new Decimal(-Infinity); d.bought = 0; d.costLog = new Decimal(Math.log10(DIMENSION_BASE_COSTS[i])); });
                 state.tickCostLog = new Decimal(3);
@@ -291,8 +291,9 @@
                     state.crystalMilestones.push(m.id);
                     updated = true;
 
-                    // CM5: 通常無限挑戦（IC Lv.1〜4）を一括クリア扱い（Lv.5）に設定
+                    // CM5: 通常無限挑戦（IC Lv.1〜4）を一括クリア扱い（Lv.5）＋ 常に無限限界突破(BI)状態を維持
                     if (m.id === 'cryst_mile_5') {
+                        state.isInfinityBroken = true;
                         if (!state.challengeLevels) state.challengeLevels = {};
                         if (!state.challengeMaxLevels) state.challengeMaxLevels = {};
                         if (!state.challengesCompleted) state.challengesCompleted = {};
@@ -333,6 +334,10 @@
                     }
                 }
             });
+            // CM5 所持時は既存セーブも含め常に無限限界突破(BI)状態を維持
+            if (state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_5') && !state.isInfinityBroken) {
+                state.isInfinityBroken = true;
+            }
             return updated;
         },
 

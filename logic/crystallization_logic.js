@@ -1147,7 +1147,7 @@
             // Resetting properties
             state.prestigePointsLog = new Decimal(-Infinity);
             state.infinityPointsLog = new Decimal(-Infinity);
-            state.isInfinityBroken = false;
+            state.isInfinityBroken = Boolean(state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_5'));
             state.isEternityBroken = false;
 
             // Tier 1 Reset (Prestige level)

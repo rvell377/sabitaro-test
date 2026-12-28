@@ -250,3 +250,14 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
 - **キャッシュバスト・バージョン更新**: `0.1.6.20` / `?v=20261228q`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
 - **バックアップ**: `back_ups/20261229_v01620_ripening_akaganeite/`
 - **回帰テスト**: 全 **22/22 スイート PASS**（`test_v01618_audit_remediation.js` 24/24 PASS）。
+
+---
+
+## v0.1.6.21 (2026-12-29) — CM5（無限試練の自動突破 I）で常にBI維持
+
+- **CM5 (`cryst_mile_5`) 常時 Break Infinity 維持** (`logic/crystallization_logic.js`, `logic/challenge_logic.js`, `data/database.js`):
+  - CM5 所持時は結晶化リセット後・永久化リセット後・既存セーブ読込後を含め常に `state.isInfinityBroken = true` を維持するよう実装。
+  - CM5 の説明文およびヘルプ #15（`help_cryst_6`）へ「常に無限限界突破(BI)状態を維持」を明記。
+- **キャッシュバスト・バージョン更新**: `0.1.6.21` / `?v=20261228r`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
+- **バックアップ**: `back_ups/20261229_v01621_cm5_always_bi/`
+- **回帰テスト**: `test_v01618_audit_remediation.js` 26/26 PASS、バージョン・関連スイート全 PASS。
