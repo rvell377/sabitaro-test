@@ -1368,14 +1368,22 @@
                         <button class="debug-action-btn debug-btn" data-debug-action="pre_crystallization">Pre Crystallization</button>
                     </div>
                     <div class="debug-divider"></div>
+                    <span class="debug-section-title">一括強化購入 / リセット</span>
+                    <div class="debug-row" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
+                        <button class="debug-action-btn debug-btn" data-debug-action="buy_all_normal">通常強化 全購入</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="buy_all_inf">無限強化 全購入</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="buy_all_crystal">結晶研究 全購入</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="buy_all" style="background: rgba(0, 213, 255, 0.2); border-color: #00d5ff;">全層一括購入</button>
+                        <button class="debug-action-btn debug-btn" data-debug-action="reset_upgrades" style="grid-column: 1 / -1; background: rgba(231, 76, 60, 0.15); border-color: rgba(231, 76, 60, 0.5);">強化・研究を全リセット</button>
+                    </div>
+                    <div class="debug-divider"></div>
                     <span class="debug-section-title">デバッグアクション</span>
                     <div class="debug-row" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
                         <button class="debug-action-btn debug-btn" data-debug-action="ic_all">IC All</button>
-                        <button class="debug-action-btn debug-btn" data-debug-action="buy_all">全強化取得</button>
                         <button class="debug-action-btn debug-btn" data-debug-action="unlock_ach">全実績解除</button>
                         <button class="debug-action-btn debug-btn" data-debug-action="unlock_ic_5">全IC Lv.5 解禁</button>
                         <button class="debug-action-btn debug-btn" data-debug-action="reset_challenges">全IC 進捗リセット</button>
-                        <div style="display: flex; gap: 4px;">
+                        <div style="display: flex; gap: 4px; grid-column: 1 / -1;">
                             <button class="debug-action-btn debug-btn" data-debug-action="auto_on" style="flex: 1;">Auto ON</button>
                             <button class="debug-action-btn debug-btn" data-debug-action="auto_off" style="flex: 1;">Auto OFF</button>
                         </div>

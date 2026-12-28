@@ -68,25 +68,25 @@ window.currentTab = "dimensions";
         { key: 'version', label: '内部バージョン', unit: 'ver', category: 'システム', desc: 'ゲームシステムの互換バージョン', readonly: true },
         { key: 'totalClicks', label: '総クリック数', unit: '回', category: '基本統計', desc: 'メインオブジェクトをクリックした累計回数', step: 100 },
         { key: 'tickReductionCount', label: 'Tick削減回数', unit: '回', category: '基本統計', desc: '処理速度アップ(Tick)を購入した回数', step: 5 },
-        { key: 'newsSeen', label: 'ニュース閲覧数', unit: '本', category: '基本統計', desc: 'ティッカーで流れたニュースを閲覧した数', step: 1 },
-        { key: 'newsDisplayCount', label: 'ニュース読み込み回数', unit: '回', category: '基本統計', desc: 'ニュースティッカーに表示された累計回数', step: 1 },
-        { key: 'newspaperReadCount', label: '新聞記事閲覧回数', unit: '回', category: '基本統計', desc: '錆太郎日報モーダルを開いた累計回数', step: 1 },
+        { key: 'newsSeen', label: 'ニュース閲覧数', unit: '本', category: '基本統計', desc: 'ティッカーで流れたニュースを閲覧した数', step: 10 },
+        { key: 'newsDisplayCount', label: 'ニュース読み込み回数', unit: '回', category: '基本統計', desc: 'ニュースティッカーに表示された累計回数', step: 10 },
+        { key: 'newspaperReadCount', label: '新聞記事閲覧回数', unit: '回', category: '基本統計', desc: '錆太郎日報モーダルを開いた累計回数', step: 10 },
         { key: 'totalRealTime', label: '総実時間', unit: '秒', category: 'プレイ時間', desc: 'ゲーム起動中の実経過秒数', step: 60 },
         { key: 'totalGameTime', label: '総ゲーム時間', unit: '秒', category: 'プレイ時間', desc: 'ゲーム内進行の累計秒数', step: 60 },
         
-        { key: 'prestigeCount', label: '現周回 転生回数', unit: '回', category: '転生・無限', desc: '現在の無限周回内で転生した回数', step: 1 },
+        { key: 'prestigeCount', label: '現周回 転生回数', unit: '回', category: '転生・無限', desc: '現在の無限周回内で転生した回数', step: 10 },
         { key: 'totalPrestigeCount', label: '生涯 累計転生回数', unit: '回', category: '転生・無限', desc: '全周回を通じた生涯の累計転生回数', step: 10 },
         { key: 'prestigeRealTime', label: '現転生 実時間', unit: '秒', category: '転生・無限', desc: '前回の転生からの実経過秒数', step: 10 },
-        { key: 'infinityCount', label: '現周回 無限回数 (Crunch)', unit: '回', category: '転生・無限', desc: '現在の永久周回内でCrunchした回数', step: 1 },
+        { key: 'infinityCount', label: '現周回 無限回数 (Crunch)', unit: '回', category: '転生・無限', desc: '現在の永久周回内でCrunchした回数', step: 10 },
         { key: 'totalInfinityCount', label: '生涯 累計無限回数', unit: '回', category: '転生・無限', desc: '全周回を通じた生涯のCrunch回数', step: 10 },
         { key: 'infinityRealTime', label: '現無限 実時間', unit: '秒', category: '転生・無限', desc: '前回のCrunchからの実経過秒数', step: 10 },
         
-        { key: 'eternalCount', label: '永久腐食回数 (Eternity)', unit: '回', category: '永久・結晶化', desc: '永久腐食を実行した累計回数', step: 1 },
-        { key: 'crystallizationCount', label: '結晶化回数 (Crystallize)', unit: '回', category: '永久・結晶化', desc: '現在の結晶化回数', step: 1 },
-        { key: 'totalCrystallizationCount', label: '生涯 累計結晶化回数', unit: '回', category: '永久・結晶化', desc: '全周回を通じた生涯の累計結晶化回数', step: 1 },
+        { key: 'eternalCount', label: '永久腐食回数 (Eternity)', unit: '回', category: '永久・結晶化', desc: '永久腐食を実行した累計回数', step: 10 },
+        { key: 'crystallizationCount', label: '結晶化回数 (Crystallize)', unit: '回', category: '永久・結晶化', desc: '現在の結晶化回数', step: 10 },
+        { key: 'totalCrystallizationCount', label: '生涯 累計結晶化回数', unit: '回', category: '永久・結晶化', desc: '全周回を通じた生涯の累計結晶化回数', step: 10 },
         { key: 'crystallizationRealTime', label: '現結晶化 実時間', unit: '秒', category: '永久・結晶化', desc: '前回の結晶化からの実経過秒数', step: 10 },
         { key: 'crystallizationGameTime', label: '現結晶化 ゲーム時間', unit: '秒', category: '永久・結晶化', desc: '前回の結晶化からのゲーム内経過秒数', step: 10 },
-        { key: 'crystalReactorBlowouts', label: 'リアクター暴走回数', unit: '回', category: '永久・結晶化', desc: '結晶炉が暴走停止した回数', step: 1 },
+        { key: 'crystalReactorBlowouts', label: 'リアクター暴走回数', unit: '回', category: '永久・結晶化', desc: '結晶炉が暴走停止した回数', step: 10 },
         { key: 'reactorSupersaturation', label: 'リアクター過飽和度', unit: '%', category: '永久・結晶化', desc: '結晶核形成の過飽和度 (0〜200%)', step: 5 }
     ];
     let lastAppliedUIMode = "";
@@ -828,11 +828,11 @@ window.currentTab = "dimensions";
                                 ${field.readonly ? `
                                     <span id="debug-stat-${field.key}" style="font-family: monospace; font-weight: bold; color: var(--color-primary); padding: 4px 8px; background: rgba(255,255,255,0.05); border-radius: 3px; font-size: 0.85rem;">-</span>
                                 ` : `
-                                    <button class="debug-step-btn" data-stat="${field.key}" data-delta="${-field.step}" style="padding: 2px 6px; font-size: 0.72rem;">-${field.step}</button>
+                                    <button class="debug-step-btn" data-stat="${field.key}" data-delta="${-(field.step > 1 ? field.step : 10)}" style="padding: 2px 6px; font-size: 0.72rem;">-${field.step > 1 ? field.step : 10}</button>
                                     <button class="debug-step-btn" data-stat="${field.key}" data-delta="-1" style="padding: 2px 6px; font-size: 0.72rem;">-1</button>
                                     <input class="debug-stat-input" id="debug-stat-${field.key}" data-stat="${field.key}" type="number" step="${field.step < 1 ? field.step : 1}" min="0" style="width: 70px; text-align: center; font-size: 0.82rem; padding: 3px 4px;">
                                     <button class="debug-step-btn" data-stat="${field.key}" data-delta="1" style="padding: 2px 6px; font-size: 0.72rem;">+1</button>
-                                    <button class="debug-step-btn" data-stat="${field.key}" data-delta="${field.step}" style="padding: 2px 6px; font-size: 0.72rem;">+${field.step}</button>
+                                    <button class="debug-step-btn" data-stat="${field.key}" data-delta="${field.step > 1 ? field.step : 10}" style="padding: 2px 6px; font-size: 0.72rem;">+${field.step > 1 ? field.step : 10}</button>
                                 `}
                             </div>
                         </div>
@@ -1327,8 +1327,25 @@ window.currentTab = "dimensions";
                 case 'ic_all':
                     debug.jumpTo('IC_ALL');
                     break;
+                case 'buy_all_normal':
+                    debug.buyAllUpgrades('normal');
+                    this.showToast({ name: '一括強化購入', icon: '🛠️', desc: '通常強化をすべて取得しました。' });
+                    break;
+                case 'buy_all_inf':
+                    debug.buyAllUpgrades('inf');
+                    this.showToast({ name: '一括強化購入', icon: '🛠️', desc: '無限強化をすべて取得しました。' });
+                    break;
+                case 'buy_all_crystal':
+                    debug.buyAllUpgrades('crystal');
+                    this.showToast({ name: '一括強化購入', icon: '💎', desc: '結晶格子研究をすべて取得しました。' });
+                    break;
                 case 'buy_all':
                     debug.buyAllUpgrades('all');
+                    this.showToast({ name: '一括強化購入', icon: '🛠️', desc: '全層の強化・研究をすべて取得しました。' });
+                    break;
+                case 'reset_upgrades':
+                    debug.resetUpgrades('all');
+                    this.showToast({ name: '強化リセット', icon: '🔄', desc: '全層の強化・研究をリセットしました。' });
                     break;
                 case 'unlock_ach':
                     debug.unlockAllAch();

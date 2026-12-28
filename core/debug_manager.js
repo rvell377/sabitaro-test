@@ -995,16 +995,51 @@
 
         buyAllUpgrades: (layer = 'all') => {
             if (layer === 'all' || layer === 'normal') {
-                GAME_DATA.upgrades.forEach(u => { if(!state.upgrades.includes(u.id)) state.upgrades.push(u.id); });
+                if (!Array.isArray(state.upgrades)) state.upgrades = [];
+                GAME_DATA.upgrades.forEach(u => { if (!state.upgrades.includes(u.id)) state.upgrades.push(u.id); });
             }
             if (layer === 'all' || layer === 'inf') {
-                GAME_DATA.infinityUpgrades.forEach(u => { if(!state.infinityUpgrades.includes(u.id)) state.infinityUpgrades.push(u.id); });
+                if (!Array.isArray(state.infinityUpgrades)) state.infinityUpgrades = [];
+                GAME_DATA.infinityUpgrades.forEach(u => { if (!state.infinityUpgrades.includes(u.id)) state.infinityUpgrades.push(u.id); });
             }
             if (layer === 'all' || layer === 'et') {
-                GAME_DATA.eternityUpgrades.forEach(u => { if(!state.eternalUpgrades.includes(u.id)) state.eternalUpgrades.push(u.id); });
+                if (!Array.isArray(state.eternalUpgrades)) state.eternalUpgrades = [];
+                GAME_DATA.eternityUpgrades.forEach(u => { if (!state.eternalUpgrades.includes(u.id)) state.eternalUpgrades.push(u.id); });
+            }
+            if (layer === 'all' || layer === 'crystal' || layer === 'studies') {
+                if (!Array.isArray(state.unlockedStudies)) state.unlockedStudies = [];
+                if (Array.isArray(GAME_DATA.crystalStudies)) {
+                    GAME_DATA.crystalStudies.forEach(st => {
+                        const numId = Number(st.id);
+                        if (!state.unlockedStudies.includes(numId)) state.unlockedStudies.push(numId);
+                    });
+                }
+                if (window.Calc && typeof Calc.ensureExhibitionSlots === 'function') {
+                    Calc.ensureExhibitionSlots();
+                }
+            }
+            if (window.Action && typeof Action.checkAchievements === 'function') Action.checkAchievements();
+            if (window.uiManager) {
+                uiManager._lastLatticeHash = null;
+                uiManager.update(true);
+            } else if (window.updateUI) {
+                updateUI(true);
             }
             if (window.saveGame) window.saveGame(true);
-            if (window.updateUI) updateUI();
+        },
+
+        resetUpgrades: (layer = 'all') => {
+            if (layer === 'all' || layer === 'normal') state.upgrades = [];
+            if (layer === 'all' || layer === 'inf') state.infinityUpgrades = [];
+            if (layer === 'all' || layer === 'et') state.eternalUpgrades = [];
+            if (layer === 'all' || layer === 'crystal' || layer === 'studies') state.unlockedStudies = [];
+            if (window.uiManager) {
+                uiManager._lastLatticeHash = null;
+                uiManager.update(true);
+            } else if (window.updateUI) {
+                updateUI(true);
+            }
+            if (window.saveGame) window.saveGame(true);
         },
 
         unlockAllAch: () => {
