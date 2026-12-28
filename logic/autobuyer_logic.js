@@ -236,7 +236,9 @@
                     if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
                     state.autoStats.crunches++;
                     Action.applyReset('infinity', false, true, now); 
-                    this.autobuyerLastRuns.crunch = now; 
+                    this.autobuyerLastRuns.crunch = now;
+                    // 高速BC最適化: リセット直後の初期錆で新周の次元・Tick・通常強化を即時購入し1ティック空費を解消
+                    this.buyPostResetBasics(buyQuantity, now);
                 }
             }
 
@@ -280,6 +282,8 @@
                     if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
                     state.autoStats.prestiges++;
                     Action.applyReset('prestige', false, true, now);
+                    // 高速転生最適化: リセット直後の初期錆で新周の次元・Tick・通常強化を即時購入し1ティック空費を解消
+                    this.buyPostResetBasics(buyQuantity, now);
                 }
             }
 
@@ -294,6 +298,51 @@
                         if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
                         state.autoStats.sacrifices++;
                     }
+                }
+            }
+        },
+
+        // リセット（自動BC・自動転生）直後に新周の初期錆で次元・Tick・通常強化を即時1回購入し、次ティックから即座に生産開始させる
+        buyPostResetBasics: function(buyQuantity, now) {
+            const hasCM4 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_4');
+            const pointsLogNum = (typeof state.pointsLog.toNumber === 'function') ? state.pointsLog.toNumber() : Number(state.pointsLog);
+            if (!Number.isFinite(pointsLogNum)) return;
+
+            for (let i = 0; i < 8; i++) {
+                const chId = (i === 0) ? 4 : (i === 1 ? 3 : 9);
+                if (!state.autobuyers[`d${i + 1}`]) continue;
+                if (!((state.challengeLevels && state.challengeLevels[chId] >= 1) || state.eternalUpgrades.includes('inf_echo_2'))) continue;
+                const reward = Calc.getChallengeReward(chId);
+                if (reward !== 'max' && !hasCM4) continue;
+                const costLog = state.dimensions[i] ? state.dimensions[i].costLog : null;
+                if (costLog) {
+                    const costLogNum = (typeof costLog.toNumber === 'function') ? costLog.toNumber() : Number(costLog);
+                    if (costLogNum - pointsLogNum > 10) continue;
+                }
+                const dimKey = `d${i + 1}`;
+                const dimMode = (state.autobuyers && state.autobuyers.dimBuyModes && state.autobuyers.dimBuyModes[dimKey])
+                    || (state.autobuyers && state.autobuyers.dimBuyMode)
+                    || 'max';
+                const effectiveBuyQty = (dimMode === 'single') ? 1 : 'max';
+                const prevBought = state.dimensions[i].bought;
+                Shop.buyDimension(i, effectiveBuyQty);
+                if (state.dimensions[i].bought > prevBought) {
+                    if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                    state.autoStats.dimBuys += (state.dimensions[i].bought - prevBought);
+                }
+                this.autobuyerLastRuns[dimKey] = now;
+            }
+
+            if (state.autobuyers.tick && ((state.challengeLevels && state.challengeLevels[1] >= 1) || state.eternalUpgrades.includes('inf_echo_2'))) {
+                const reward = Calc.getChallengeReward(1);
+                if (reward === 'max' || hasCM4) {
+                    const prevTick = state.tickReductionCount || 0;
+                    Shop.buyTick('max');
+                    if ((state.tickReductionCount || 0) > prevTick) {
+                        if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
+                        state.autoStats.tickBuys += ((state.tickReductionCount || 0) - prevTick);
+                    }
+                    this.autobuyerLastRuns.tick = now;
                 }
             }
         }

@@ -249,6 +249,25 @@ if (typeof crystCtx.updateReactorUI === 'function') {
     assert(false, 'P3: uiManager.updateReactorUI missing');
 }
 
+// [v0.1.6.19] High-speed Auto-BC immediately buys post-reset dimensions (no 1-tick dead stall)
+resetState();
+state.crystallizationCount = 5;
+state.crystalMilestones = ['cryst_mile_1', 'cryst_mile_2', 'cryst_mile_3', 'cryst_mile_4'];
+state.infinityMilestones = ['inf_mile_1', 'inf_mile_4'];
+state.infinityCount = 50;
+state.isInfinityBroken = true;
+state.pointsLog = new Decimal(400);
+state.challengeLevels = { 1: 5, 3: 5, 4: 5, 6: 5, 9: 5 };
+state.autobuyers.d1 = true;
+state.autobuyers.tick = true;
+state.autobuyers.crunch = true;
+state.autobuyers.crunchSettings = { mode: 'fixed', value: '308', peakThreshold: 0.8, minTimeLimit: 5, peakEffLog: new Decimal(-Infinity) };
+gameLogic.runAutobuyers('max', Date.now() + 10000);
+assert(state.infinityCount === 51 && state.dimensions[0].bought > 0, `v0.1.6.19: Auto-BC immediately buys T1 on new run (BC=${state.infinityCount}, T1.bought=${state.dimensions[0].bought})`);
+
+const mainSrc = fs.readFileSync(path.join(rootDir, 'main.js'), 'utf8');
+assert(mainSrc.includes('}, 50);') && mainSrc.includes('uiUpdateAccumulator >= 0.095'), 'v0.1.6.19: main.js runs 50ms (20Hz) logic loop with 100ms UI throttle');
+
 console.log('========================================================================');
 console.log(`RESULTS: ${passed} / ${passed + failed} PASSED (${((passed / (passed + failed)) * 100).toFixed(1)}%)`);
 console.log('========================================================================');

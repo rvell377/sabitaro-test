@@ -218,3 +218,20 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
 - **新規回帰テスト**: `scratch/test_v01618_audit_remediation.js`（18/18 PASS）を `scratch/run_all_tests.js` へ登録し、全 **22/22 スイート PASS** を確認。
 - **キャッシュバスト・バージョン更新**: `0.1.6.18` / `?v=20261228o`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
 - **バックアップ**: `back_ups/20261228_v01618_full_audit_fixes/`
+
+---
+
+## v0.1.6.19 (2026-12-28) — 高速処理チューニング（20Hzロジック・高速BC即時購入・オフライン軽量化）
+
+- **メインロジックループの 50ms（20Hz）化 & UI 100ms スロットリング維持** (`main.js`):
+  - 実測で1ティック合計 0.27ms と CPU 余裕が大きいため、メインループを `100ms` → `50ms`（20Hz）へ引き上げ、CM4（`0ms`）や `50ms` 自動購入の応答速度を2倍化。
+  - DOM 描画（`uiManager.update`）は `uiUpdateAccumulator >= 0.095` で 100ms 毎（10Hz）のスロットリングを維持し描画負荷を据え置き。
+  - 高速BC検知（`crunchSpeedStatus`）を1秒ローリングウィンドウ（3 BC/秒以上）へ改善し、通常1倍速でも正常作動するよう修正。
+- **自動BC・自動転生直後の即時購入（1ティック空費解消）** (`logic/autobuyer_logic.js`):
+  - `Auto.buyPostResetBasics(buyQuantity, now)` を新設し、自動BC・自動転生直後に新周の初期錆で次元・Tickを即時購入（`reward === 'max' || hasCM4`）。高速BC上限を 5 BC/秒 → 最大 20 BC/秒（4倍）へ向上。
+- **オフライン高速処理の `checkMilestones()` 間引き & 高倍速サブステップ拡張** (`main.js`):
+  - オフライン高速ループ（`ticksPerFrame = 50` @ 20Hz = 1,000 ticks/秒）では `checkMilestones()` を10ティック毎＋終了時に間引き。
+  - `debugSpeed > 1` 時のサブステップ上限を `12` → `32` へ拡張し、高倍速時の自動購入・高速BC追随精度を改善。
+- **キャッシュバスト・バージョン更新**: `0.1.6.19` / `?v=20261228p`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
+- **バックアップ**: `back_ups/20261228_v01619_highspeed_loop/`
+- **回帰テスト**: 全 **22/22 スイート PASS**（`test_v01618_audit_remediation.js` 20/20 PASS、`test_stats_and_news_tracking.js` 12/12 PASS）。

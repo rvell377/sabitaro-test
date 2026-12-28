@@ -50,17 +50,19 @@ document.addEventListener('DOMContentLoaded', () => {
     startUI();
     
     // --- メインループ用関数 ---
-    let autobuyerTimer = 0;
     let lastCrunchCount = 0;
     let crunchSpeedStatus = 0; // 0: Normal, 1: Fast
+    let crunchRateWindowMs = 0;
+    let crunchRateCount = 0;
+    let uiUpdateAccumulator = 0;
 
-    const tick = (dt, gdt) => {
+    const tick = (dt, gdt, skipMilestones = false) => {
         const now = Date.now();
         const speed = (window.debugSpeed !== undefined ? window.debugSpeed : 1);
         const isAccelerated = (speed > 1 && !state.isProcessingOfflineTime);
 
         if (isAccelerated) {
-            const subSteps = Math.min(12, Math.max(1, Math.ceil(gdt / 0.25)));
+            const subSteps = Math.min(32, Math.max(1, Math.ceil(gdt / 0.1)));
             const stepDt = dt / subSteps;
             const stepGdt = gdt / subSteps;
             const buyQty = (window.uiManager && window.uiManager.buyQuantity) ? window.uiManager.buyQuantity : '1';
@@ -91,9 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.gameLogic.produce(stepGdt);
                 }
             }
-            autobuyerTimer = 0;
 
-            const crunchesThisTick = state.infinityCount - lastCrunchCount;
+            const crunchesThisTick = Math.max(0, state.infinityCount - lastCrunchCount);
             lastCrunchCount = state.infinityCount;
             crunchSpeedStatus = (crunchesThisTick >= 2) ? 1 : 0;
         } else {
@@ -111,20 +112,23 @@ document.addEventListener('DOMContentLoaded', () => {
             // Date.now() は 1フレーム内で一定なため、高速処理中は gameTime (開始時からの経過秒) をベースにした仮想ミリ秒を使用
             const virtualNow = state.isProcessingOfflineTime ? (state.startTime + state.totalGameTime * 1000) : now;
 
-            // 高速BC検知
-            const crunchesThisTick = state.infinityCount - lastCrunchCount;
-            lastCrunchCount = state.infinityCount;
-            crunchSpeedStatus = (crunchesThisTick >= 2) ? 1 : 0;
-
-            // 自動購入
-            let interval = 0.05;
+            // 自動購入 (50ms/20Hz ループで毎ティック実行し、CM4 0ms や 50ms 自動購入の応答性を最大化)
             if (window.debugSpeed !== 0) {
-                autobuyerTimer += dt;
-                if (autobuyerTimer >= interval) {
-                    const buyQty = (window.uiManager && window.uiManager.buyQuantity) ? window.uiManager.buyQuantity : '1';
-                    window.gameLogic.runAutobuyers(buyQty, virtualNow);
-                    autobuyerTimer = 0;
-                }
+                const buyQty = (window.uiManager && window.uiManager.buyQuantity) ? window.uiManager.buyQuantity : '1';
+                window.gameLogic.runAutobuyers(buyQty, virtualNow);
+            }
+
+            // 高速BC検知 (1秒ローリングウィンドウで 3 BC/秒以上を高速BCとみなす)
+            const crunchesThisTick = Math.max(0, state.infinityCount - lastCrunchCount);
+            lastCrunchCount = state.infinityCount;
+            crunchRateCount += crunchesThisTick;
+            crunchRateWindowMs += dt * 1000;
+            if (crunchRateWindowMs >= 1000) {
+                crunchSpeedStatus = (crunchRateCount >= 3) ? 1 : 0;
+                crunchRateCount = 0;
+                crunchRateWindowMs = 0;
+            } else if (crunchesThisTick >= 2) {
+                crunchSpeedStatus = 1;
             }
 
             // 生産ロジック (リセット発生tickでは旧次元の生産混入を防止するためスキップ)
@@ -135,8 +139,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // マイルストーン監視
-        window.gameLogic.checkMilestones();
+        // マイルストーン監視 (オフライン高速処理中は間引いて CPU 負荷を削減)
+        if (!skipMilestones) {
+            window.gameLogic.checkMilestones();
+        }
 
         // 状態チェック
         if (crunchSpeedStatus === 0) {
@@ -196,36 +202,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // --- Step 3-3: オフライン高速ループエンジン ---
             if (state.isProcessingOfflineTime && state.storedOfflineTime > 0) {
-                // 1フレームあたりのTicks数 (デフォルト100, デバッグ等で変更可能)
-                const ticksPerFrame = window.offlineProcessingSpeed || 100;
+                // 1フレームあたりのTicks数 (50msループ化に伴いデフォルト50、毎秒1000ティック維持)
+                const ticksPerFrame = window.offlineProcessingSpeed || 50;
                 const stepSize = 0.1; // 1Tickあたり 100ms 固定
                 
                 for (let i = 0; i < ticksPerFrame && state.storedOfflineTime > 0; i++) {
-                    tick(stepSize, stepSize);
+                    const isLastStep = (i === ticksPerFrame - 1) || (state.storedOfflineTime <= stepSize);
+                    const skipMilestones = !isLastStep && (i % 10 !== 9);
+                    tick(stepSize, stepSize, skipMilestones);
                     state.storedOfflineTime -= stepSize;
                 }
                 
                 if (state.storedOfflineTime <= 0) {
                     state.storedOfflineTime = 0;
                     state.isProcessingOfflineTime = false;
+                    window.gameLogic.checkMilestones();
                     console.log("Offline processing finished.");
                 }
             }
 
-            // オートセーブ
-            const saveChance = (crunchSpeedStatus === 1 || state.isProcessingOfflineTime) ? 0.01 : 0.1;
+            // オートセーブ (50msループ化に合わせて確率を半分に調整し頻度維持)
+            const saveChance = (crunchSpeedStatus === 1 || state.isProcessingOfflineTime) ? 0.005 : 0.05;
             if (Math.random() < saveChance) { 
                 if (!window.reportManager || window.reportManager.validateState()) stateManager.saveGame(); 
             }
 
-            // UI更新 (高速処理中はスロットリング)
-            window.uiManager.update(false, crunchSpeedStatus || (state.isProcessingOfflineTime ? 1 : 0));
+            // UI更新 (ロジックは 50ms/20Hz、DOM描画は 100ms/10Hz にスロットリングして負荷据え置き)
+            uiUpdateAccumulator += dt;
+            if (uiUpdateAccumulator >= 0.095) {
+                uiUpdateAccumulator = 0;
+                window.uiManager.update(false, crunchSpeedStatus || (state.isProcessingOfflineTime ? 1 : 0));
+            }
 
         } catch (e) { 
             console.error("Main Loop Error:", e); 
             if (window.sendReport) window.sendReport("crash", e.message, true); 
         }
-    }, 100);
+    }, 50);
 
     // バックグラウンド復帰時の時間貯蔵
     document.addEventListener('visibilitychange', () => {

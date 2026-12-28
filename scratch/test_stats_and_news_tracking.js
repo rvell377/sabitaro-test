@@ -306,8 +306,8 @@ test('4. main.js increments newsDisplayCount on startup ticker & on updateNews i
     assert.strictEqual(sandbox.state.newsSeen, 1, 'updateNews increments newsSeen');
     assert.strictEqual(sandbox.state.newsDisplayCount, 2, 'updateNews increments newsDisplayCount');
 
-    // Find the 100ms main loop interval and advance lastUpdate by 500ms
-    const loopInterval = intervals.find(i => i.ms === 100);
+    // Find the 50ms (20Hz) main loop interval and advance lastUpdate by 500ms
+    const loopInterval = intervals.find(i => i.ms === 50);
     assert(loopInterval, 'main loop interval registered');
     sandbox.state.lastUpdate = Date.now() - 500;
     const beforeReal = sandbox.state.crystallizationRealTime;
