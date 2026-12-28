@@ -264,19 +264,32 @@
                 expBonus = 0.06 * pMult;
             }
 
+            const logHe = Math.log10(1 + he);
+            const hasCT1 = (state.trialLevels && state.trialLevels[1] >= 1) || (Array.isArray(state.trialsCompleted) && state.trialsCompleted.includes(1));
+            const hasCT2 = (state.trialLevels && state.trialLevels[2] >= 1) || (Array.isArray(state.trialsCompleted) && state.trialsCompleted.includes(2));
+            const hasCT3 = (state.trialLevels && state.trialLevels[3] >= 1) || (Array.isArray(state.trialsCompleted) && state.trialsCompleted.includes(3));
+            const hasCT4 = (state.trialLevels && state.trialLevels[4] >= 1) || (Array.isArray(state.trialsCompleted) && state.trialsCompleted.includes(4));
+            const ctTier = hasCT4 ? 4 : (hasCT3 ? 3 : (hasCT2 ? 2 : (hasCT1 ? 1 : 0)));
+
             let bonus = 1.0;
             if (mode === 'needle' && activeMode === 'needle') {
-                bonus = 1 + Math.pow(he, 0.35 + expBonus);
+                // CT段階連動キャップ (通常成長は維持しつつ、Pre-CT1および長期放置での指数暴走を上限で完全遮断)
+                const needleCaps = [0.5, 5.5, 10.0, 20.0, 28.0];
+                bonus = 1 + Math.min(needleCaps[ctTier], Math.pow(he, 0.35 + expBonus));
             } else if (mode === 'plate' && activeMode === 'plate') {
-                bonus = 1 + Math.pow(he, 0.3 + expBonus);
+                const plateCaps = [0.4, 1.0, 2.0, 3.5, 5.0];
+                bonus = 1 + Math.min(plateCaps[ctTier], Math.pow(he, 0.3 + expBonus));
             } else if (mode === 'octa' && activeMode === 'octa') {
-                bonus = 1 + Math.pow(he, 0.25 + expBonus);
+                const octaCaps = [2.0, 3.0, 4.5, 6.5, 8.0];
+                bonus = 1 + Math.min(octaCaps[ctTier], Math.pow(he, 0.25 + expBonus));
             } else if (mode === 'symphony' && activeMode === 'symphony') {
-                bonus = 1 + Math.pow(he, 0.2 + expBonus);
+                // CT段階連動キャップ (Pre-CT1は最大1.25x、CT進行に応じて最大5.5xへ開放し放置暴走を防止)
+                const symCaps = [0.25, 1.5, 2.5, 3.5, 4.5];
+                bonus = 1 + Math.min(symCaps[ctTier], Math.pow(he, 0.2 + expBonus));
             }
 
             if (this.hasExhibitionSynergy('grand_symphony')) {
-                bonus *= 1.25;
+                bonus = 1 + (bonus - 1) * 1.25;
             }
             return bonus;
         },

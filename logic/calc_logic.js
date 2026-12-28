@@ -935,6 +935,16 @@
                 finalL = finalL.add(goethiteBonusLog);
             }
 
+            // Symphony resonance bonus (ブレーキBの前に適用し、上限付き対数漸近で暴走を防止)
+            const symphonyBonus = (typeof Calc !== 'undefined' && typeof Calc.getResonanceBonus === 'function') ? Calc.getResonanceBonus('symphony') : 1.0;
+            if (symphonyBonus > 1) {
+                if (decGt(finalL, DecimalCache.zero)) {
+                    finalL = finalL.mul(symphonyBonus);
+                } else {
+                    finalL = finalL.add(Math.log10(symphonyBonus));
+                }
+            }
+
             if (decGt(state.pointsLog, DecimalCache.limitLog)) {
                 const B = this.getBrakeFactorB(state.pointsLog);
                 finalL = finalL.mul(B);
@@ -950,16 +960,6 @@
                 if (!hasPenaltyDebuff) {
                     const minL = Decimal.max(DecimalCache.zero, Decimal.sub(state.pointsLog, DecimalCache.fourteen_five).sub(currentBaseProdLog));
                     if (decLt(finalL, minL)) finalL = minL;
-                }
-            }
-
-            // Symphony resonance bonus
-            const symphonyBonus = (typeof Calc !== 'undefined' && typeof Calc.getResonanceBonus === 'function') ? Calc.getResonanceBonus('symphony') : 1.0;
-            if (symphonyBonus > 1) {
-                if (decGt(finalL, DecimalCache.zero)) {
-                    finalL = finalL.mul(symphonyBonus);
-                } else {
-                    finalL = finalL.add(Math.log10(symphonyBonus));
                 }
             }
 
@@ -1177,10 +1177,18 @@
                 }
             }
 
-            // 限界突破後のクリック/自動クリックが1発で段階ソフトキャップを貫通しないよう保護
+            // 限界突破後のクリック/自動クリックが1発で段階ソフトキャップやCT上限を貫通しないよう保護
             // (1周目は pointsLog > 308.25 のみ適用して inf_click_echo 等のPre-BI立ち上げ挙動を完全維持)
             if (state.isInfinityBroken && decGt(l, DecimalCache.limitLog) && (crystCount >= 1 || decGt(state.pointsLog, DecimalCache.limitLog))) {
                 l = this.applyPreCrystRustRateSoftcap(l);
+            }
+            if (crystCount >= 1 && !state.activeCrystalTrial) {
+                const softLimit = this.getRustSoftcapLimit();
+                const lNum = (l instanceof Decimal) ? l.toNumber() : Number(l);
+                if (Number.isFinite(lNum) && lNum > softLimit) {
+                    const sf = this.getRustSoftcapFactor(state.pointsLog);
+                    l = new Decimal(softLimit + Math.log10(1 + Math.max(0, lNum - softLimit) * sf * 0.01));
+                }
             }
 
             return l;
@@ -1219,12 +1227,34 @@
         getRustSoftcapLimit: function() {
             const crystCount = (typeof state !== 'undefined' && state && state.crystallizationCount) || 0;
             if (crystCount === 0) return 10000.0;
-            let limit = 10000.0 + Math.min(40000.0, crystCount * 2500.0);
+            const hasCT1 = (state.trialLevels && state.trialLevels[1] >= 1) || (Array.isArray(state.trialsCompleted) && state.trialsCompleted.includes(1));
+            const hasCT2 = (state.trialLevels && state.trialLevels[2] >= 1) || (Array.isArray(state.trialsCompleted) && state.trialsCompleted.includes(2));
             const hasCT3 = (state.trialLevels && state.trialLevels[3] >= 1) || (Array.isArray(state.trialsCompleted) && state.trialsCompleted.includes(3));
             const hasCT4 = (state.trialLevels && state.trialLevels[4] >= 1) || (Array.isArray(state.trialsCompleted) && state.trialsCompleted.includes(4));
-            if (hasCT3) limit += 70000.0;
-            if (hasCT4) limit += 30000.0;
-            return limit;
+            let baseLimit;
+            if (hasCT4) {
+                // CT4 制覇後: 150,000 を基準に結晶化回数・総結晶質量・Study 99 で緩やかに拡張 (上限 500,000)
+                const m = state.crystalMass || {};
+                const totalMass = (m.goethite || 0) + (m.hematite || 0) + (m.magnetite || 0);
+                const hasStudy99 = state.unlockedStudies && state.unlockedStudies.includes(99);
+                const bonus = Math.log10(1 + crystCount) * 60000.0 + Math.log10(1 + totalMass) * 45000.0 + (hasStudy99 ? 80000.0 : 0.0);
+                baseLimit = 150000.0 + Math.min(350000.0, bonus);
+            } else if (hasCT3) {
+                baseLimit = 120000.0; // Phase 10 (目標 e50,000〜e150,000)
+            } else if (hasCT2) {
+                baseLimit = 45000.0;  // Phase 9 (目標 e8,000〜e50,000 / ee4突破)
+            } else if (hasCT1) {
+                baseLimit = 8000.0;   // Phase 8 (目標 e3,000〜e8,000)
+            } else {
+                baseLimit = 2800.0;   // Phase 7 (CT1未クリア: 仕様 <= e3,000 厳守)
+            }
+            // 結晶化の試練中は対数圧縮前の生パワー計算を妨げないよう必要生上限を保証
+            if (state.activeCrystalTrial) {
+                const trialRawCaps = { 1: 5000.0, 2: 10000.0, 3: 30000.0, 4: 60000.0 };
+                const reqCap = trialRawCaps[state.activeCrystalTrial] || 0;
+                if (reqCap > baseLimit) return reqCap;
+            }
+            return baseLimit;
         },
 
         getRustSoftcapFactor: function(pointsLog) {

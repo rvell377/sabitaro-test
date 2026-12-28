@@ -29,7 +29,8 @@ const TEST_SUITES = [
     'scratch/test_rps_consistency_and_ic_cleanup.js',
     'scratch/test_sacrifice_and_timewarp.js',
     'scratch/test_audit_v2_and_user_fixes.js',
-    'scratch/test_v017_final_content.js'
+    'scratch/test_v017_final_content.js',
+    'scratch/test_v01612_idle_and_ct_caps.js'
 ];
 
 console.log('========================================================================');

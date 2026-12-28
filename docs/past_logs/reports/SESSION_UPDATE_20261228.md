@@ -107,3 +107,24 @@
 - **一括回帰テスト (`node scratch/run_all_tests.js`)**: **20 / 20 スイート 100% PASS (0 failed)**（新設 `scratch/test_v017_final_content.js` 含む）
 - **最終独立 Headless Edge E2E 監査**: **全80画面 `console.error: 0` / 404 `0` / overflow `0` / headerOverlap `0`**、全厳選コンテンツ（実績 131・ニュース 392・IC 6〜10 2段階解禁・Auto-Surge・結晶化演出）100% PASS、モバイル `#ch-down/up` 44px 修正済み。
 - **バックアップ**: `back_ups/20261228_v017_content_ic/`, `back_ups/20261228_v017_autosurge_ver/`
+
+
+---
+
+## 6. 長期放置・転生ジャンプ防止 ＆ CT 段階連動ソフトキャップ導入（内部バージョン `0.1.6.12`）
+
+「結晶化 5 回で数日放置すると `e60,000` に到達し、錆転生でさらに大幅に伸びる」問題に対し、時間依存の蓄積暴走を塞ぐ改修を実施・検証完了しました（キャッシュバスト `?v=20261228i`）。
+
+### ① 修正内容
+1. **CT 段階連動ソフトキャップ＋CT4 制覇後緩やか解放** (`logic/calc_logic.js` `getRustSoftcapLimit()`):
+   - Pre-CT1: **`e2,800`**（仕様 `<= e3,000` 厳守）、CT1 済: `e8,000`、CT2 済: `e45,000`、CT3 済: `e120,000`、CT4 制覇後: `e150,000` を基準に結晶化回数・総結晶質量・Study 99 で緩やかに **`e500,000`** まで解放。
+   - 試練稼働中（`activeCrystalTrial`）は対数圧縮前の必要生パワー（CT1: `5k` / CT2: `10k` / CT3: `30k` / CT4: `60k`）を保証。
+2. **共鳴ボーナス（HE）の CT 段階別キャップ＆ブレーキ前適用** (`logic/crystallization_logic.js`, `logic/calc_logic.js`):
+   - `symphony` 共鳴をブレーキ B の前へ移動し、全 4 共鳴モード（`needle` / `plate` / `octa` / `symphony`）に CT 段階連動の有限上限を設定（Pre-CT1 では `symphony <= 1.25x`, `needle <= 1.5x`）。
+3. **クリック威力の CT 上限連動** (`logic/calc_logic.js` `getClickPowerLog()`):
+   - クリック／自動クリック経由のソフトキャップ突き抜けを遮断。
+
+### ② 検証結果
+- **一括回帰テスト (`node scratch/run_all_tests.js`)**: **21 / 21 スイート 100% PASS（0 failed）**
+  - 新設 `scratch/test_v01612_idle_and_ct_caps.js`: **12 / 12 PASS**（結晶化 5 回・`HE = 1e9`・72 時間放置で `e2,804.9`、直後の錆転生後も `e2,803.1` に収束）。
+- **バックアップ**: `back_ups/20261228_v01612_ct_idle_caps/`
