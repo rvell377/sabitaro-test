@@ -197,6 +197,67 @@ assert(ctAfterClickRaw >= ctClickLog.toNumber() - 1e-6, `CT1 click accumulates i
 assert(ctAfterClick > 100 && ctAfterTick >= ctAfterClick, `CT1 click gain survives next produce() tick (e${ctAfterClick.toFixed(1)} -> e${ctAfterTick.toFixed(1)})`);
 assert(ctAfterTick < 350, `CT1 under-geared + clicks cannot cheese-clear e350 (got e${ctAfterTick.toFixed(1)})`);
 
+// 9. Audit #1: CT balance must NOT roll back on purchase or Prestige reset
+resetState();
+state.dimensions = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, countLog: new Decimal(-Infinity), bought: 0, costLog: new Decimal(i === 0 ? 1 : (i + 1) * 2) }));
+state.crystallizationCount = 3;
+Action.startTrial(1);
+state.pointsLog = new Decimal(Math.log10(11));
+state.trialRawPointsLog = new Decimal(Math.log10(11));
+Shop.buyDimension(0, '1'); // spends 10 -> remaining 1 (log10 = 0)
+gameLogic.applyRustGain(new Decimal(0)); // +1 click -> expected 2
+const afterBuyClickVal = Math.pow(10, state.pointsLog.toNumber());
+assert(Math.abs(afterBuyClickVal - 2) < 1e-3, `CT1 buy T1(10) from 11 then +1 click yields 2, not 12 (got ${afterBuyClickVal.toFixed(4)})`);
+
+// Prestige reset during CT1 must also reset trialRawPointsLog
+state.trialRawPointsLog = new Decimal(400);
+state.pointsLog = Calc.applyTrialLogCompression(state.trialRawPointsLog, 1);
+gameLogic.applyReset('prestige');
+const postResetPts = Math.pow(10, state.pointsLog.toNumber());
+gameLogic.applyRustGain(new Decimal(0)); // +1 click
+const postResetClickPts = Math.pow(10, state.pointsLog.toNumber());
+assert(Math.abs(postResetClickPts - (postResetPts + 1)) < 1e-2, `CT1 prestige reset then +1 click stays at ${(postResetPts + 1).toFixed(1)} without resurrecting e400 (got ${postResetClickPts.toFixed(2)})`);
+
+// 10. CT compressed RPS & Auto-click rate display consistency (no 0.00 underflow, no raw e451 divergence)
+resetState();
+state.activeCrystalTrial = 1;
+state.trialRawPointsLog = new Decimal(452);
+state.pointsLog = Calc.applyTrialLogCompression(state.trialRawPointsLog, 1); // ~211.06
+const compAutoClickRate = Calc.getTrialCompressedRateLog(new Decimal(451.7), 1).toNumber();
+const compSmallRpsRate = Calc.getTrialCompressedRateLog(new Decimal(430), 1).toNumber();
+assert(compAutoClickRate > 208 && compAutoClickRate < 212, `CT1 compressed auto-click RPS aligns with e211 rust (got e${compAutoClickRate.toFixed(2)}, not e451.7)`);
+assert(compSmallRpsRate > 185 && compSmallRpsRate < 192, `CT1 compressed small RPS does not underflow to 0.00 (got e${compSmallRpsRate.toFixed(2)})`);
+
+// 11. Audit #2: Auto-Surge 195% triggers under gradual dissolution (0.1s ticks from rawCrystallon=100)
+resetState();
+state.crystallizationCount = 5;
+state.rawCrystallon = 100;
+state.reactorDissolvedSolute = 0;
+state.reactorSupersaturation = 0;
+state.crystalMassCap = 500;
+state.crystalMass = { goethite: 0, hematite: 0, magnetite: 0, akaganeite: 0 };
+state.reactorSettings = Object.assign({}, state.reactorSettings, {
+    autoSurgeEnabled: true,
+    autoSurgeThreshold: 195,
+    temperature: 25,
+    humidity: 50,
+    ph: 7.0,
+    aeration: 0
+});
+let maxSigmaSeen = 0;
+let surgeTriggeredCount = 0;
+const origTriggerSurge = Action.triggerCrystalSurge;
+Action.triggerCrystalSurge = function(opts) {
+    surgeTriggeredCount++;
+    return origTriggerSurge.call(this, opts);
+};
+for (let i = 0; i < 600; i++) {
+    Calc.simulateReactorTick(0.1);
+    if (state.reactorSupersaturation > maxSigmaSeen) maxSigmaSeen = state.reactorSupersaturation;
+}
+Action.triggerCrystalSurge = origTriggerSurge;
+assert(surgeTriggeredCount >= 1, `Auto-Surge 195% triggers during 60s gradual dissolution (triggers=${surgeTriggeredCount}, maxSigma=${maxSigmaSeen.toFixed(2)}%)`);
+
 console.log('========================================================================');
 console.log(`RESULTS: ${passed} / ${passed + failed} PASSED (${((passed / (passed + failed)) * 100).toFixed(1)}%)`);
 console.log('========================================================================');

@@ -1071,6 +1071,82 @@
             return p;
         },
 
+        // 結晶化試練の段階的対数圧縮に対する厳密逆関数 (表示・購入・リセット残高から生対数を復元)
+        invertTrialLogCompression: function(compressedLog, trialId) {
+            if (!trialId) trialId = state.activeCrystalTrial;
+            const c = Decimal.fromValue_noAlloc(compressedLog);
+            if (!trialId) return c;
+            const cNum = c.toNumber();
+            if (!Number.isFinite(cNum)) return c;
+
+            if (trialId === 1) {
+                if (cNum <= 150) return c;
+                return new Decimal(150 + Math.pow(cNum - 150, 1 / 0.72));
+            }
+            if (trialId === 3) {
+                if (cNum <= 600) return c;
+                return new Decimal(600 + Math.pow(cNum - 600, 1 / 0.705));
+            }
+            if (trialId === 4) {
+                if (cNum <= 600) return c;
+                return new Decimal(600 + Math.pow(cNum - 600, 1 / 0.73));
+            }
+            return c;
+        },
+
+        // 購入・リセット等で state.pointsLog を変更した直後に state.trialRawPointsLog を同期
+        syncTrialRawPoints: function() {
+            if (typeof state === 'undefined' || !state) return;
+            if (state.activeCrystalTrial) {
+                state.trialRawPointsLog = this.invertTrialLogCompression(state.pointsLog, state.activeCrystalTrial);
+            } else {
+                state.trialRawPointsLog = null;
+            }
+        },
+
+        // 結晶化試練中の生レート (rawRateLog/s) を現在の圧縮座標での実効1秒増加量 (log10) に変換
+        // rawP - rawRateLog > 8 の領域では float64 の桁落ちで subLog が -Infinity (0.00) になるのを防ぐため解析微分を用いる
+        getTrialCompressedRateLog: function(rawRateLog, trialId) {
+            if (!trialId) trialId = (typeof state !== 'undefined' && state) ? state.activeCrystalTrial : null;
+            const r = Decimal.fromValue_noAlloc(rawRateLog);
+            if (!trialId || !decGt(r, DecimalCache.negInfinity)) return r;
+
+            const rawP = (state.trialRawPointsLog !== undefined && state.trialRawPointsLog !== null)
+                ? Decimal.fromValue_noAlloc(state.trialRawPointsLog)
+                : this.invertTrialLogCompression(state.pointsLog, trialId);
+            const rawPNum = rawP.toNumber();
+            const rNum = r.toNumber();
+            if (!Number.isFinite(rNum)) return DecimalCache.negInfinity;
+
+            // CT2 など恒等変換の試練はそのまま返す
+            const params = trialId === 1 ? { base: 150, p: 0.72 }
+                : (trialId === 3 ? { base: 600, p: 0.705 }
+                : (trialId === 4 ? { base: 600, p: 0.73 } : null));
+            if (!params) return r;
+
+            // 現在の蓄積がほとんどない、またはレートの方が十分大きい場合は直接圧縮値を使用
+            if (!Number.isFinite(rawPNum) || rawPNum - rNum <= 8) {
+                const nextRawP = addLog(rawP, r);
+                const nextCompressed = this.applyTrialLogCompression(nextRawP, trialId);
+                const curCompressed = this.applyTrialLogCompression(rawP, trialId);
+                if (decGt(nextCompressed, curCompressed)) {
+                    const diff = subLog(nextCompressed, curCompressed);
+                    if (decGt(diff, DecimalCache.negInfinity)) return diff;
+                }
+            }
+
+            // 桁落ち防止用の解析1次近似:
+            // f(x) = base + (x - base)^p, f'(x) = p * (x - base)^(p - 1)
+            // log10(10^f(rawP + eps/ln10) - 10^f(rawP)) ≈ f(rawP) + log10(f'(rawP)) + (r - rawP)
+            if (rawPNum <= params.base) {
+                return r;
+            }
+            const curCompNum = params.base + Math.pow(rawPNum - params.base, params.p);
+            const deriv = params.p * Math.pow(rawPNum - params.base, params.p - 1);
+            if (deriv <= 0 || !Number.isFinite(deriv)) return DecimalCache.negInfinity;
+            return new Decimal(curCompNum + Math.log10(deriv) + (rNum - rawPNum));
+        },
+
         // 彫刻展示スロットの常時自動同期
         ensureExhibitionSlots: function() {
             if (!Array.isArray(state.exhibitionSlots)) {
@@ -1434,16 +1510,8 @@
             }
 
             const trialId = state.activeCrystalTrial || null;
-            if (trialId && typeof this.applyTrialLogCompression === 'function') {
-                const rawP = (state.trialRawPointsLog !== undefined && state.trialRawPointsLog !== null)
-                    ? Decimal.fromValue_noAlloc(state.trialRawPointsLog)
-                    : Decimal.fromValue_noAlloc(state.pointsLog);
-                const nextRawP = addLog(rawP, effRateLog);
-                const nextCompressed = this.applyTrialLogCompression(nextRawP, trialId);
-                if (decLt(nextCompressed, nextRawP)) {
-                    const curDisplayed = Decimal.fromValue_noAlloc(state.pointsLog);
-                    return subLog(nextCompressed, curDisplayed);
-                }
+            if (trialId && typeof this.getTrialCompressedRateLog === 'function') {
+                return this.getTrialCompressedRateLog(effRateLog, trialId);
             }
 
             return effRateLog;
@@ -1490,7 +1558,9 @@
                     const rustGainLog = effRateLog.add(Math.log10(sec));
                     if (trialId) {
                         if (state.trialRawPointsLog === undefined || state.trialRawPointsLog === null) {
-                            state.trialRawPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
+                            state.trialRawPointsLog = (typeof this.invertTrialLogCompression === 'function')
+                                ? this.invertTrialLogCompression(state.pointsLog, trialId)
+                                : Decimal.fromValue_noAlloc(state.pointsLog);
                         }
                         state.trialRawPointsLog = addLog(state.trialRawPointsLog, rustGainLog);
                         const compressedPoints = (typeof this.applyTrialLogCompression === 'function')

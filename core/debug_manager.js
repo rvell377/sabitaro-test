@@ -1389,30 +1389,40 @@
                         const batchSec = Math.min(remainingSec - 20, Math.max(15, Math.min(rawBatchSec, 86400)));
 
                         if (batchSec > 0) {
-                            const gainedIpLog = new Decimal(bestIpsLog).add(Math.log10(batchSec));
-                            state.infinityPointsLog = (typeof addLog === 'function')
-                                ? addLog(state.infinityPointsLog, gainedIpLog)
-                                : state.infinityPointsLog;
-
-                            if (crunchIpsLog >= passiveIpsLog && avgCycleSec && avgCycleSec > 0) {
-                                const estCrunches = Math.max(1, Math.floor(batchSec / avgCycleSec));
-                                state.infinityCount = (state.infinityCount || 0) + estCrunches;
-                                state.totalInfinityCount = (state.totalInfinityCount || 0) + estCrunches;
-                            }
-
-                            virtualNow += batchSec * 1000;
-                            addTimers(batchSec);
-
-                            // 結晶化後の場合はリアクター/彫刻もバッチ時間ぶん進める
-                            if ((state.crystallizationCount || 0) > 0 && window.gameLogic && typeof gameLogic.tickCrystallization === 'function') {
-                                const cSteps = Math.min(40, Math.max(1, Math.ceil(batchSec / 120)));
-                                const cDt = batchSec / cSteps;
-                                for (let cs = 0; cs < cSteps; cs++) {
-                                    gameLogic.tickCrystallization(cDt);
+                            if (crunchesInProbe === 0) {
+                                // オートクランチなしの連続放置中:
+                                // produce() を飛ばさずサブステップ実走することで、T8→T1次元連鎖・滑らかソフトキャップ・パッシブIP/PP・リアクターを実放置/倍速と完全一致させる
+                                const pSteps = Math.min(24, Math.max(4, Math.ceil(batchSec / 180)));
+                                const pDt = batchSec / pSteps;
+                                for (let ps = 0; ps < pSteps; ps++) {
+                                    stepOnce(pDt);
                                 }
-                            }
+                            } else {
+                                const gainedIpLog = new Decimal(bestIpsLog).add(Math.log10(batchSec));
+                                state.infinityPointsLog = (typeof addLog === 'function')
+                                    ? addLog(state.infinityPointsLog, gainedIpLog)
+                                    : state.infinityPointsLog;
 
-                            if (autoBuyUpgrades) buyAffordableUpgrades();
+                                if (crunchIpsLog >= passiveIpsLog && avgCycleSec && avgCycleSec > 0) {
+                                    const estCrunches = Math.max(1, Math.floor(batchSec / avgCycleSec));
+                                    state.infinityCount = (state.infinityCount || 0) + estCrunches;
+                                    state.totalInfinityCount = (state.totalInfinityCount || 0) + estCrunches;
+                                }
+
+                                virtualNow += batchSec * 1000;
+                                addTimers(batchSec);
+
+                                // 結晶化後の場合はリアクター/彫刻もバッチ時間ぶん進める
+                                if ((state.crystallizationCount || 0) > 0 && window.gameLogic && typeof gameLogic.tickCrystallization === 'function') {
+                                    const cSteps = Math.min(40, Math.max(1, Math.ceil(batchSec / 120)));
+                                    const cDt = batchSec / cSteps;
+                                    for (let cs = 0; cs < cSteps; cs++) {
+                                        gameLogic.tickCrystallization(cDt);
+                                    }
+                                }
+
+                                if (autoBuyUpgrades) buyAffordableUpgrades();
+                            }
                             if (window.gameLogic && typeof gameLogic.checkMilestones === 'function') {
                                 gameLogic.checkMilestones();
                             }

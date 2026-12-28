@@ -177,3 +177,23 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
 - **キャッシュバスト・バージョン更新**: `0.1.6.15` / `?v=20261228l`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
 - **バックアップ**: `back_ups/20261228_v01615_bi_and_ct_click/`
 - **回帰テスト**: 全 21/21 スイート PASS（`test_phaseA_p0_audit_fixes.js` C8 46/46 PASS、`test_v01612_idle_and_ct_caps.js` 21/21 PASS）。
+
+---
+
+## v0.1.6.16 (2026-12-28) — CT残高巻き戻り修正・CT中RPS/クリック圧縮表示・自動サージ195%修正
+
+- **結晶化試練 (CT) 中の残高巻き戻り修正（独立監査 #1・高）** (`logic/calc_logic.js`, `logic/game_logic.js`, `logic/challenge_logic.js`):
+  - `Calc.invertTrialLogCompression(compressedLog, trialId)` と `Calc.syncTrialRawPoints()` を新設。
+  - 購入処理（`Shop.buyDimension`, `Shop.buyTick`, `Shop.buyUpgrade`）およびリセット処理（`Challenge.applyReset`）で `state.pointsLog` を更新した直後に `state.trialRawPointsLog` を厳密逆関数で同期するよう修正。
+  - CT1で所持錆11からT1(10)購入→+1クリックで正しく `2`（旧 `12`）となり、転生リセット後もリセット前蓄積が復活しないことを検証。
+- **CT中のRPS `0.00` 化・オートクリック表示乖離の修正** (`logic/calc_logic.js`, `ui/ui_templates.js`):
+  - `Calc.getTrialCompressedRateLog(rawRateLog, trialId)` を新設。`rawP - rawRateLog > 8` の領域では解析微分 `f(rawP) + log10(f'(rawP)) + (r - rawP)` を用いることで、`float64` 桁落ちによる `RPS: 0.00` 化を防止。
+  - ヘッダーの `(+クリック: .../s)` も CT 中は `getTrialCompressedRateLog` を通して圧縮表示に統一し、保有錆（例 `e211`）と一致する実効レート（例 `e209.8/s`）を表示するよう修正。
+- **自動サージ 195% の緩やかな溶解時の未発動修正（独立監査 #2・中）** (`logic/crystallization_logic.js`):
+  - `autoSurgeEnabled && autoSurgeThreshold > 150` かつ結晶質量に空きがある間は、150%自発核生成を一時抑制して目標過飽和度（195%）まで蓄積できるように修正。
+  - 粗結晶100・0.1秒刻み60秒シミュレーションで自動サージ195%が正常発動（4回発動）することを検証。
+- **キャッシュバスト・バージョン更新**: `0.1.6.16` / `?v=20261228m`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
+- **バックアップ**: `back_ups/20261228_v01616_ct_sync_and_autosurge/`
+- **回帰テスト**: 全 21/21 スイート PASS（`test_v01612_idle_and_ct_caps.js` 26/26 PASS）。
+- **`debug.timeWarp()` の連続放置サブステップ化** (`core/debug_manager.js`):
+  - オートクランチが発生しない連続放置中（`crunchesInProbe === 0`）に `produce()` をスキップしてIPのみ加算していた問題を解消し、サブステップで `stepOnce()` を実走するよう修正（実放置・倍速とT8→T1次元連鎖・滑らかソフトキャップ・パッシブIP/PPが完全一致）。

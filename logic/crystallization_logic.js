@@ -627,32 +627,38 @@
             state.reactorSupersaturation = sigma;
 
             // Auto-Surge: trigger automatically before spontaneous nucleation if enabled and threshold reached
+            let suppressSpontaneousForHighAutoSurge = false;
             if (state.reactorSettings && state.reactorSettings.autoSurgeEnabled === true) {
                 const thresh = [100, 145, 195].includes(state.reactorSettings.autoSurgeThreshold)
                     ? state.reactorSettings.autoSurgeThreshold
                     : 145;
-                if (state.reactorSupersaturation >= thresh && state.reactorDissolvedSolute > 0) {
-                    const mG = (state.crystalMass && state.crystalMass.goethite) || 0;
-                    const mH = (state.crystalMass && state.crystalMass.hematite) || 0;
-                    const mM = (state.crystalMass && state.crystalMass.magnetite) || 0;
-                    const mA = (state.crystalMass && state.crystalMass.akaganeite) || 0;
-                    const totalMass = mG + mH + mM + mA;
-                    const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
-                    const remainingCap = Math.max(0, cap - totalMass);
-                    if (remainingCap > 0) {
-                        const capG = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('goethite') : 100) / 100);
-                        const capH = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('hematite') : 100) / 100);
-                        const capM = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('magnetite') : 100) / 100);
-                        const hasPhaseRoom = (capG - mG > 0) || (capH - mH > 0) || (capM - mM > 0);
-                        if (hasPhaseRoom && typeof Action.triggerCrystalSurge === 'function') {
-                            Action.triggerCrystalSurge({ silent: true });
-                        }
+                const mG = (state.crystalMass && state.crystalMass.goethite) || 0;
+                const mH = (state.crystalMass && state.crystalMass.hematite) || 0;
+                const mM = (state.crystalMass && state.crystalMass.magnetite) || 0;
+                const mA = (state.crystalMass && state.crystalMass.akaganeite) || 0;
+                const totalMass = mG + mH + mM + mA;
+                const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
+                const remainingCap = Math.max(0, cap - totalMass);
+                let hasAutoSurgeRoom = false;
+                if (remainingCap > 0) {
+                    const capG = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('goethite') : 100) / 100);
+                    const capH = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('hematite') : 100) / 100);
+                    const capM = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('magnetite') : 100) / 100);
+                    hasAutoSurgeRoom = (capG - mG > 0) || (capH - mH > 0) || (capM - mM > 0);
+                }
+                if (hasAutoSurgeRoom && thresh > 150 && state.reactorSupersaturation < thresh) {
+                    // 195%自動サージ待機中かつ結晶容量に空きがある間は150%自発核生成を一時抑制し、目標過飽和度まで蓄積させる
+                    suppressSpontaneousForHighAutoSurge = true;
+                }
+                if (hasAutoSurgeRoom && state.reactorSupersaturation >= thresh && state.reactorDissolvedSolute > 0) {
+                    if (typeof Action.triggerCrystalSurge === 'function') {
+                        Action.triggerCrystalSurge({ silent: true });
                     }
                 }
             }
 
             // Spontaneous nucleation: when supersaturation reaches 150%, convert 30% of dissolved solute automatically at normal efficiency
-            if (state.reactorSupersaturation >= 150.0 && state.reactorDissolvedSolute > 0) {
+            if (!suppressSpontaneousForHighAutoSurge && state.reactorSupersaturation >= 150.0 && state.reactorDissolvedSolute > 0) {
                 const autoConvertAmount = state.reactorDissolvedSolute * 0.30;
                 if (autoConvertAmount > 0) {
                     this.depositSpontaneousNucleationMass(autoConvertAmount);

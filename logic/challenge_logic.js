@@ -107,6 +107,9 @@
             if (layer !== 'sacrifice' && layer !== 'crystallization') {
                 state.pointsLog = startPointsLog;
                 state.pendingPointsLog = new Decimal(-Infinity);
+                if (typeof Calc !== 'undefined' && typeof Calc.syncTrialRawPoints === 'function') {
+                    Calc.syncTrialRawPoints();
+                }
                 state.sacrificeMultiplierLog = new Decimal(0);
                 if (layer === 'infinity' || layer === 'eternity') state.tickReductionCount = 0;
             } else if (layer === 'sacrifice') {

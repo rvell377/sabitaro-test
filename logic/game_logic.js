@@ -174,6 +174,7 @@
             const cL = this.getBuyCostLog(id, n);
             if (decLt(state.pointsLog, Decimal.sub(cL, 1e-12))) return;
             state.pointsLog = subLog(state.pointsLog, cL);
+            if (typeof Calc !== 'undefined' && typeof Calc.syncTrialRawPoints === 'function') Calc.syncTrialRawPoints();
             state.dimensions[id].bought += n; state.dimensions[id].countLog = addLog(state.dimensions[id].countLog, Math.log10(n));
             let mult = DIMENSION_COST_MULTIPLIERS[id];
             if (state.upgrades.includes('eff_invest')) mult = Math.pow(mult, 0.9);
@@ -200,6 +201,7 @@
             const cL = this.getTickBuyCostLog(actualN);
             if (decLt(state.pointsLog, Decimal.sub(cL, 1e-12))) return;
             state.pointsLog = subLog(state.pointsLog, cL);
+            if (typeof Calc !== 'undefined' && typeof Calc.syncTrialRawPoints === 'function') Calc.syncTrialRawPoints();
             state.tickReductionCount += actualN;
             let mult = 10; if (state.upgrades.includes('eff_invest')) mult = 8; if (state.upgrades.includes('rusty_gear')) mult = 7;
             const ic5Reward = Calc.getChallengeReward(5);
@@ -213,7 +215,14 @@
             let costLog = Calc.getUpgradeCostLog(u, prefix);
             let arr = prefix.includes('inf') ? state.infinityUpgrades : (prefix.includes('et') ? state.eternalUpgrades : state.upgrades);
             
-            if (decGte(state[pointsKey], Decimal.sub(costLog, 1e-12)) && !arr.includes(u.id)) { state[pointsKey] = subLog(state[pointsKey], costLog); arr.push(u.id); return true; }
+            if (decGte(state[pointsKey], Decimal.sub(costLog, 1e-12)) && !arr.includes(u.id)) {
+                state[pointsKey] = subLog(state[pointsKey], costLog);
+                if (pointsKey === 'pointsLog' && typeof Calc !== 'undefined' && typeof Calc.syncTrialRawPoints === 'function') {
+                    Calc.syncTrialRawPoints();
+                }
+                arr.push(u.id);
+                return true;
+            }
             return false;
         }
     };
@@ -288,7 +297,9 @@
             if (!decGt(gainLog, -Infinity)) return;
             if (state.activeCrystalTrial) {
                 if (state.trialRawPointsLog === undefined || state.trialRawPointsLog === null) {
-                    state.trialRawPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
+                    state.trialRawPointsLog = (typeof Calc !== 'undefined' && typeof Calc.invertTrialLogCompression === 'function')
+                        ? Calc.invertTrialLogCompression(state.pointsLog, state.activeCrystalTrial)
+                        : Decimal.fromValue_noAlloc(state.pointsLog);
                 }
                 state.trialRawPointsLog = addLog(state.trialRawPointsLog, gainLog);
                 state.pointsLog = (typeof Calc !== 'undefined' && typeof Calc.applyTrialLogCompression === 'function')
@@ -405,7 +416,9 @@
                 if (state.activeCrystalTrial) {
                     // 試練中: 内部的には生対数 state.trialRawPointsLog を積算し、表示・判定用 pointsLog は圧縮関数を通して更新
                     if (state.trialRawPointsLog === undefined || state.trialRawPointsLog === null) {
-                        state.trialRawPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
+                        state.trialRawPointsLog = (typeof Calc !== 'undefined' && typeof Calc.invertTrialLogCompression === 'function')
+                            ? Calc.invertTrialLogCompression(state.pointsLog, state.activeCrystalTrial)
+                            : Decimal.fromValue_noAlloc(state.pointsLog);
                     }
                     state.trialRawPointsLog = addLog(state.trialRawPointsLog, prodLog);
                     state.pointsLog = (typeof Calc !== 'undefined' && typeof Calc.applyTrialLogCompression === 'function')

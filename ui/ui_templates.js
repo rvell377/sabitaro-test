@@ -519,7 +519,10 @@
                     if (state.uiFocusLayer !== 1 && window.debugSpeed !== 0 && window.Calc && typeof Calc.getAutoClickRate === 'function') {
                         const autoClickRate = Calc.getAutoClickRate();
                         if (autoClickRate > 0 && typeof Calc.getAutoClickRPSLog === 'function') {
-                            const autoClickRpsLog = Calc.getAutoClickRPSLog();
+                            let autoClickRpsLog = Calc.getAutoClickRPSLog();
+                            if (state.activeCrystalTrial && typeof Calc.getTrialCompressedRateLog === 'function') {
+                                autoClickRpsLog = Calc.getTrialCompressedRateLog(autoClickRpsLog, state.activeCrystalTrial);
+                            }
                             autoClickSuffix = ` (+クリック: ${formatLog(autoClickRpsLog, notation)}/s)`;
                         }
                     }
