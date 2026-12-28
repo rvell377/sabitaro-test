@@ -47,7 +47,7 @@
 
             for (let i = 0; i < 8; i++) { 
                 const chId = (i === 0) ? 4 : (i === 1 ? 3 : 9);
-                if (state.autobuyers[`d${i + 1}`] && (state.debugMode || (state.challengeLevels && state.challengeLevels[chId] >= 1) || state.eternalUpgrades.includes('inf_echo_2'))) {
+                if (state.autobuyers[`d${i + 1}`] && ((state.challengeLevels && state.challengeLevels[chId] >= 1) || state.eternalUpgrades.includes('inf_echo_2'))) {
                     // Early exit check for dimension cost
                     const costLog = state.dimensions[i] ? state.dimensions[i].costLog : null;
                     if (costLog) {
@@ -56,7 +56,7 @@
                     }
 
                     const reward = Calc.getChallengeReward(chId);
-                    let interval = state.debugMode ? 0 : ((typeof reward === 'number') ? reward * 1000 : (reward === 'max' ? 0 : 1000));
+                    let interval = (typeof reward === 'number') ? reward * 1000 : (reward === 'max' ? 0 : 1000);
                     if (hasAutoSpeed) interval /= 2;
                     if (state.achievements.includes('inf_5')) interval *= 0.8;
                     if (state.achievements.includes('ach_63')) interval *= 0.95;
@@ -69,7 +69,7 @@
                         || (state.autobuyers && state.autobuyers.dimBuyMode)
                         || 'max';
                     let effectiveBuyQty;
-                    if (state.debugMode || reward === 'max' || hasCM4) {
+                    if (reward === 'max' || hasCM4) {
                         effectiveBuyQty = (dimMode === 'single') ? 1 : 'max';
                     } else {
                         effectiveBuyQty = (dimMode === 'single') ? 1 : buyQuantity;
@@ -85,13 +85,13 @@
                     }
                 }
             }
-            if (state.autobuyers.tick && (state.debugMode || (state.challengeLevels && state.challengeLevels[1] >= 1) || state.eternalUpgrades.includes('inf_echo_2'))) {
+            if (state.autobuyers.tick && ((state.challengeLevels && state.challengeLevels[1] >= 1) || state.eternalUpgrades.includes('inf_echo_2'))) {
                 // Early exit check for tick cost
                 const tickCostLog = state.tickCostLog;
                 const tickCostLogNum = (typeof tickCostLog.toNumber === 'function') ? tickCostLog.toNumber() : Number(tickCostLog);
                 if (tickCostLogNum - pointsLogNum <= 10) {
                     const reward = Calc.getChallengeReward(1);
-                    let interval = state.debugMode ? 0 : ((typeof reward === 'number') ? reward * 1000 : (reward === 'max' ? 0 : 1000));
+                    let interval = (typeof reward === 'number') ? reward * 1000 : (reward === 'max' ? 0 : 1000);
                     if (hasAutoSpeed) interval /= 2;
                     if (state.achievements.includes('inf_5')) interval *= 0.8;
                     if (state.achievements.includes('ach_63')) interval *= 0.95;
@@ -99,7 +99,7 @@
                     interval *= (biRustUpg3Scale * sculptureAutobuyerMult);
                     if (hasCM2) interval *= 0.5;
                     if (hasCM4) interval = 0;
-                    const effectiveBuyQty = (state.debugMode || reward === 'max' || hasCM4) ? 'max' : buyQuantity;
+                    const effectiveBuyQty = (reward === 'max' || hasCM4) ? 'max' : buyQuantity;
                     if (interval === 0 || now - (this.autobuyerLastRuns.tick || 0) >= interval) {
                         const prevTick = state.tickReductionCount || 0;
                         Shop.buyTick(effectiveBuyQty);
@@ -156,7 +156,7 @@
             }
             
             // Crunch Autobuyer
-            if (state.autobuyers.crunch && (state.debugMode || (state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'))) {
+            if (state.autobuyers.crunch && ((state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'))) {
                 const reward = Calc.getChallengeReward(6);
                 const settings = state.autobuyers.crunchSettings || { mode: "fixed", value: "308", peakThreshold: 0.8, minTimeLimit: 5, peakEffLog: new Decimal(-Infinity) };
                 const gain = Calc.getInfGainLog();
@@ -283,7 +283,7 @@
                 }
             }
 
-            if ((state.debugMode || Calc.getChallengeReward(8) === 'auto') && state.autobuyers.sacrifice) {
+            if (Calc.getChallengeReward(8) === 'auto' && state.autobuyers.sacrifice) {
                 const sacSettings = (state.autobuyers && state.autobuyers.sacrificeSettings) || { multiplier: "1.1" };
                 const parsedSacLog = parsePrecisionInputLog(sacSettings.multiplier, 'relative', 0.04);
                 const parsedSacNum = (parsedSacLog && typeof parsedSacLog.toNumber === 'function') ? parsedSacLog.toNumber() : 0.04;

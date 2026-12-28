@@ -117,7 +117,8 @@
             if (layer === 'prestige' || layer === 'emergency_prestige') {
                 if (layer === 'prestige') { state.prestigeCount++; state.totalPrestigeCount++; state.lastPrestigeTime = nowTime; }
                 state.prestigeRealTime = 0; state.prestigeGameTime = 0; state.maxPrestigeGainLog = new Decimal(-Infinity); state.tickReductionCount = 0; state.tickCostLog = new Decimal(3);
-                if (!state.prestigeMilestones.includes('pre_20')) state.upgrades = [];
+                const hasCM3 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_3');
+                if (!state.prestigeMilestones.includes('pre_20') && !hasCM3) state.upgrades = [];
                 state.dimensions.forEach((d, i) => { if (!state.infinityUpgrades.includes('inf_keep') || i >= 4) { d.countLog = new Decimal(-Infinity); d.bought = 0; d.costLog = new Decimal(Math.log10(DIMENSION_BASE_COSTS[i])); } });
             } else if (layer === 'infinity') {
                 state.hasUnlockedAutomation = true;
@@ -150,7 +151,8 @@
                 state.prestigeRealTime = 0; state.prestigeGameTime = 0; state.infinityRealTime = 0; state.infinityGameTime = 0;
                 state.dimensions.forEach((d, i) => { d.countLog = new Decimal(-Infinity); d.bought = 0; d.costLog = new Decimal(Math.log10(DIMENSION_BASE_COSTS[i])); });
                 state.tickCostLog = new Decimal(3);
-                if (!state.eternalUpgrades.includes('et_keep_inf')) state.upgrades = (state.eternalCount >= 50) ? state.upgrades : [];
+                const hasCM3 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_3');
+                if (!state.eternalUpgrades.includes('et_keep_inf') && !hasCM3) state.upgrades = (state.eternalCount >= 50) ? state.upgrades : [];
             } else if (layer === 'eternity') {
                 state.eternalCount++; state.lastEternityTime = nowTime;
                 state.prestigePointsLog = new Decimal(-Infinity);

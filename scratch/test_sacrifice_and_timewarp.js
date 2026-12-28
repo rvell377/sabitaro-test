@@ -204,7 +204,7 @@ console.log('\n--- Section 3: ui_templates.js Auto-Sacrifice Panel ---');
     global.state = window.state;
     initDims(state);
     state.infinityCount = 2;
-    state.debugMode = true;
+    state.challengeLevels = { 8: 5 };
     state.autobuyers.sacrificeSettings = { multiplier: '1.37e3' };
 
     const container = makeMockEl('div');
@@ -214,7 +214,7 @@ console.log('\n--- Section 3: ui_templates.js Auto-Sacrifice Panel ---');
     mockUi.updateAutobuyerUI(true);
 
     const allHtml = container.children.map(c => c.innerHTML).join('\n');
-    assert(allHtml.includes('⚙️ 自動供犠設定'), `ui_templates.js renders "⚙️ 自動供犠設定" panel when debugMode is enabled`);
+    assert(allHtml.includes('⚙️ 自動供犠設定'), `ui_templates.js renders "⚙️ 自動供犠設定" panel when IC8 Lv.5 is unlocked`);
     assert(allHtml.includes('1.37e3'), `ui_templates.js displays current sacrifice multiplier value ("1.37e3")`);
     assert(allHtml.includes('precision-preview'), `ui_templates.js includes live .precision-preview element`);
 }

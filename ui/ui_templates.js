@@ -264,7 +264,7 @@
                 
                 const dimKey = `d${i}`;
                 const currentMode = (state.autobuyers.dimBuyModes && state.autobuyers.dimBuyModes[dimKey]) || state.autobuyers.dimBuyMode || 'max';
-                const isInstant = intervalText === 'INSTANT' || (state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_4')) || state.debugMode;
+                const isInstant = intervalText === 'INSTANT' || (state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_4'));
                 
                 let headerExtraHtml = "";
                 if (isInstant && isUnlocked) {
@@ -357,7 +357,7 @@
             }
 
             // 自動次元供犠 (IC8) + 倍率設定
-            const sacrificeUnlocked = (gameLogic.getChallengeReward(8) === 'auto') || !!state.debugMode;
+            const sacrificeUnlocked = (gameLogic.getChallengeReward(8) === 'auto');
             let sacrificeSettingsHtml = "";
             if (sacrificeUnlocked) {
                 if (!state.autobuyers.sacrificeSettings) {
@@ -896,18 +896,28 @@
             const canCrystallize = pointsLogNum >= 924.75;
 
             if (this.elements.crystResetBtn) {
+                const showCrystBtn = canCrystallize || isCrystExperienced;
                 if (this.elements.crystResetAreaBtn) {
-                    // 結晶化できないときは1回目以降であっても非表示にする
-                    this.elements.crystResetAreaBtn.style.display = canCrystallize ? 'block' : 'none';
+                    this.elements.crystResetAreaBtn.style.display = showCrystBtn ? 'block' : 'none';
                 }
                 this.elements.crystResetBtn.disabled = !canCrystallize;
-                
+                const crystLabelEl = document.getElementById('cryst-reset-label');
+                if (crystLabelEl) {
+                    const nextLabel = canCrystallize ? '錆の結晶化 (Crystallization)' : 'Need e924.75 錆';
+                    if (crystLabelEl.textContent !== nextLabel) crystLabelEl.textContent = nextLabel;
+                }
+                const crystGainAreaEl = document.getElementById('cryst-reset-gain-area');
+                if (crystGainAreaEl) {
+                    crystGainAreaEl.style.visibility = canCrystallize ? 'visible' : 'hidden';
+                }
                 if (canCrystallize) {
                     if (this.elements.crystResetCpGain) {
-                        this.elements.crystResetCpGain.textContent = gameLogic.getCPGain();
+                        const nextCp = String(gameLogic.getCPGain());
+                        if (this.elements.crystResetCpGain.textContent !== nextCp) this.elements.crystResetCpGain.textContent = nextCp;
                     }
                     if (this.elements.crystResetCrystallonGain) {
-                        this.elements.crystResetCrystallonGain.textContent = formatDecimal(gameLogic.getCrystallonGain(), notation);
+                        const nextCr = formatDecimal(gameLogic.getCrystallonGain(), notation);
+                        if (this.elements.crystResetCrystallonGain.textContent !== nextCr) this.elements.crystResetCrystallonGain.textContent = nextCr;
                     }
                 }
             }

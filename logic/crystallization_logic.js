@@ -984,6 +984,9 @@
             state.infinityCount = 0;
             // NOTE: state.totalInfinityCount is Tier 3 (Permanent) and must NEVER be reset.
 
+            state.activeChallenge = null;
+            state.activeCrystalTrial = null;
+            state.trialRawPointsLog = null;
             state.challengeLevels = {};
             state.challengeMaxLevels = {};
             state.challengesCompleted = {};

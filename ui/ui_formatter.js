@@ -41,7 +41,7 @@
         try {
             if (!(d instanceof Decimal)) d = Decimal.fromValue_noAlloc(d);
             
-            if (d.sign === 0 || d.layer < 0 || (d.layer === 0 && d.mag < 1e-12)) return "0.00";
+            if (d.sign === 0 || (d.layer === 0 && d.mag === 0)) return "0.00";
             if (!isFinite(d.mag) || !isFinite(d.layer)) {
                 if (isNaN(d.mag) || isNaN(d.layer)) return "NaN";
                 return (d.sign < 0 ? "-" : "") + "Infinity";
@@ -55,6 +55,14 @@
 
             const lDec = d.log10();
             const l = lDec.toNumber();
+            if (!Number.isFinite(l)) return "0.00";
+            if (l < -2) {
+                const eNeg = Math.floor(l + 1e-12);
+                const mNeg = Math.pow(10, l - eNeg);
+                let resM = mNeg, resE = eNeg;
+                if (resM >= 9.995) { resM = 1; resE++; }
+                return resM.toFixed(2) + 'e' + resE;
+            }
             if (l < 3) return (d.toNumber() + 1e-9).toFixed(2);
 
             const e = Math.floor(l + 1e-12);

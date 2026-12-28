@@ -909,12 +909,14 @@
             if (decGt(state.pointsLog, DecimalCache.limitLog)) {
                 const B = this.getBrakeFactorB(state.pointsLog);
                 finalL = finalL.mul(B);
-            } else if (decGt(state.pointsLog, DecimalCache.twoForty)) {
+            } else if (decGt(state.pointsLog, DecimalCache.twoForty) && decGt(state.dimensions[id].countLog, DecimalCache.negInfinity)) {
                 const currentBaseProdLog = Decimal.add(state.dimensions[id].countLog, id === 0 ? 0 : -2);
                 const dragCapFactor = state.prestigeMilestones.includes('pre_rust_240') ? 1.0 : 2.0;
-                const dragCapL = Decimal.sub(state.pointsLog, dragCapFactor).sub(currentBaseProdLog);
+                const rawDragCapL = Decimal.sub(state.pointsLog, dragCapFactor).sub(currentBaseProdLog);
+                // 倍率が 1x (log10=0) 未満へ潰れて T1〜T7 が 0倍表示になるのを防止
+                const dragCapL = Decimal.max(DecimalCache.zero, rawDragCapL);
                 if (decGt(finalL, dragCapL)) finalL = Decimal.add(dragCapL, Decimal.sub(finalL, dragCapL).mul(0.01));
-                const minL = Decimal.sub(state.pointsLog, DecimalCache.fourteen_five).sub(currentBaseProdLog);
+                const minL = Decimal.max(DecimalCache.zero, Decimal.sub(state.pointsLog, DecimalCache.fourteen_five).sub(currentBaseProdLog));
                 if (decLt(finalL, minL)) finalL = minL;
             }
 
@@ -1289,6 +1291,10 @@
             let effRateLog = (rawProdRateLog instanceof Decimal) ? rawProdRateLog.toNumber() : Number(rawProdRateLog);
 
             if (!Number.isFinite(effRateLog)) {
+                // 超巨大Decimal(layer>=2等)がtoNumber()でInfinityになる場合は0に落とさずDecimalのまま返す
+                if (rawProdRateLog instanceof Decimal && isFinite(rawProdRateLog.mag) && !isNaN(rawProdRateLog.mag) && rawProdRateLog.sign > 0) {
+                    return rawProdRateLog;
+                }
                 return DecimalCache.negInfinity;
             }
 

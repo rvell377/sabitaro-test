@@ -460,7 +460,7 @@
             }
 
             let ipsActiveLog = new Decimal(-Infinity);
-            const crunchAutobuyerActive = state.autobuyers && state.autobuyers.crunch && (state.debugMode || (state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'));
+            const crunchAutobuyerActive = state.autobuyers && state.autobuyers.crunch && ((state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'));
             if (crunchAutobuyerActive) {
                 const reward = (typeof Calc !== 'undefined' && Calc.getChallengeReward) ? Calc.getChallengeReward(6) : 30;
                 const settings = (state.autobuyers && state.autobuyers.crunchSettings) || { mode: 'fixed', value: '308', minTimeLimit: 5 };
