@@ -29,6 +29,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // システム起動
     stateManager.loadGame(); 
     initDimensions(); 
+    if (typeof stateManager.handleHashImport === 'function' && stateManager.handleHashImport()) {
+        initDimensions();
+    }
 
     // オフライン時間は state.storedOfflineTime に貯蔵され、モーダルから高速処理またはスキップ実行時に1回のみ計算される
     

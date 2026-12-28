@@ -310,6 +310,30 @@ assert(state.crystalMilestones.includes('cryst_mile_5') && state.isInfinityBroke
 gameLogic.applyReset('eternity');
 assert(state.isInfinityBroken === true, 'v0.1.6.21: CM5 keeps isInfinityBroken === true across eternity reset');
 
+// [v0.1.6.22] URL hash auto-import (#import=...) & Netlify migration bridge
+vm.runInThisContext(fs.readFileSync(path.join(rootDir, 'core/netlify_migration_bridge.js'), 'utf8'), { filename: 'core/netlify_migration_bridge.js' });
+{
+    assert(netlifyMigrationBridge.runBridge({ hostname: 'rvell377.github.io', search: '' }) === 'noop_host', 'v0.1.6.22: Bridge is no-op on GitHub Pages');
+    assert(netlifyMigrationBridge.runBridge({ hostname: 'mmm2025.netlify.app', search: '?legacy=1' }) === 'legacy_mode', 'v0.1.6.22: Bridge allows ?legacy=1 direct access on Netlify');
+    let redirectedTo = null;
+    const resEmpty = netlifyMigrationBridge.runBridge({ hostname: 'mmm2025.netlify.app', search: '', replace: (u) => { redirectedTo = u; } });
+    assert(resEmpty === 'redirect_empty' && redirectedTo === netlifyMigrationBridge.TARGET_URL, 'v0.1.6.22: Bridge redirects immediately when no save on Netlify');
+
+    // Hash import end-to-end test
+    resetState();
+    state.crystallizationCount = 12;
+    state.crystalPoints = 77;
+    const exported = stateManager.exportSave();
+    resetState();
+    stateManager.isFreshSave = true;
+    let clearedUrl = null;
+    global.window.history = { replaceState: (_a, _b, u) => { clearedUrl = u; } };
+    global.location = { pathname: '/rvell377-sabitaro/', search: '', hash: '#import=' + encodeURIComponent(exported), reload: () => {} };
+    global.window.location = global.location;
+    const importedOk = stateManager.handleHashImport({ silent: true });
+    assert(importedOk === true && state.crystallizationCount === 12 && state.crystalPoints === 77 && clearedUrl === '/rvell377-sabitaro/', 'v0.1.6.22: handleHashImport imports save from #import= and clears URL hash');
+}
+
 console.log('========================================================================');
 console.log(`RESULTS: ${passed} / ${passed + failed} PASSED (${((passed / (passed + failed)) * 100).toFixed(1)}%)`);
 console.log('========================================================================');

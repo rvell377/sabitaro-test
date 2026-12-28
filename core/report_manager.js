@@ -27,17 +27,22 @@
                 }
             };
 
-            // 1. サーバーへ送信 (ローカル環境用)
-            fetch('http://localhost:3000/report', { 
-                method: 'POST', 
-                mode: 'cors', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify(reportData) 
-            })
-            .then(res => { 
-                if(res.ok) reportManager.showStatus(isAuto ? "自動報告済み" : "報告を送信しました！");
-            })
-            .catch(err => console.warn("Report server is not reachable. (This is normal if not running report_server.js)"));
+            // 1. サーバーへ送信 (ローカル開発環境のみ: 本番HTTPS環境での不要エラー警告を防止)
+            const host = (typeof window !== 'undefined' && window.location) ? window.location.hostname : '';
+            const proto = (typeof window !== 'undefined' && window.location) ? window.location.protocol : '';
+            const isLocalDev = (host === 'localhost' || host === '127.0.0.1' || proto === 'file:');
+            if (isLocalDev) {
+                fetch('http://localhost:3000/report', { 
+                    method: 'POST', 
+                    mode: 'cors', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(reportData) 
+                })
+                .then(res => { 
+                    if(res.ok) reportManager.showStatus(isAuto ? "自動報告済み" : "報告を送信しました！");
+                })
+                .catch(err => console.warn("Report server is not reachable. (This is normal if not running report_server.js)"));
+            }
 
             // 2. クリップボードへコピー (Markdown形式)
             const mdReport = `**【バグ報告】**\n- **カテゴリ:** ${category}\n- **内容:** ${reportData.description}\n- **デバッグデータ:** \`${JSON.stringify(reportData.state)}\`\n- **発生日時:** ${reportData.timestamp}`;

@@ -4,7 +4,7 @@
  */
 
 (function(window) {
-    const CURRENT_VERSION = "0.1.6.21";
+    const CURRENT_VERSION = "0.1.6.22";
     const SAVE_KEY = 'sabitaro-save-v010'; // 互換性のため一旦既存のキーを使用
 
     // セーブデータ署名用 Salt
@@ -552,7 +552,7 @@
             return "sbt3_" + compressed;
         },
 
-        importSave: (code) => {
+        importSave: (code, options = {}) => {
             if (!code) return false;
             try {
                 let json = "";
@@ -656,11 +656,46 @@
                 
                 // ロード直後に新形式でローカルストレージへ即時強制保存
                 stateManager.saveGame(true);
-                alert("🎉 セーブデータのインポートと新セキュリティ形式への移行が完了しました！");
+                if (!options || !options.silent) {
+                    alert((options && options.customSuccessMessage) || "🎉 セーブデータのインポートと新セキュリティ形式への移行が完了しました！");
+                }
                 return true;
             } catch (e) {
                 console.error("Import failed:", e);
-                alert("❌ セーブデータのインポートに失敗しました。データ形式が正しくないか破損しています。");
+                if (!options || !options.silent) {
+                    alert("❌ セーブデータのインポートに失敗しました。データ形式が正しくないか破損しています。");
+                }
+                return false;
+            }
+        },
+
+        /**
+         * 旧サイト (mmm2025.netlify.app 等) からの URL ハッシュ (#import=...) によるセーブデータ自動引継ぎ
+         */
+        handleHashImport: (options = {}) => {
+            try {
+                const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
+                if (!loc || !loc.hash || !loc.hash.startsWith('#import=')) return false;
+
+                const rawEncoded = loc.hash.slice('#import='.length);
+                // リロード時の再インポートを防ぐため、取得直後にURLハッシュを除去
+                if (typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
+                    window.history.replaceState(null, '', (loc.pathname || '') + (loc.search || ''));
+                }
+                if (!rawEncoded) return false;
+
+                const decoded = decodeURIComponent(rawEncoded);
+                const hasExistingSave = !stateManager.isFreshSave && Boolean(localStorage.getItem(SAVE_KEY));
+                if (hasExistingSave) {
+                    const ok = confirm("📦 旧サイトからのセーブデータを受信しました。\n\n現在のこのブラウザのセーブデータを上書きして引き継ぎますか？\n（※キャンセルすると現在のデータを保持します）");
+                    if (!ok) return false;
+                }
+
+                return stateManager.importSave(decoded, Object.assign({
+                    customSuccessMessage: "🎉 旧サイトからのセーブデータの自動引き継ぎが完了しました！"
+                }, options));
+            } catch (e) {
+                console.error("Hash import failed:", e);
                 return false;
             }
         },

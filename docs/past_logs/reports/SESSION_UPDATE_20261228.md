@@ -261,3 +261,19 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
 - **キャッシュバスト・バージョン更新**: `0.1.6.21` / `?v=20261228r`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
 - **バックアップ**: `back_ups/20261229_v01621_cm5_always_bi/`
 - **回帰テスト**: `test_v01618_audit_remediation.js` 26/26 PASS、バージョン・関連スイート全 PASS。
+
+---
+
+## v0.1.6.22 (2026-12-29) — Netlify旧サイト→GitHub Pages 1クリック自動引継ぎ & 本番送信ガード
+
+- **URL フラグメント (`#import=...`) による自動セーブ引継ぎ** (`core/state_manager.js`, `main.js`):
+  - `stateManager.handleHashImport()` を新設し、起動時に `location.hash` の `#import=` を自動検出。
+  - 取得直後に `history.replaceState` で URL ハッシュを除去（リロード再インポート防止）。移行先に既存セーブがある場合は確認ダイアログで誤上書きを防止。
+- **Netlify 旧サイト用ブリッジスクリプト** (`core/netlify_migration_bridge.js`, `index.html`):
+  - `mmm2025.netlify.app` 上でのみ作動（GitHub Pages / localhost / file: では完全無動作）。
+  - `?legacy=1` 付きなら旧版をそのまま起動、セーブ無しなら即 `https://rvell377.github.io/rvell377-sabitaro/` へリダイレクト、セーブ有りなら **1クリック自動引継ぎ画面**（＋手動コピー＋`?legacy=1` リンク）を表示。
+- **本番環境での `localhost:3000` 送信ガード** (`core/report_manager.js`): `localhost` / `127.0.0.1` / `file:` 以外では `fetch('http://localhost:3000/report')` をスキップ。
+- **親サイト導線更新** (`C:\wanwan\mmm-website\wakatuya.html`): ボタン表記を「旧版データ引継ぎ / 旧版を開く」へ更新、コピーライト `2025-2026`。
+- **キャッシュバスト・バージョン更新**: `0.1.6.22` / `?v=20261228s`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
+- **バックアップ**: `back_ups/20261229_v01622_hash_migration/`
+- **回帰テスト**: `test_v01618_audit_remediation.js` 30/30 PASS、関連全スイート PASS。
