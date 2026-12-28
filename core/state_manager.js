@@ -97,6 +97,8 @@
         tickReductionCount: 0, 
         sacrificeMultiplierLog: new Decimal(0), 
         newsSeen: 0, 
+        newsDisplayCount: 0,
+        newspaperReadCount: 0,
         seenNewsIds: [],
         helpItemsViewed: [], 
         hasOfflineTime: false,
@@ -126,7 +128,8 @@
         historyLog: {
             prestige: [], // { gainLog: string, realTime: number, gameTime: number, efficiencyLog: string, timestamp: number }
             infinity: [],
-            eternity: []
+            eternity: [],
+            crystallization: []
         },
         // ------------------------
         settings: {
@@ -180,6 +183,7 @@
         // --- v0.1.7.02 Step 3: Hydrothermal Overclock & Vent ---
         reactorPressure: 0.0,
         reactorBlowoutPenalty: 0.0,
+        crystalReactorBlowouts: 0,
         reactorSteamBoostTimer: 0.0,
         reactorVentCooldown: 0.0,
         // --- v0.1.7.03 Step 4: Ostwald Warm-Bath Ripening & Seed Bedrock ---
@@ -194,12 +198,6 @@
         hasSeenCrystallizationTutorial: false,
         // --- v0.1.7.07 Phase 4: Automation Category Display Control & Clean Separation ---
         totalCrystallizationCount: 0,
-        polishingPowder: 0.0,
-        harmonicEnergy: 0.0,
-        goethiteMass: 0.0,
-        hematiteMass: 0.0,
-        magnetiteMass: 0.0,
-        akaganeite: 0.0,
         // --- v0.1.7 Phase 1: Onboarding & Communication System ---
         lastSeenMajorUpdateVersion: null,
         // --- v0.1.6.09 Phase 2: Dynamic Apprenticeship Guide Tutorial ---
@@ -276,6 +274,10 @@
                         d = new Decimal(-Infinity);
                     }
                     obj[k] = d;
+                } else if (val === "Infinity") {
+                    obj[k] = Infinity;
+                } else if (val === "-Infinity") {
+                    obj[k] = -Infinity;
                 } else if (Array.isArray(val)) {
                     val.forEach(item => { if (item && typeof item === 'object') stateManager.deepRestore(item); });
                 } else if (val && typeof val === 'object') {
@@ -301,6 +303,7 @@
 
             const replacer = (key, value) => {
                 if (key === 'debugMode' || key === 'debugWindowVisible') return undefined;
+                if (key === 'clickHistory') return [];
                 if (value instanceof Decimal) return value.toString();
                 if (value === -Infinity) return "-Infinity";
                 if (value === Infinity) return "Infinity";
@@ -492,6 +495,7 @@
         exportSave: () => {
             const replacer = (key, value) => {
                 if (key === 'debugMode' || key === 'debugWindowVisible') return undefined;
+                if (key === 'clickHistory') return [];
                 if (value instanceof Decimal) return value.toString();
                 if (value === -Infinity) return "-Infinity";
                 if (value === Infinity) return "Infinity";

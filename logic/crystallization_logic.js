@@ -480,6 +480,7 @@
                         state.reactorSettings.temperature = 20;
                     }
                     state.reactorBlowoutPenalty = 10.0;
+                    state.crystalReactorBlowouts = (state.crystalReactorBlowouts || 0) + 1;
                     if (window.uiManager?.showToast) {
                         window.uiManager.showToast({
                             name: "⚠️ 限界吹鳴 (BLOWOUT)！",
@@ -931,6 +932,7 @@
 
             // Awarding resources
             state.crystallizationCount = (state.crystallizationCount || 0) + 1;
+            state.totalCrystallizationCount = (state.totalCrystallizationCount || 0) + 1;
             const baseGrant = (count === 0) ? 12 : (count === 1) ? 15 : 10;
             let calculated = Math.floor(Math.pow(10, Math.sqrt(diff) * 0.12));
             let gainCrystallon = Math.max(baseGrant, calculated);
@@ -1053,10 +1055,32 @@
                 }
             }
 
-            if (state.historyLog) {
-                state.historyLog.prestige = [];
-                state.historyLog.infinity = [];
-                state.historyLog.eternity = [];
+            if (!state.historyLog) {
+                state.historyLog = { prestige: [], infinity: [], eternity: [], crystallization: [] };
+            }
+            if (!Array.isArray(state.historyLog.crystallization)) {
+                state.historyLog.crystallization = [];
+            }
+            const lastCrystRecord = state.historyLog.crystallization[0];
+            if (!lastCrystRecord || (nowTime - lastCrystRecord.timestamp >= 1000)) {
+                const crystRealTime = state.crystallizationRealTime || 0;
+                const crystGameTime = state.crystallizationGameTime || 0;
+                const gainLogDec = gainCrystallon > 0 ? new Decimal(Math.log10(gainCrystallon)) : new Decimal(-Infinity);
+                const effLogDec = (gainCrystallon > 0 && crystRealTime > 0)
+                    ? Decimal.sub(gainLogDec, Math.log10(crystRealTime))
+                    : new Decimal(-Infinity);
+                state.historyLog.crystallization.unshift({
+                    gainCrystallon: gainCrystallon,
+                    cpGain: cpGain,
+                    gainLog: gainLogDec.toString(),
+                    realTime: crystRealTime,
+                    gameTime: crystGameTime,
+                    efficiencyLog: effLogDec.toString(),
+                    timestamp: nowTime
+                });
+                if (state.historyLog.crystallization.length > 5) {
+                    state.historyLog.crystallization.pop();
+                }
             }
 
             state.prestigeRealTime = 0;

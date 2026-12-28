@@ -69,6 +69,8 @@ window.currentTab = "dimensions";
         { key: 'totalClicks', label: '総クリック数', unit: '回', category: '基本統計', desc: 'メインオブジェクトをクリックした累計回数', step: 100 },
         { key: 'tickReductionCount', label: 'Tick削減回数', unit: '回', category: '基本統計', desc: '処理速度アップ(Tick)を購入した回数', step: 5 },
         { key: 'newsSeen', label: 'ニュース閲覧数', unit: '本', category: '基本統計', desc: 'ティッカーで流れたニュースを閲覧した数', step: 1 },
+        { key: 'newsDisplayCount', label: 'ニュース読み込み回数', unit: '回', category: '基本統計', desc: 'ニュースティッカーに表示された累計回数', step: 1 },
+        { key: 'newspaperReadCount', label: '新聞記事閲覧回数', unit: '回', category: '基本統計', desc: '錆太郎日報モーダルを開いた累計回数', step: 1 },
         { key: 'totalRealTime', label: '総実時間', unit: '秒', category: 'プレイ時間', desc: 'ゲーム起動中の実経過秒数', step: 60 },
         { key: 'totalGameTime', label: '総ゲーム時間', unit: '秒', category: 'プレイ時間', desc: 'ゲーム内進行の累計秒数', step: 60 },
         
@@ -80,9 +82,12 @@ window.currentTab = "dimensions";
         { key: 'infinityRealTime', label: '現無限 実時間', unit: '秒', category: '転生・無限', desc: '前回のCrunchからの実経過秒数', step: 10 },
         
         { key: 'eternalCount', label: '永久腐食回数 (Eternity)', unit: '回', category: '永久・結晶化', desc: '永久腐食を実行した累計回数', step: 1 },
-        { key: 'crystalResetCount', label: '結晶化回数 (Crystallize)', unit: '回', category: '永久・結晶化', desc: '結晶化を実行した累計回数', step: 1 },
+        { key: 'crystallizationCount', label: '結晶化回数 (Crystallize)', unit: '回', category: '永久・結晶化', desc: '現在の結晶化回数', step: 1 },
+        { key: 'totalCrystallizationCount', label: '生涯 累計結晶化回数', unit: '回', category: '永久・結晶化', desc: '全周回を通じた生涯の累計結晶化回数', step: 1 },
+        { key: 'crystallizationRealTime', label: '現結晶化 実時間', unit: '秒', category: '永久・結晶化', desc: '前回の結晶化からの実経過秒数', step: 10 },
+        { key: 'crystallizationGameTime', label: '現結晶化 ゲーム時間', unit: '秒', category: '永久・結晶化', desc: '前回の結晶化からのゲーム内経過秒数', step: 10 },
         { key: 'crystalReactorBlowouts', label: 'リアクター暴走回数', unit: '回', category: '永久・結晶化', desc: '結晶炉が暴走停止した回数', step: 1 },
-        { key: 'supersaturation', label: '過飽和度 (σ)', unit: 'σ', category: '永久・結晶化', desc: '結晶核形成の過飽和度 (Decimal/数値)', step: 1 }
+        { key: 'reactorSupersaturation', label: 'リアクター過飽和度', unit: '%', category: '永久・結晶化', desc: '結晶核形成の過飽和度 (0〜200%)', step: 5 }
     ];
     let lastAppliedUIMode = "";
     let lastDebugMode = null;
@@ -128,6 +133,7 @@ window.currentTab = "dimensions";
 
     const uiManager = {
         elements: {},
+        DEBUG_STAT_FIELDS: DEBUG_STAT_FIELDS,
         RESET_TRANSFORM_CONFIG: RESET_TRANSFORM_CONFIG,
         currentNewsIndex: 0,
         currentNewsText: '',
@@ -2059,21 +2065,34 @@ window.currentTab = "dimensions";
                 milestonesHtml = `<div class="stat-group" style="margin-top:10px; background:rgba(0,100,0,0.15); padding:10px; border-radius:5px;"><strong style="font-size:0.8rem; color:#4caf50">🚩 達成マイルストーン (${state.prestigeMilestones.length})</strong><div style="margin-top:5px;">${listItems}</div></div>`;
             }
 
+            const totalNewsCount = (window.GAME_DATA && Array.isArray(GAME_DATA.news)) ? GAME_DATA.news.length : 0;
+            const seenNewsUniqueCount = Array.isArray(state.seenNewsIds) ? state.seenNewsIds.length : 0;
+            const totalAchCount = (window.GAME_DATA && Array.isArray(GAME_DATA.achievements)) ? GAME_DATA.achievements.length : 0;
+            const unlockedAchCount = Array.isArray(state.achievements) ? state.achievements.length : 0;
+
             this.elements.statContainer.innerHTML = `
                 <div class="stat-item"><span class="stat-label">現在の錆</span><span class="stat-value">${formatLog(state.pointsLog, notation)}</span></div>
-                <div class="stat-item"><span class="stat-label">実績ボーナス</span><span class="stat-value">x${formatLog(gameLogic.getAchievementMultLog(), notation)}</span></div>
+                <div class="stat-item"><span class="stat-label">実績達成</span><span class="stat-value">${unlockedAchCount} / ${totalAchCount} (x${formatLog(gameLogic.getAchievementMultLog(), notation)})</span></div>
                 ${milestonesHtml}
                 <div class="stat-group" style="margin-top:10px; background:rgba(0,0,0,0.2); padding:10px; border-radius:5px;">
                     <strong style="font-size:0.8rem; color:var(--color-primary)">⏳ 時間統計</strong>
                     ${statItem("プレイ合計", state.totalRealTime, state.totalGameTime)}
                     ${statItem("今回の転生", state.prestigeRealTime, state.prestigeGameTime)}
                     ${statItem("今回のクランチ", state.infinityRealTime, state.infinityGameTime)}
+                    ${statItem("今回の結晶化", state.crystallizationRealTime || 0, state.crystallizationGameTime || 0)}
                 </div>
                 <div class="stat-group" style="margin-top:10px;">
                     <div class="stat-item"><span class="stat-label">総研磨</span><span class="stat-value">${state.totalClicks}回</span></div>
                     <div class="stat-item"><span class="stat-label">転生回数</span><span class="stat-value">${state.prestigeCount}回 (累計: ${state.totalPrestigeCount}回)</span></div>
-                    <div class="stat-item"><span class="stat-label">無限回数</span><span class="stat-value">${state.infinityCount}回</span></div>
+                    <div class="stat-item"><span class="stat-label">無限回数</span><span class="stat-value">${state.infinityCount}回 (累計: ${state.totalInfinityCount || 0}回)</span></div>
+                    <div class="stat-item"><span class="stat-label">結晶化回数</span><span class="stat-value">${state.crystallizationCount || 0}回 (累計: ${state.totalCrystallizationCount || 0}回)</span></div>
                     <div class="stat-item"><span class="stat-label">永錆 (EP)</span><span class="stat-value">${formatLog(state.eternityPointsLog, notation)}</span></div>
+                </div>
+                <div class="stat-group" style="margin-top:10px; background:rgba(0,0,0,0.2); padding:10px; border-radius:5px;">
+                    <strong style="font-size:0.8rem; color:var(--color-primary)">📰 ニュース・新聞統計</strong>
+                    <div class="stat-item"><span class="stat-label">ニュース読み込み回数</span><span class="stat-value">${state.newsDisplayCount || 0}回</span></div>
+                    <div class="stat-item"><span class="stat-label">新聞記事閲覧回数</span><span class="stat-value">${state.newspaperReadCount || 0}回</span></div>
+                    <div class="stat-item"><span class="stat-label">既読記事コレクション</span><span class="stat-value">${seenNewsUniqueCount} / ${totalNewsCount}種</span></div>
                 </div>`;
         },
 
@@ -2872,8 +2891,13 @@ window.currentTab = "dimensions";
                 let pL = gameLogic.getClickPowerLog(); 
                 state.pointsLog = addLog(state.pointsLog, pL); 
                 state.totalClicks++;
-                if (!state.clickHistory) state.clickHistory = [];
-                state.clickHistory.push({ time: Date.now(), amountLog: pL });
+                const nowClick = Date.now();
+                if (!Array.isArray(state.clickHistory)) state.clickHistory = [];
+                state.clickHistory.push({ time: nowClick, amountLog: pL });
+                state.clickHistory = state.clickHistory.filter(c => c && (nowClick - c.time <= 10000));
+                if (state.clickHistory.length > 200) {
+                    state.clickHistory = state.clickHistory.slice(-200);
+                }
                 if (window.gameLogic && gameLogic.checkMilestones) gameLogic.checkMilestones();
                 if (window.SoundManager) SoundManager.play('click');
                 if (this.elements.layerBikkuri) { this.elements.layerBikkuri.style.opacity = 1; setTimeout(() => this.elements.layerBikkuri.style.opacity = 0, 80); }
@@ -3562,8 +3586,9 @@ window.currentTab = "dimensions";
 
             const article = this.generateNewsArticle(idx, text);
 
-            // Track seenNewsIds (deduplicated)
+            // Track newspaperReadCount (total opens) and seenNewsIds (deduplicated)
             if (typeof state !== 'undefined' && state) {
+                state.newspaperReadCount = (state.newspaperReadCount || 0) + 1;
                 if (!Array.isArray(state.seenNewsIds)) state.seenNewsIds = [];
                 if (!state.seenNewsIds.includes(article.index)) {
                     state.seenNewsIds.push(article.index);
@@ -3601,8 +3626,11 @@ window.currentTab = "dimensions";
             const seenCount = (typeof state !== 'undefined' && state && Array.isArray(state.seenNewsIds))
                 ? state.seenNewsIds.length
                 : 0;
+            const totalReadCount = (typeof state !== 'undefined' && state)
+                ? (state.newspaperReadCount || 0)
+                : 0;
             const totalCount = newsList.length || 1;
-            setText('news-article-read-count', `既読記事: ${seenCount} / ${totalCount}`);
+            setText('news-article-read-count', `既読記事: ${seenCount} / ${totalCount}種（累計閲覧: ${totalReadCount}回）`);
 
             modal.style.display = 'flex';
             return article;

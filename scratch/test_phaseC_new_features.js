@@ -378,7 +378,7 @@ test('Feature 1: openNewsArticle opens modal, tracks deduplicated seenNewsIds, u
     assert.deepStrictEqual(Array.from(sandbox.state.seenNewsIds), [2]);
     assert.strictEqual(
         elements.get('news-article-read-count').textContent,
-        `既読記事: 1 / ${sandbox.GAME_DATA.news.length}`
+        `既読記事: 1 / ${sandbox.GAME_DATA.news.length}種（累計閲覧: 1回）`
     );
 
     // Opening same news again does not duplicate
@@ -390,7 +390,7 @@ test('Feature 1: openNewsArticle opens modal, tracks deduplicated seenNewsIds, u
     assert.deepStrictEqual(Array.from(sandbox.state.seenNewsIds), [2, 50]);
     assert.strictEqual(
         elements.get('news-article-read-count').textContent,
-        `既読記事: 2 / ${sandbox.GAME_DATA.news.length}`
+        `既読記事: 2 / ${sandbox.GAME_DATA.news.length}種（累計閲覧: 3回）`
     );
 
     ui.closeNewsArticle();

@@ -183,10 +183,6 @@
             s.crystalMass.magnetite = each;
             s.crystalMass.akaganeite = 0;
         }
-        s.goethiteMass = s.crystalMass.goethite;
-        s.hematiteMass = s.crystalMass.hematite;
-        s.magnetiteMass = s.crystalMass.magnetite;
-        s.akaganeite = s.crystalMass.akaganeite;
     }
 
     // ==========================================
@@ -453,12 +449,11 @@
             resetDesc: '※彫刻研磨素材 (結晶化保持)',
             type: 'number',
             placeholder: '例: 10.0, 50.0',
-            get: (s) => (s.crystalPolishingPowder !== undefined ? s.crystalPolishingPowder : (s.polishingPowder || 0)),
+            get: (s) => (s.crystalPolishingPowder !== undefined ? s.crystalPolishingPowder : 0),
             format: (v) => Number(v || 0).toFixed(2),
             set: (s, val) => {
                 const num = Math.max(0, parseValueToNumber(val));
                 s.crystalPolishingPowder = num;
-                s.polishingPowder = num;
             }
         },
         {
@@ -472,13 +467,12 @@
             resetDesc: '※共鳴調和 (結晶化保持)',
             type: 'number',
             placeholder: '例: 25.0, 100.0',
-            get: (s) => ((s.crystalResonance && s.crystalResonance.harmonicEnergy !== undefined) ? s.crystalResonance.harmonicEnergy : (s.harmonicEnergy || 0)),
+            get: (s) => ((s.crystalResonance && s.crystalResonance.harmonicEnergy !== undefined) ? s.crystalResonance.harmonicEnergy : 0),
             format: (v) => Number(v || 0).toFixed(2),
             set: (s, val) => {
                 const num = Math.max(0, parseValueToNumber(val));
                 if (!s.crystalResonance) s.crystalResonance = { harmonicEnergy: 0, activeMode: 'needle' };
                 s.crystalResonance.harmonicEnergy = num;
-                s.harmonicEnergy = num;
             }
         },
         {
@@ -513,7 +507,6 @@
                 ensureCrystalMass(s);
                 const num = Math.max(0, parseValueToNumber(val));
                 s.crystalMass.akaganeite = num;
-                s.akaganeite = num;
             }
         },
         {
@@ -533,7 +526,6 @@
                 ensureCrystalMass(s);
                 const num = Math.max(0, parseValueToNumber(val));
                 s.crystalMass.goethite = num;
-                s.goethiteMass = num;
             }
         },
         {
@@ -553,7 +545,6 @@
                 ensureCrystalMass(s);
                 const num = Math.max(0, parseValueToNumber(val));
                 s.crystalMass.hematite = num;
-                s.hematiteMass = num;
             }
         },
         {
@@ -573,7 +564,6 @@
                 ensureCrystalMass(s);
                 const num = Math.max(0, parseValueToNumber(val));
                 s.crystalMass.magnetite = num;
-                s.magnetiteMass = num;
             }
         },
         {
@@ -730,6 +720,8 @@
         totalCrystallizationCount: { integer: true, min: 0 },
         tickReductionCount: { integer: true, min: 0 },
         newsSeen: { integer: true, min: 0 },
+        newsDisplayCount: { integer: true, min: 0 },
+        newspaperReadCount: { integer: true, min: 0 },
         totalRealTime: { integer: false, min: 0 },
         totalGameTime: { integer: false, min: 0 },
         prestigeRealTime: { integer: false, min: 0 },
@@ -738,10 +730,11 @@
         infinityGameTime: { integer: false, min: 0 },
         eternityRealTime: { integer: false, min: 0 },
         eternityGameTime: { integer: false, min: 0 },
+        crystallizationRealTime: { integer: false, min: 0 },
+        crystallizationGameTime: { integer: false, min: 0 },
         storedOfflineTime: { integer: false, min: 0 },
-        crystalResetCount: { integer: true, min: 0 },
         crystalReactorBlowouts: { integer: true, min: 0 },
-        supersaturation: { integer: false, min: 0 }
+        reactorSupersaturation: { integer: false, min: 0, max: 200 }
     };
 
     // ==========================================
@@ -1033,6 +1026,7 @@
             }
             if (config.integer) nextValue = Math.floor(nextValue);
             nextValue = Math.max(config.min, nextValue);
+            if (config.max !== undefined) nextValue = Math.min(config.max, nextValue);
 
             // 特殊連動: 各リセット回数の増加分を累計回数にも自動加算
             if (key === 'prestigeCount' && nextValue > (state.prestigeCount || 0)) {

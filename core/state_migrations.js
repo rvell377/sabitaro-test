@@ -50,13 +50,13 @@
             if (!loaded.autobuyers) {
                 loaded.autobuyers = JSON.parse(JSON.stringify((initialState && initialState.autobuyers) || {}));
                 if (loaded.autobuyers.crunchSettings) {
-                    loaded.autobuyers.crunchSettings.peakEffLog = "-Infinity";
+                    loaded.autobuyers.crunchSettings.peakEffLog = new Decimal(-Infinity);
                 }
             } else {
                 if (!loaded.autobuyers.crunchSettings) {
                     if (initialState && initialState.autobuyers && initialState.autobuyers.crunchSettings) {
                         loaded.autobuyers.crunchSettings = JSON.parse(JSON.stringify(initialState.autobuyers.crunchSettings));
-                        loaded.autobuyers.crunchSettings.peakEffLog = "-Infinity";
+                        loaded.autobuyers.crunchSettings.peakEffLog = new Decimal(-Infinity);
                     }
                 } else {
                     const cs = loaded.autobuyers.crunchSettings;
@@ -64,7 +64,16 @@
                     if (cs.mode === undefined && ics.mode !== undefined) cs.mode = ics.mode;
                     if (cs.peakThreshold === undefined && ics.peakThreshold !== undefined) cs.peakThreshold = ics.peakThreshold;
                     if (cs.minTimeLimit === undefined && ics.minTimeLimit !== undefined) cs.minTimeLimit = ics.minTimeLimit;
-                    if (cs.peakEffLog === undefined) cs.peakEffLog = "-Infinity";
+                    if (cs.peakEffLog === undefined || cs.peakEffLog === null || cs.peakEffLog === "-Infinity") {
+                        cs.peakEffLog = new Decimal(-Infinity);
+                    } else if (!(cs.peakEffLog instanceof Decimal)) {
+                        try {
+                            const d = new Decimal(cs.peakEffLog);
+                            cs.peakEffLog = (isNaN(d.mag) || isNaN(d.layer)) ? new Decimal(-Infinity) : d;
+                        } catch (e) {
+                            cs.peakEffLog = new Decimal(-Infinity);
+                        }
+                    }
                 }
                 if (!loaded.autobuyers.prestigeSettings && initialState && initialState.autobuyers && initialState.autobuyers.prestigeSettings) {
                     loaded.autobuyers.prestigeSettings = JSON.parse(JSON.stringify(initialState.autobuyers.prestigeSettings));
@@ -72,12 +81,14 @@
             }
 
             if (!loaded.helpItemsViewed) loaded.helpItemsViewed = [];
-            if (!loaded.newsSeen) loaded.newsSeen = 0;
+            loaded.newsSeen = Math.max(0, Math.floor(Number(loaded.newsSeen) || 0));
             if (!Array.isArray(loaded.seenNewsIds)) {
                 loaded.seenNewsIds = [];
             } else {
                 loaded.seenNewsIds = [...new Set(loaded.seenNewsIds.map(id => Number(id)).filter(id => Number.isInteger(id) && id >= 0))];
             }
+            loaded.newsDisplayCount = Math.max(0, Math.floor(Number(loaded.newsDisplayCount) || 0), loaded.newsSeen);
+            loaded.newspaperReadCount = Math.max(0, Math.floor(Number(loaded.newspaperReadCount) || 0), loaded.seenNewsIds.length);
             if (!['classic', 'horizontal', 'modern', 'mobile'].includes(loaded.uiMode)) {
                 loaded.uiMode = initialState.uiMode;
             }
@@ -97,11 +108,14 @@
             if (loaded.totalPrestigeCount === undefined) loaded.totalPrestigeCount = loaded.prestigeCount || 0;
             if (loaded.totalInfinityCount === undefined) loaded.totalInfinityCount = loaded.infinityCount || 0;
             if (!loaded.historyLog) {
-                loaded.historyLog = initialState.historyLog;
+                loaded.historyLog = initialState.historyLog
+                    ? JSON.parse(JSON.stringify(initialState.historyLog))
+                    : { prestige: [], infinity: [], eternity: [], crystallization: [] };
             } else {
-                if (!loaded.historyLog.prestige) loaded.historyLog.prestige = [];
-                if (!loaded.historyLog.infinity) loaded.historyLog.infinity = [];
-                if (!loaded.historyLog.eternity) loaded.historyLog.eternity = [];
+                if (!Array.isArray(loaded.historyLog.prestige)) loaded.historyLog.prestige = [];
+                if (!Array.isArray(loaded.historyLog.infinity)) loaded.historyLog.infinity = [];
+                if (!Array.isArray(loaded.historyLog.eternity)) loaded.historyLog.eternity = [];
+                if (!Array.isArray(loaded.historyLog.crystallization)) loaded.historyLog.crystallization = [];
             }
             if (!loaded.settings) {
                 loaded.settings = {
@@ -317,6 +331,8 @@
                 loaded.reactorBlowoutPenalty = Math.min(60.0, Math.max(0.0, loaded.reactorBlowoutPenalty));
             }
 
+            loaded.crystalReactorBlowouts = Math.max(0, Math.floor(Number(loaded.crystalReactorBlowouts) || 0));
+
             if (typeof loaded.reactorSteamBoostTimer !== 'number' || !Number.isFinite(loaded.reactorSteamBoostTimer) || loaded.reactorSteamBoostTimer < 0) {
                 loaded.reactorSteamBoostTimer = 0.0;
             } else {
@@ -380,21 +396,42 @@
                 loaded.totalCrystallizationCount = Math.max(Number(loaded.totalCrystallizationCount || 0), Number(loaded.crystallizationCount || 0));
             }
 
-            // Aliases synchronization
-            if (loaded.polishingPowder === undefined) {
-                loaded.polishingPowder = Number(loaded.crystalPolishingPowder || 0);
+            // Migrate legacy duplicate top-level crystal aliases into canonical fields and delete stale duplicates
+            if (loaded.polishingPowder !== undefined) {
+                const legacyVal = Number(loaded.polishingPowder);
+                if (Number.isFinite(legacyVal) && legacyVal > 0 && (!loaded.crystalPolishingPowder || loaded.crystalPolishingPowder === 0)) {
+                    loaded.crystalPolishingPowder = legacyVal;
+                }
+                delete loaded.polishingPowder;
             }
-            if (loaded.crystalPolishingPowder === undefined) {
-                loaded.crystalPolishingPowder = Number(loaded.polishingPowder || 0);
-            }
-            if (loaded.harmonicEnergy === undefined) {
-                loaded.harmonicEnergy = Number((loaded.crystalResonance && loaded.crystalResonance.harmonicEnergy) || 0);
+            if (loaded.harmonicEnergy !== undefined) {
+                const legacyVal = Number(loaded.harmonicEnergy);
+                if (Number.isFinite(legacyVal) && legacyVal > 0 && loaded.crystalResonance && (!loaded.crystalResonance.harmonicEnergy || loaded.crystalResonance.harmonicEnergy === 0)) {
+                    loaded.crystalResonance.harmonicEnergy = legacyVal;
+                }
+                delete loaded.harmonicEnergy;
             }
             if (loaded.crystalMass) {
-                if (loaded.goethiteMass === undefined) loaded.goethiteMass = Number(loaded.crystalMass.goethite || 0);
-                if (loaded.hematiteMass === undefined) loaded.hematiteMass = Number(loaded.crystalMass.hematite || 0);
-                if (loaded.magnetiteMass === undefined) loaded.magnetiteMass = Number(loaded.crystalMass.magnetite || 0);
-                if (loaded.akaganeite === undefined) loaded.akaganeite = Number(loaded.crystalMass.akaganeite || 0);
+                const aliasMap = [
+                    ['goethiteMass', 'goethite'],
+                    ['hematiteMass', 'hematite'],
+                    ['magnetiteMass', 'magnetite'],
+                    ['akaganeite', 'akaganeite']
+                ];
+                aliasMap.forEach(([legacyKey, canonicalKey]) => {
+                    if (loaded[legacyKey] !== undefined) {
+                        const legacyVal = Number(loaded[legacyKey]);
+                        if (Number.isFinite(legacyVal) && legacyVal > 0 && (!loaded.crystalMass[canonicalKey] || loaded.crystalMass[canonicalKey] === 0)) {
+                            loaded.crystalMass[canonicalKey] = legacyVal;
+                        }
+                        delete loaded[legacyKey];
+                    }
+                });
+            } else {
+                delete loaded.goethiteMass;
+                delete loaded.hematiteMass;
+                delete loaded.magnetiteMass;
+                delete loaded.akaganeite;
             }
 
             // v0.1.7 Phase 1: Onboarding & Communication System (Major Update & Changelog)

@@ -62,6 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
             state.prestigeRealTime += dt; state.prestigeGameTime += gdt;
             state.infinityRealTime += dt; state.infinityGameTime += gdt;
             state.eternityRealTime += dt; state.eternityGameTime += gdt;
+            state.crystallizationRealTime = (state.crystallizationRealTime || 0) + dt;
+            state.crystallizationGameTime = (state.crystallizationGameTime || 0) + gdt;
         }
 
         // 高速処理中かどうかの判定に基づいた基準時間の算出
@@ -214,9 +216,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (el) el.textContent = text;
         }
         state.newsSeen++;
+        state.newsDisplayCount = (state.newsDisplayCount || 0) + 1;
     };
     if (window.uiManager && typeof uiManager.setCurrentNews === 'function' && window.GAME_DATA && Array.isArray(GAME_DATA.news) && GAME_DATA.news.length > 0) {
         uiManager.setCurrentNews(0, GAME_DATA.news[0]);
+        state.newsDisplayCount = (state.newsDisplayCount || 0) + 1;
     }
     setInterval(updateNews, 30000);
 

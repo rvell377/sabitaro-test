@@ -271,7 +271,7 @@
             }
             state.hasOfflineTime = true; state.offlineSeconds = seconds; state.offlinePointsLog = state.pointsLog; 
             const totalAdd = seconds, effectiveAdd = simSeconds * efficiency;
-            state.totalRealTime += totalAdd; state.totalGameTime += effectiveAdd; state.prestigeRealTime += totalAdd; state.prestigeGameTime += effectiveAdd; state.infinityRealTime += totalAdd; state.infinityGameTime += effectiveAdd; state.eternityRealTime += totalAdd; state.eternityGameTime += effectiveAdd;
+            state.totalRealTime += totalAdd; state.totalGameTime += effectiveAdd; state.prestigeRealTime += totalAdd; state.prestigeGameTime += effectiveAdd; state.infinityRealTime += totalAdd; state.infinityGameTime += effectiveAdd; state.eternityRealTime += totalAdd; state.eternityGameTime += effectiveAdd; state.crystallizationRealTime = (state.crystallizationRealTime || 0) + totalAdd; state.crystallizationGameTime = (state.crystallizationGameTime || 0) + effectiveAdd;
         }
     };
 
