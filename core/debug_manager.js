@@ -536,7 +536,7 @@
         {
             id: 'akaganeite',
             key: 'crystalMass.akaganeite',
-            name: 'アカガネアイト',
+            name: 'アカガネイト',
             tier: 3,
             tierName: '結晶化保存',
             badgeClass: 'tier-crystallization',
@@ -1265,12 +1265,12 @@
                         const u = GAME_DATA.infinityUpgrades[j];
                         if (state.infinityUpgrades.includes(u.id)) continue;
                         const cost = (window.Calc && typeof Calc.getUpgradeCostLog === 'function')
-                            ? Calc.getUpgradeCostLog(u, 'inf_upg')
+                            ? Calc.getUpgradeCostLog(u, 'inf')
                             : new Decimal(Math.log10(u.cost || 1));
                         // inf_unspent 所持時は所持IPを0にして生産が崩壊しないよう、コストの2倍以上のIPがあるときのみ自動購入
                         const safetyMargin = state.infinityUpgrades.includes('inf_unspent') ? Math.log10(2) : 0;
                         if (typeof decGte === 'function' ? decGte(state.infinityPointsLog, Decimal.add(cost, safetyMargin)) : Decimal.gte(state.infinityPointsLog, Decimal.add(cost, safetyMargin))) {
-                            Shop.buyUpgrade(u, 'inf_upg', 'infinityPointsLog');
+                            Shop.buyUpgrade(u, 'inf', 'infinityPointsLog');
                         }
                     }
                 }
@@ -1300,22 +1300,25 @@
                 if (!autoBuyUpgrades || !window.GAME_DATA || !Array.isArray(GAME_DATA.infinityUpgrades)) return Infinity;
                 let minCost = Infinity;
                 const curIp = (state.infinityPointsLog instanceof Decimal) ? state.infinityPointsLog.toNumber() : Number(state.infinityPointsLog);
+                const safetyMargin = state.infinityUpgrades.includes('inf_unspent') ? Math.log10(2) : 0;
                 for (let j = 0; j < GAME_DATA.infinityUpgrades.length; j++) {
                     const u = GAME_DATA.infinityUpgrades[j];
                     if (state.infinityUpgrades.includes(u.id)) continue;
                     const c = (window.Calc && typeof Calc.getUpgradeCostLog === 'function')
-                        ? Calc.getUpgradeCostLog(u, 'inf_upg').toNumber()
-                        : Math.log10(u.cost || 1);
-                    if (Number.isFinite(c) && c > curIp && c < minCost) minCost = c;
+                        ? Calc.getUpgradeCostLog(u, 'inf').toNumber() + safetyMargin
+                        : Math.log10(u.cost || 1) + safetyMargin;
+                    if (Number.isFinite(c) && c > curIp + 1e-6 && c < minCost) minCost = c;
                 }
                 return minCost;
             };
 
             const prevOfflineFlag = !!state.isProcessingOfflineTime;
+            const origDateNow = Date.now;
             if (window.Auto && Auto.autobuyerLastRuns) {
                 Auto.autobuyerLastRuns = {};
             }
             try {
+                Date.now = () => virtualNow;
                 state.isProcessingOfflineTime = true;
                 let remainingSec = totalSeconds;
                 let macroGuard = 0;
@@ -1324,7 +1327,7 @@
                 // 1) 細粒度プローブ (0.5s刻み) で実サイクル時間とIP/s効率を実測
                 // 2) IPが+0.20 log10伸びるまで、または次の無限強化購入点までをバッチ外挿
                 // 3) 最後の15秒は細粒度実走してクランチ直後(e15等)で途切れないよう平衡点へ着地
-                while (remainingSec > 20 && macroGuard < 300) {
+                while (remainingSec > 20 && macroGuard < 800) {
                     macroGuard++;
 
                     const probeBudget = Math.min(30, remainingSec - 20);
@@ -1430,13 +1433,13 @@
                     remainingSec -= dt;
                 }
 
-                // オートクランチ・自動転生直後の底値で終わらないよう、一時停止して平衡点まで立ち上げ (最大30秒分)
+                // オートクランチ・自動転生直後の底値で終わらないよう、前半15秒は転生許可でPP回復、後半15秒は転生停止で平衡Rustへ着地
                 if (state.autobuyers && state.isInfinityBroken) {
                     const prevCrunchAuto = state.autobuyers.crunch;
                     const prevPrestigeAuto = state.autobuyers.prestige;
                     state.autobuyers.crunch = false;
-                    state.autobuyers.prestige = false;
                     for (let s = 0; s < 60; s++) {
+                        if (s === 30) state.autobuyers.prestige = false;
                         virtualNow += 500;
                         if (window.gameLogic && typeof gameLogic.produce === 'function') gameLogic.produce(0.5);
                         if (window.gameLogic && typeof gameLogic.runAutobuyers === 'function') gameLogic.runAutobuyers('max', virtualNow);
@@ -1446,6 +1449,7 @@
                     state.autobuyers.prestige = prevPrestigeAuto;
                 }
             } finally {
+                Date.now = origDateNow;
                 state.isProcessingOfflineTime = prevOfflineFlag;
             }
 
@@ -1558,7 +1562,7 @@
                     ui.showToast({
                         name: 'シナリオ推奨オート適用',
                         icon: '🎯',
-                        desc: 'D1〜D8・Tick・自動供犠(x2)・自動転生(前回比x2)・自動クランチ(ピーク80%/5秒)を有効化しました。'
+                        desc: 'D1〜D8・Tick・自動供犠(x2)・自動転生(前回比x1e5)・自動クランチ(ピーク80%/5秒)を有効化しました。'
                     });
                 }
             }

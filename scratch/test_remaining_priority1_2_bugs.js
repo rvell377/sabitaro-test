@@ -162,10 +162,11 @@ console.log("\n--- Section 1: Issue 4 (結晶格子ツリー load & migration) -
 
 console.log("\n--- Section 2: Issue 8 (自動化スロット稼働数 上限超過表示) ---");
 
-// Test 2.1: CM8 unlock sets d1..d8, not dim1..dim8
+// Test 2.1: CM8 unlock does not use ghost key dim1..dim8
 {
     assert(!crystLogicCode.includes("state.autobuyers[`dim${i}`]"), "crystLogicCode does NOT use ghost key dim${i}");
-    assert(crystLogicCode.includes("state.autobuyers[`d${i}`]"), "crystLogicCode uses standard key d${i}");
+    const autoLogicCode = fs.readFileSync(path.join(rootDir, 'logic/autobuyer_logic.js'), 'utf8');
+    assert(autoLogicCode.includes("`d${i + 1}`") || autoLogicCode.includes("`d${i}`") || autoLogicCode.includes("'d' +"), "autobuyer_logic.js uses standard key d1..d8");
 }
 
 // Test 2.2: Migration cleans up ghost keys dim1..dim8
@@ -204,15 +205,24 @@ console.log("\n--- Section 2: Issue 8 (自動化スロット稼働数 上限超�
         randomKey: true,
         tick: true
     };
-    // Valid keys are: d1..d8, tick, crunch, prestige, sacrifice (Total 12)
-    // Only d1, d2, d3, d4, tick are valid active -> 5 active
+    // Unlock d1..d4 and tick via IC1, IC3, IC4, IC9 so active count reflects unlocked valid keys only
+    window.gameLogic = {
+        isPostBC: () => true,
+        getChallengeReward: () => null
+    };
+    state.challengeLevels = { 1: 1, 3: 1, 4: 1, 9: 1 };
     const activeCount = uiManager.getActiveAutobuyerCount();
-    assert(activeCount === 5, `getActiveAutobuyerCount strictly returned 5 (got ${activeCount})`);
+    assert(activeCount === 5, `getActiveAutobuyerCount strictly returned 5 for unlocked valid keys (got ${activeCount})`);
 
-    // In debugMode: unlockedCount should be 12
+    // debugMode must NOT alter gameplay unlockedCount (no debugMode gameplay side-effects)
     state.debugMode = true;
+    state.totalPrestigeCount = 0;
+    state.eternalUpgrades = [];
+    state.infinityMilestones = [];
+    state.challengeLevels = {};
+    window.gameLogic.isPostBC = () => false;
     const unlockedCountDebug = uiManager.getUnlockedAutobuyerCount();
-    assert(unlockedCountDebug === 12, `getUnlockedAutobuyerCount in debug mode returns 12 (got ${unlockedCountDebug})`);
+    assert(unlockedCountDebug === 0, `getUnlockedAutobuyerCount in debug mode has no gameplay side-effect (got ${unlockedCountDebug})`);
 
     // In non-debugMode:
     state.debugMode = false;

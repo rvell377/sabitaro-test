@@ -829,7 +829,7 @@
             
             const latticeBtn = document.getElementById('cryst-subtab-btn-lattice');
             const trialsBtn = document.getElementById('cryst-subtab-btn-trials');
-            const isCrystUnlocked = (state.crystallizationCount || 0) > 0 || pointsLogNum >= 924.75;
+            const isCrystUnlocked = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
             if (latticeBtn) {
                 latticeBtn.classList.toggle('locked', !isCrystUnlocked);
             }
@@ -966,7 +966,20 @@
                 });
             }
             if (currentTab === 'eternal-tab') {
-                GAME_DATA.eternityUpgrades.forEach(u => { const b = document.getElementById(`et-buy-${u.id}`); if (b) { const bought = state.eternalUpgrades.includes(u.id); const costLog = gameLogic.getUpgradeCostLog(u, 'et'); b.disabled = bought || decLt(state.eternityPointsLog, costLog); b.textContent = bought ? '済' : `購入: ${formatLog(costLog, notation)} EP`; } });
+                GAME_DATA.eternityUpgrades.forEach(u => {
+                    const b = document.getElementById(`et-buy-${u.id}`);
+                    if (b) {
+                        if (u.comingSoon) {
+                            b.disabled = true;
+                            b.textContent = 'v0.2.0 実装予定';
+                            return;
+                        }
+                        const bought = state.eternalUpgrades.includes(u.id);
+                        const costLog = gameLogic.getUpgradeCostLog(u, 'et');
+                        b.disabled = bought || decLt(state.eternityPointsLog, costLog);
+                        b.textContent = bought ? '済' : `購入: ${formatLog(costLog, notation)} EP`;
+                    }
+                });
             }
         },
 

@@ -6,7 +6,7 @@
     <title>超次元・錆び落とし職人・錆太郎 v0.1.7</title>
     <link rel="icon" href="data:image/x-icon;base64,=">
     <link rel="shortcut icon" href="data:image/x-icon;base64,=">
-    <link rel="stylesheet" href="style.css?v=20261228f">
+    <link rel="stylesheet" href="style.css?v=20261228g">
 </head>
 <body>
     <div id="crunch-overlay"></div>
@@ -430,9 +430,9 @@
                                 <button id="btn-trigger-surge" class="btn-crystal-surge" disabled style="flex: 1; min-height: 44px;">
                                     <span id="btn-surge-label">⚡ 結晶サージ (過飽和度 100% で発動可能)</span>
                                 </button>
-                                <div class="cryst-tooltip-help" title="【過飽和パルス ＆ 結晶サージ】&#10;・粗結晶は培養液に毎秒少しずつ溶解し、溶解質が蓄積します。&#10;・飽和閾値（10.0g = 100%）を超えると過飽和状態となり、「結晶サージ」を発動可能になります。&#10;・サージを発動すると蓄積した溶解質が一瞬で全結晶（針鉄・赤鉄・磁鉄）へ急成長し、過飽和度に応じた強力な成長倍率ボーナスと「結晶研磨粉」を獲得できます！&#10;・過飽和度が150%に達すると、放置時も自発核発生によって30%の溶解質が自動析出します。">
+                                <button type="button" id="btn-reactor-help-modal" class="cryst-tooltip-help" title="クリックで培養リアクターの解説を開く">
                                     ℹ️ リアクター解説
-                                </div>
+                                </button>
                             </div>
                         </div>
 
@@ -1202,8 +1202,8 @@
                         成長した結晶質量（g）を消費して伝説の彫刻を制作します。クラフトした彫刻は<b>結晶化リセット後も永続保持</b>されます。</p>
                         <p style="margin-bottom: 8px;"><b>2. 展示スロット（Pedestal）への配置:</b><br>
                         彫刻は「展示スロット」にセットすることで初めてその絶大なパッシブ効果（クリック爆増・自動購入加速・IPブースト等）を発動します。</p>
-                        <p style="margin-bottom: 8px;"><b>3. 研磨度（Polishing）による無限スケール:</b><br>
-                        彫刻を手動クリックや結晶研磨粉末で磨き上げることで、効果倍率が何倍にも跳ね上がります（初結晶化後はクリックブレーキが完全撤廃！）。</p>
+                        <p style="margin-bottom: 8px;"><b>3. 研磨度（Polishing）による効果強化:</b><br>
+                        展示中の時間経過・手動研磨・結晶研磨粉末で彫刻を磨き上げると効果倍率が大きく上昇します（通常最大Lv.10、「錆のモニュメント」展示で最大Lv.25）。また、初結晶化後は大気圏ドラッグが撤廃され、結晶化の試練 (CT1〜4) の制覇に応じてクリックブレーキも段階的に緩和されます。</p>
                         <p style="margin-bottom: 4px;"><b>4. 相乗シナジー (Set Resonance):</b><br>
                         「冶金学の三位一体」など、特定の彫刻を組み合わせて同時展示すると特別な共鳴セット効果が覚醒します！</p>
                     </div>
@@ -1221,10 +1221,10 @@
                         <p style="margin-bottom: 8px;"><b>2. 結晶化の試練 (Trials):</b><br>
                         絶対零度や強酸環境など、過酷な制約下で目標錆を目指す試練。制覇すると結晶の「最大許容量（Cap）」が恒久的に拡大されます。</p>
                         <p style="margin-bottom: 4px;"><b>3. 結晶化マイルストーン (CM 1〜10):</b><br>
-                        結晶化回数 または 結晶総質量の蓄積によって自動解除！<br>
-                        ・<b>CM1〜3</b>: 転生PP毎秒自動獲得、オートバイヤー0ms即時化<br>
-                        ・<b>CM4〜5</b>: リセット時の全アップグレード保持、通常無限挑戦(IC 1〜8)自動クリア<br>
-                        ・<b>CM6〜10</b>: 展示枠最大4枠解放、最適環境への自動調圧ボタン、基礎成長速度2.0倍！</p>
+                        結晶化回数・結晶総質量（一部は試練クリア併用）によって自動解除！<br>
+                        ・<b>CM1〜4</b>: 転生PP 10%/秒自動獲得、通常アップグレード100%保持、オートバイヤー間隔短縮〜0ms即時化<br>
+                        ・<b>CM5〜8</b>: 無限アップグレード100%保持、通常無限挑戦 (IC Lv.1〜8) 自動突破（要CT1/CT2）、展示枠最大3枠へ拡張<br>
+                        ・<b>CM9〜10</b>: 最適環境への自動調圧機能、展示枠最大4枠全解放＆全相の基礎成長速度2.0倍（要CT3）！</p>
                     </div>
                 </div>
             </div>
@@ -1301,27 +1301,129 @@
         </div>
     </div>
 
+    <!-- Reactor Guide Help Modal -->
+    <div id="reactor-help-modal" class="modal" style="display: none; z-index: 10025;">
+        <div class="modal-content glass-panel reactor-help-modal-content" style="max-width: 680px; width: 94%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(162, 107, 253, 0.35); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; color: #c084fc; display: flex; align-items: center; gap: 8px;">
+                    <span>🧪 培養リアクター完全解説 (Reactor Guide)</span>
+                </h3>
+                <button type="button" id="close-reactor-help-modal-btn" class="close-btn" style="background: transparent; border: none; font-size: 1.6rem; cursor: pointer; color: #aaa; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center;" title="閉じる" aria-label="閉じる">&times;</button>
+            </div>
+            <div class="modal-body reactor-help-modal-body" style="display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 10px 14px 4px; font-size: 0.88rem; line-height: 1.6; color: #e8eef5;">
+                <section class="reactor-help-section">
+                    <h4>1. 過飽和パルス ＆ 結晶サージ・自発核発生 (100% / 150%)</h4>
+                    <ul>
+                        <li>粗結晶は培養液へ少しずつ溶解し、過飽和度 (σ) が上昇します（飽和閾値 10.0g = <b>100%</b>）。</li>
+                        <li><b>100% 以上</b>で「⚡ 結晶サージ」が発動可能になり、蓄積した溶解質を一気に全結晶相へ急成長させつつ、彫刻強化に使う<b>「結晶研磨粉」</b>を獲得できます。</li>
+                        <li><b>150%</b> に達すると放置時でも<b>自発核発生</b>が起こり、溶解質の 30% が自動析出して無駄なく成長を続けます。</li>
+                    </ul>
+                </section>
+
+                <section class="reactor-help-section">
+                    <h4>2. 水熱臨界内圧計 ＆ 排気制御・自動安全排気 (100℃超過 / 85〜98% / 吹鳴)</h4>
+                    <ul>
+                        <li>温度が <b>100℃ を超える</b>と水熱内圧が上昇します。内圧 <b>85%〜98%（超臨界領域）</b>を維持すると結晶化速度が <b>x5〜x10</b> に大幅加速します。</li>
+                        <li>内圧が <b>100%（吹鳴限界）</b>に達すると安全弁が吹鳴し、一定時間の成長停止ペナルティが発生します。</li>
+                        <li>手動の<b>排気バルブ</b>で圧力を逃がすと一時的な蒸気ブーストを得られ、<b>自動安全排気</b>をONにすると吹鳴寸前で自動的に圧力を制御します。</li>
+                    </ul>
+                </section>
+
+                <section class="reactor-help-section">
+                    <h4>3. 複数結晶の並行育成（相別上限比率・部分還元・熱トポタキシ ON/OFF）</h4>
+                    <ul>
+                        <li>各結晶相は総上限 (Cap) に対する<b>相別上限比率</b>に応じて成長枠を分け合うため、1相に偏らず複数相を並行育成できます。</li>
+                        <li><b>部分還元</b>・<b>熱トポタキシ (ON/OFF)</b> を使うと、既存結晶を別相へ転移させたり、熱蒸気による時間加速効果を狙うことができます。必要な相を育てたい場合はトポタキシのON/OFFを切り替えましょう。</li>
+                    </ul>
+                </section>
+
+                <section class="reactor-help-section">
+                    <h4>4. オストワルド熟成 (60〜80℃) ＆ 種結晶岩盤刻印</h4>
+                    <ul>
+                        <li><b>オストワルド熟成</b>をONにして温度を <b>60〜80℃</b> に保つと、不純物（アカガネイト）を徐々に分解し、その50%を現在最も適合度の高い良質結晶相へ再結晶化します。</li>
+                        <li><b>種結晶岩盤刻印</b>を行うと現在の結晶の一部がリアクター底部に恒久刻印され、結晶化リセット後も消えない永続成長倍率ボーナスを獲得できます。</li>
+                    </ul>
+                </section>
+
+                <section class="reactor-help-section">
+                    <h4>5. 各結晶相の最適環境目安表</h4>
+                    <div class="reactor-help-table-wrap">
+                        <table class="reactor-help-table">
+                            <thead>
+                                <tr>
+                                    <th>結晶相</th>
+                                    <th>温度</th>
+                                    <th>湿度</th>
+                                    <th>pH</th>
+                                    <th>曝気 (O₂ / N₂)</th>
+                                    <th>特徴・主な役割</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>🟡 <b>針鉄鉱</b><br><small>Goethite</small></td>
+                                    <td>約 30℃</td>
+                                    <td>約 92.5%</td>
+                                    <td>約 6.0</td>
+                                    <td>好気 (+40〜+100)</td>
+                                    <td>温暖湿潤・弱酸性。基礎生産と針相共鳴の主柱</td>
+                                </tr>
+                                <tr>
+                                    <td>🔴 <b>赤鉄鉱</b><br><small>Hematite</small></td>
+                                    <td>約 125℃</td>
+                                    <td>約 5%</td>
+                                    <td>約 4.0</td>
+                                    <td>微酸化 (-20〜+40)</td>
+                                    <td>高温乾燥・酸性。IP/EP倍率強化と超臨界育成向け</td>
+                                </tr>
+                                <tr>
+                                    <td>🔵 <b>磁鉄鉱</b><br><small>Magnetite</small></td>
+                                    <td>約 70℃</td>
+                                    <td>約 95%</td>
+                                    <td>約 10.5</td>
+                                    <td>脱気 (-40〜-80)</td>
+                                    <td>中温高湿・アルカリ。自動化と八相共鳴の要</td>
+                                </tr>
+                                <tr>
+                                    <td>🟢 <b>アカガネイト</b><br><small>Akaganeite</small></td>
+                                    <td>約 30℃</td>
+                                    <td>約 90%</td>
+                                    <td>3.0 以下</td>
+                                    <td>強酸化 (+側で増)<br>N₂脱気(-50以下)で抑制</td>
+                                    <td>強酸性・好気で発生する不純物。通常は成長阻害だが特定彫刻で活用可能</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 12px; display: flex; justify-content: flex-end;">
+                <button type="button" id="close-reactor-help-footer-btn" class="shop-btn" style="min-width: 100px; min-height: 44px; background: rgba(162, 107, 253, 0.2); border-color: #a26bfd; color: #e8eef5;">閉じる</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-    <script src="break_eternity.js?v=20261228f"></script>
-    <script src="data/database.js?v=20261228f"></script>
-    <script src="core/math_utils.js?v=20261228f"></script>
-    <script src="core/security_utils.js?v=20261228f"></script>
-    <script src="core/state_migrations.js?v=20261228f"></script>
-    <script src="core/state_manager.js?v=20261228f"></script>
-    <script src="core/report_manager.js?v=20261228f"></script>
-    <script src="core/debug_manager.js?v=20261228f"></script>
-    <script src="core/sound_manager.js?v=20261228f"></script>
-    <script src="logic/calc_logic.js?v=20261228f"></script>
-    <script src="logic/game_logic.js?v=20261228f"></script>
-    <script src="logic/crystallization_logic.js?v=20261228f"></script>
-    <script src="logic/challenge_logic.js?v=20261228f"></script>
-    <script src="logic/autobuyer_logic.js?v=20261228f"></script>
-    <script src="ui/ui_formatter.js?v=20261228f"></script>
-    <script src="ui/ui_templates.js?v=20261228f"></script>
-    <script src="ui/ui_mobile.js?v=20261228f"></script>
-    <script src="ui/ui_crystallization.js?v=20261228f"></script>
-    <script src="ui/ui_manager.js?v=20261228f"></script>
-    <script src="main.js?v=20261228f"></script>
+    <script src="break_eternity.js?v=20261228g"></script>
+    <script src="data/database.js?v=20261228g"></script>
+    <script src="core/math_utils.js?v=20261228g"></script>
+    <script src="core/security_utils.js?v=20261228g"></script>
+    <script src="core/state_migrations.js?v=20261228g"></script>
+    <script src="core/state_manager.js?v=20261228g"></script>
+    <script src="core/report_manager.js?v=20261228g"></script>
+    <script src="core/debug_manager.js?v=20261228g"></script>
+    <script src="core/sound_manager.js?v=20261228g"></script>
+    <script src="logic/calc_logic.js?v=20261228g"></script>
+    <script src="logic/game_logic.js?v=20261228g"></script>
+    <script src="logic/crystallization_logic.js?v=20261228g"></script>
+    <script src="logic/challenge_logic.js?v=20261228g"></script>
+    <script src="logic/autobuyer_logic.js?v=20261228g"></script>
+    <script src="ui/ui_formatter.js?v=20261228g"></script>
+    <script src="ui/ui_templates.js?v=20261228g"></script>
+    <script src="ui/ui_mobile.js?v=20261228g"></script>
+    <script src="ui/ui_crystallization.js?v=20261228g"></script>
+    <script src="ui/ui_manager.js?v=20261228g"></script>
+    <script src="main.js?v=20261228g"></script>
     <!-- Debug Floating Window -->
     <div id="debug-floating-window" class="dev-only hidden">
         <div class="debug-header" id="debug-drag-handle">

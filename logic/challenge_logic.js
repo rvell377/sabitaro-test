@@ -163,7 +163,9 @@
                 state.infinityPointsLog = state.achievements.includes('ach_103') ? new Decimal(5) : new Decimal(-Infinity); state.infinityCount = 0; state.isInfinityBroken = false;
                 state.prestigeRealTime = 0; state.prestigeGameTime = 0; state.infinityRealTime = 0; state.infinityGameTime = 0; state.eternityRealTime = 0; state.eternityGameTime = 0;
                 state.dimensions.forEach((d, i) => { d.countLog = new Decimal(-Infinity); d.bought = 0; d.costLog = new Decimal(Math.log10(DIMENSION_BASE_COSTS[i])); });
-                state.tickCostLog = new Decimal(3); state.upgrades = [];
+                state.tickCostLog = new Decimal(3);
+                const hasCM3Et = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_3');
+                if (!hasCM3Et) state.upgrades = [];
                 if (state.autobuyers && state.autobuyers.crunchSettings) {
                     state.autobuyers.crunchSettings.peakEffLog = new Decimal(-Infinity);
                 }

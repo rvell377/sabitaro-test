@@ -167,7 +167,15 @@
         crystallizationCount: 0,
         rawCrystallon: 0,
         crystalMass: { goethite: 0, hematite: 0, magnetite: 0, akaganeite: 0 },
-        reactorSettings: { temperature: 20, humidity: 50, ph: 7.0, aeration: 0 },
+        reactorSettings: {
+            temperature: 20,
+            humidity: 50,
+            ph: 7.0,
+            aeration: 0,
+            topotaxyEnabled: false,
+            autoSafeVent: false,
+            phaseCapRatios: { goethite: 100, hematite: 100, magnetite: 100 }
+        },
         // --- v0.1.6.02 Crystallization Gallery ---
         unlockedSculptures: [],
         exhibitionSlots: [null],
@@ -465,13 +473,13 @@
 
                 // マイグレーションとデフォルト値の保証
                 stateMigrations.migrate(loaded, initialState);
-                loaded.version = CURRENT_VERSION; // 常に最新バージョンに更新
 
-                // 論理整合性チェック
+                // 論理整合性チェック (バージョン上書き前に実施)
                 if (!validateSaveState(loaded)) {
                     alert("❌ エラー: セーブデータの論理整合性チェックに失敗しました。不正な値が含まれているためロードを中止します。");
                     return false;
                 }
+                loaded.version = CURRENT_VERSION; // 常に最新バージョンに更新
 
                 // オフライン時間の計算
                 const now = Date.now();
@@ -613,13 +621,13 @@
 
                 // マイグレーションとデフォルト値の保証
                 stateMigrations.migrate(loaded, initialState);
-                loaded.version = CURRENT_VERSION; // 常に最新バージョンに更新
 
-                // 論理バリデーション
+                // 論理バリデーション (バージョン上書き前に実施)
                 if (!validateSaveState(loaded)) {
                     alert("❌ エラー: セーブデータの論理整合性チェックに失敗しました。不正な値が含まれているためロードを中止します。");
                     return false;
                 }
+                loaded.version = CURRENT_VERSION; // 常に最新バージョンに更新
                 Object.assign(window.state, loaded);
                 window.state.debugMode = false;
                 window.state.debugWindowVisible = false;

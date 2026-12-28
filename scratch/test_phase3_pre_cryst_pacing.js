@@ -271,16 +271,24 @@ console.log('\n--- [Group 3] Full BI (1e6 IP) -> First Crystallization Time Simu
     assert(fastHours >= 120 && fastHours <= 336, `Simulated BI -> First Crystallization (with ach_84 0.3x passive IP) within [120h, 336h] (got ${fastHours.toFixed(2)}h = ${(fastHours / 24).toFixed(2)} days)`);
 }
 
-// --- Group 4: Post-Crystallization Invariance (crystCount >= 1) ---
-console.log('\n--- [Group 4] Post-Crystallization Invariance (crystCount >= 1) ---');
+// --- Group 4: Post-Crystallization Invariance & Progressive Softcap Release ---
+console.log('\n--- [Group 4] Post-Crystallization Invariance & Progressive Softcap Release ---');
 {
+    // Progressive relaxation: crystCount === 1 is strictly looser than crystCount === 0
+    initPostBIState(15.0, { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5 }, 0);
+    const rateC0 = Calc.applyPreCrystRustRateSoftcap(1500);
     initPostBIState(15.0, { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5 }, 1);
+    const rateC1 = Calc.applyPreCrystRustRateSoftcap(1500);
+    assert(rateC1 > rateC0, `Post-Crystallization (cryst=1) softcap is looser than cryst=0 (${rateC1.toFixed(1)} > ${rateC0.toFixed(1)})`);
+
+    // Full release at crystCount >= 20
+    initPostBIState(15.0, { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5 }, 20);
     state.pointsLog = new Decimal(925);
 
     const bPost = Calc.getBrakeFactorB(state.pointsLog).toNumber();
     assert(Math.abs(bPost - (1.0 - (925 - 308.25) * 0.000036)) < 1e-6, `Post-Crystallization getBrakeFactorB(925) unchanged (got ${bPost.toFixed(6)})`);
-    assert(Calc.applyPreCrystRustRateSoftcap(1500) === 1500, 'Post-Crystallization applyPreCrystRustRateSoftcap(1500) is a no-op (returns 1500)');
-    assert(Calc.applyPreCrystRustRateSoftcap(50000) === 50000, 'Post-Crystallization applyPreCrystRustRateSoftcap(50000) is a no-op (returns 50000)');
+    assert(Calc.applyPreCrystRustRateSoftcap(1500) === 1500, 'Post-Crystallization (cryst>=20) applyPreCrystRustRateSoftcap(1500) is a no-op (returns 1500)');
+    assert(Calc.applyPreCrystRustRateSoftcap(50000) === 50000, 'Post-Crystallization (cryst>=20) applyPreCrystRustRateSoftcap(50000) is a no-op (returns 50000)');
 
     // Verify getInfGainLog at crystCount >= 1 uses original log-power scaling, not pre-cryst linear scaling
     const postGain = Calc.getInfGainLog().toNumber();

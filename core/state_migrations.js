@@ -161,12 +161,34 @@
             }
 
             if (!loaded.reactorSettings) {
-                loaded.reactorSettings = JSON.parse(JSON.stringify(initialState.reactorSettings || { temperature: 20, humidity: 50, ph: 7.0, aeration: 0 }));
+                loaded.reactorSettings = JSON.parse(JSON.stringify(initialState.reactorSettings || {
+                    temperature: 20,
+                    humidity: 50,
+                    ph: 7.0,
+                    aeration: 0,
+                    topotaxyEnabled: false,
+                    autoSafeVent: false,
+                    phaseCapRatios: { goethite: 100, hematite: 100, magnetite: 100 }
+                }));
             } else {
                 if (loaded.reactorSettings.temperature === undefined) loaded.reactorSettings.temperature = 20;
                 if (loaded.reactorSettings.humidity === undefined) loaded.reactorSettings.humidity = 50;
                 if (loaded.reactorSettings.ph === undefined) loaded.reactorSettings.ph = 7.0;
                 if (loaded.reactorSettings.aeration === undefined) loaded.reactorSettings.aeration = 0;
+                if (typeof loaded.reactorSettings.topotaxyEnabled !== 'boolean') loaded.reactorSettings.topotaxyEnabled = false;
+                if (typeof loaded.reactorSettings.autoSafeVent !== 'boolean') loaded.reactorSettings.autoSafeVent = false;
+                if (!loaded.reactorSettings.phaseCapRatios || typeof loaded.reactorSettings.phaseCapRatios !== 'object' || Array.isArray(loaded.reactorSettings.phaseCapRatios)) {
+                    loaded.reactorSettings.phaseCapRatios = { goethite: 100, hematite: 100, magnetite: 100 };
+                } else {
+                    ['goethite', 'hematite', 'magnetite'].forEach(phase => {
+                        const val = loaded.reactorSettings.phaseCapRatios[phase];
+                        if (typeof val !== 'number' || !Number.isFinite(val)) {
+                            loaded.reactorSettings.phaseCapRatios[phase] = 100;
+                        } else {
+                            loaded.reactorSettings.phaseCapRatios[phase] = Math.min(100, Math.max(0, val));
+                        }
+                    });
+                }
             }
 
             // v0.1.6.02 Crystallization Gallery state migration

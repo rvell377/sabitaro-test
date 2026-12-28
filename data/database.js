@@ -119,7 +119,7 @@ window.GAME_DATA = {
         { id: 'ach_boost', name: '実績の重圧', desc: '実績ボーナスを2%に強化', cost: 1e12, type: 'special' },
         { id: 'dim_mult_up', name: '次元の深化', desc: '10個購入毎の倍率を1.8倍に', cost: 1e15, type: 'special' },
         { id: 'rust_chain', name: '錆の連鎖', desc: '下位次元数で上位をボーナス', cost: 1e15, type: 'synergy' },
-        { id: 'speed_polish', name: '高速研磨', desc: '累計クリック数で生産アップ', cost: 1e18, type: 'click_total' },
+        { id: 'speed_polish', name: '高速研磨', desc: '累計クリック数でクリック力アップ', cost: 1e18, type: 'click_total' },
         { id: 'mem_echo', name: '記憶の残滓', desc: '累計記憶数で全次元強化', cost: 1e21, type: 'prestige_total' },
         { id: 'eff_invest', name: '効率的投資', desc: 'コスト増加率を10%軽減', cost: 1e40, type: 'cost_reduction' },
         { id: 'rust_grav', name: '錆の重力', desc: '錆の桁数でT1強化', cost: 1e25, type: 'dynamic' },
@@ -226,18 +226,18 @@ window.GAME_DATA = {
     ],
     // 永久アップグレード: 永錆を消費
     eternityUpgrades: [
-        { id: 'et_mult1', name: '永久の加速', desc: '全次元 10^10 倍', cost: 1, type: 'global' },
+        { id: 'et_mult1', name: '永久の加速', desc: '全次元 10^10 倍', cost: 1, type: 'global', comingSoon: true },
         { id: 'et_auto_inf', name: '無限の自動化', desc: 'クランチを自動化', cost: 10, type: 'special' },
         { id: 'et_keep_inf', name: '無限の残響', desc: '永久後も無限強化を維持', cost: 50, type: 'special' },
         { id: 'et_auto_p', name: '永遠の自動研磨', desc: 'クリック力を生産に加算', cost: 1e2, type: 'special' },
         { id: 'rust_cau', name: '錆びた因果律', desc: 'IPで通常強化コスト激減', cost: 1e3, type: 'special' },
-        { id: 'dim_ext', name: '次元の拡張', desc: '全生産量 10^100 倍', cost: 1e5, type: 'global' },
+        { id: 'dim_ext', name: '次元の拡張', desc: '全生産量 10^100 倍', cost: 1e5, type: 'global', comingSoon: true },
         { id: 'ach_sq', name: '実績の二乗', desc: '実績ボーナスを二乗', cost: 1e7, type: 'special' },
         { id: 'time_dil', name: '時間膨張', desc: 'ゲーム速度 1.2倍', cost: 1e10, type: 'special' },
-        { id: 'sac_god', name: '供犠の神', desc: '供犠がリセットなしに', cost: 1e15, type: 'special' },
+        { id: 'sac_god', name: '供犠の神', desc: '供犠がリセットなしに', cost: 1e15, type: 'special', comingSoon: true },
         { id: 'inf_echo_2', name: '無限の残響(改)', desc: '全自動機を永続化', cost: 1e20, type: 'special' },
-        { id: 'et_bulk', name: 'エターナルバルク', desc: '最大購入数を拡張', cost: 1e30, type: 'special' },
-        { id: 'et_cat', name: '永錆の触媒', desc: '永錆でIP獲得を爆増', cost: 1e50, type: 'dynamic' },
+        { id: 'et_bulk', name: 'エターナルバルク', desc: '最大購入数を拡張', cost: 1e30, type: 'special', comingSoon: true },
+        { id: 'et_cat', name: '永錆の触媒', desc: '永錆でIP獲得を爆増', cost: 1e50, type: 'dynamic', comingSoon: true },
         { id: 'sabi_satori', name: '錆太郎の悟り', desc: '全生産を1.01乗', cost: 1e100, type: 'special' }
     ],
     // 実績 (Achievements)
@@ -280,15 +280,15 @@ window.GAME_DATA = {
         { id: 'reach_308', icon: '💥', name: '計算機の悲鳴', desc: '1.79e308到達', hint: '計算機の処理限界を超える錆を蓄積する', effect: "∞錆獲得 2倍", check: (s) => Decimal.gte(s.pointsLog, 308.25) , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
         { id: 'break_inf_act', icon: '🔓', name: '限界への挑戦', desc: '限界突破を実行', hint: '無限の壁を突き破り、さらなる高みへ限界突破する', effect: "全次元生産 1.2倍", check: (s) => s.isInfinityBroken , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
         { id: 'reach_e1e5', icon: '🌌', name: 'eの向こう側', desc: '錆を 1.00e100000 (ee5) 以上集める', hint: '想像を絶する超次元の領域へ錆を増殖させる', effect: "全次元生産 1.5倍", check: (s) => Decimal.gte(s.pointsLog, 100000) , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
-        { id: 'all_auto_on', icon: '🤖', name: '無限の自動研磨', desc: '初期自動購入機（通常次元1〜8・Tick）をすべてONにする', hint: '基礎となる自動購入機 and 時間加速装置をすべて稼働させる', effect: "全次元生産 1.2倍", check: (s) => ['d1','d2','d3','d4','d5','d6','d7','d8','tick'].every(k => s.autobuyers[k] === true) , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
+        { id: 'all_auto_on', icon: '🤖', name: '無限の自動研磨', desc: '初期自動購入機（通常次元1〜8・Tick）をすべてONにする', hint: '基礎となる自動購入機と時間加速装置をすべて稼働させる', effect: "全次元生産 1.2倍", check: (s) => ['d1','d2','d3','d4','d5','d6','d7','d8','tick'].every(k => s.autobuyers[k] === true) , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
         { id: 't8_mult_100', icon: '🔔', name: '特異点観測', desc: 'T8倍率 1e100 到達', hint: '最も深い次元の生産倍率を極限まで高める', effect: "T8生産 5倍", check: (s) => s.dimensions[7] && Decimal.gte(Decimal.add(s.dimensions[7].countLog, getDimMultLog(7)), 100) , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
         { id: 'ch_overkill', icon: '💀', name: '不屈の魂', desc: '目標10倍の錆獲得', hint: '挑戦目標を遥かに上回る圧倒的な錆で試練をクリアする', effect: "∞錆獲得 1.5倍", check: (s) => { if(!s.activeChallenge) return false; const ch = window.GAME_DATA.challenges.find(c => c.id === s.activeChallenge); if (!ch) return false; const goalLog = (window.Calc && typeof window.Calc.getChallengeGoalLog === 'function') ? window.Calc.getChallengeGoalLog(ch.id) : ((ch.goalLogs && ch.goalLogs[0]) || 16); return Decimal.gte(s.pointsLog, goalLog + 1); } , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
         { id: 'et_upg_10', icon: '📜', name: '歴史の改変', desc: '永久強化10個所持', hint: '悠久の力を用いた自己強化を数多く揃える', effect: "全次元生産 10倍", check: (s) => s.eternalUpgrades.length >= 10 , visibilityCheck: (s) => s.eternalCount >= 1 },
         { id: 'reach_e1e18', icon: '👁️', name: '神々の黄昏', desc: '錆を ee18 以上集める', hint: '神話の終焉を思わせるほどの無尽蔵な錆を築く', effect: "全次元生産 100倍", check: (s) => Decimal.gte(s.pointsLog, 1e18) , visibilityCheck: (s) => s.eternalCount >= 1 },
-        { id: 'help_all', icon: 'ℹ️', name: '情報の取捨選択', desc: 'ヘルプをすべて閲覧', hint: 'ゲームの取扱説明書（ヘルプ項目）をすべて精読する', effect: "全次元生産 1.1倍", check: (s) => s.helpItemsViewed.length >= Math.min(9, (window.GAME_DATA && window.GAME_DATA.help) ? window.GAME_DATA.help.length : 9) , visibilityCheck: (s) => true },
+        { id: 'help_all', icon: 'ℹ️', name: '情報の取捨選択', desc: 'ヘルプをすべて閲覧', hint: 'ゲームの取扱説明書（ヘルプ項目）をすべて精読する', effect: "全次元生産 1.1倍", check: (s) => s.helpItemsViewed.length >= ((window.GAME_DATA && Array.isArray(window.GAME_DATA.help) && window.GAME_DATA.help.length > 0) ? window.GAME_DATA.help.length : 16) , visibilityCheck: (s) => true },
         { id: 'offline_active', icon: '💤', name: '職人の休息', desc: '離席生産発生', hint: '目を閉じ、休息している間も道具に錆を削らせる', effect: "全次元生産 1.2倍", check: (s) => s.hasOfflineTime , visibilityCheck: (s) => true },
         { id: 'ach_40', icon: '🌟', name: '完璧主義者', desc: '実績40個解除', hint: '数多くの実績を解除し、さらなる高みへ到達する', effect: "全次元生産 2倍", check: (s) => s.achievements.length >= 40 , visibilityCheck: (s) => true },
-        { id: 'inf_500', icon: '🌀', name: '無限の日常', desc: '無限回数500回', hint: '無限のサイクルをさらに深く日常にする', effect: "全次元生産 2倍", check: (s) => s.totalInfinityCount >= 500 },
+        { id: 'inf_500', icon: '🌀', name: '無限の日常', desc: '無限回数500回', hint: '無限のサイクルをさらに深く日常にする', effect: "全次元生産 2倍", check: (s) => s.totalInfinityCount >= 500 , visibilityCheck: (s) => true },
         { id: 'et_50', icon: '🧘', name: '永劫の反復', desc: '永久回数50回', hint: '果てしない時空の旅を何度も反復する', effect: "永錆獲得 1.5倍", check: (s) => s.eternalCount >= 50 , visibilityCheck: (s) => s.eternalCount >= 1 },
         { id: 'reach_e1e100', icon: '🌌', name: '論理の超越', desc: '錆を ee100 以上集める', hint: '論理的な限界を超越した莫大な錆の海を築く', effect: "全次元生産 10倍", check: (s) => Decimal.gte(s.pointsLog, new Decimal("1e100")) , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
         { id: 'tick_1k', icon: '⏳', name: '時の支配者', desc: 'Tick削減1000回', hint: '時空を加速させる技術の研磨を極限まで重ねる', effect: "ゲーム速度 1.1倍", check: (s) => s.tickReductionCount >= 1000 , visibilityCheck: (s) => s.infinityCount >= 1 || Decimal.gte(s.pointsLog, 308.25) },
@@ -455,8 +455,8 @@ window.GAME_DATA = {
             id: 'ach_76',
             icon: '🏦',
             name: '記憶の銀行家',
-            desc: '無限マイルストーン50を保持した状態で、PP消費アップグレードを一切買わずにEternityに到達する',
-            hint: '特定の自動化を維持し、かつ一切の記憶を消費せずに、時間超越に到達する', effect: '無限錆（IP）獲得量 1.3倍',
+            desc: '無限マイルストーン50を保持した状態で、記憶関連4強化（記憶の残滓・記憶の精錬・次元共鳴・錆の超越）を一切買わずにEternityに到達する',
+            hint: '特定の自動化を維持し、かつ記憶関連の4強化を一切購入せずに、時間超越に到達する', effect: '無限錆（IP）獲得量 1.3倍',
             check: (s) => false, // Handled inside applyReset('eternity')
             visibilityCheck: (s) => s.eternalCount >= 1
         },
@@ -1779,7 +1779,7 @@ window.GAME_DATA = {
             ],
             details: {
                 features: [
-                    "第3の転生層「結晶化 (Crystallization)」の正式解禁 (e924.75 錆 / 308 IP / 100 EP)",
+                    "第3の転生層「結晶化 (Crystallization)」の正式解禁 (e924.75 錆到達で解禁)",
                     "4次元パラメータ調律による結晶培養リアクター（温度・湿度・pH・曝気弁）",
                     "3大結晶相（針相ゲーサイト・板相ヘマタイト・八相マグネタイト）の動的析出シミュレーション",
                     "過飽和度（σ）に基づく「結晶サージ」と研磨粉末の獲得",
@@ -1790,10 +1790,10 @@ window.GAME_DATA = {
                     "調和周波数をチューニングする「結晶共鳴（Crystal Resonance）」システム"
                 ],
                 balance: [
-                    "初結晶化達成後のクリックブレーキ完全撤廃と研磨度による無限スケール",
-                    "オストワルド熟成とシード岩盤による低適合度環境での結晶保護",
-                    "熱水オーバードライブ＆蒸気パージ機能による過圧ペナルティ緩和",
-                    "通常無限挑戦（IC 1〜8）および転生アップグレードの保持条件緩和（CM4〜5連携）"
+                    "初結晶化達成後の大気圏ドラッグ撤廃・試練(CT1〜4)によるクリックブレーキ段階緩和と彫刻研磨レベル強化（最大Lv.10／錆のモニュメント展示でLv.25）",
+                    "オストワルド熟成と種結晶岩盤刻印による低適合度環境での結晶保護",
+                    "水熱臨界オーバークロック＆排気制御・自動安全排気による過圧ペナルティ緩和",
+                    "結晶化マイルストーン (CM1〜10) による通常/無限アップグレード保持や通常無限挑戦 (IC Lv.1〜8) の自動突破連携"
                 ],
                 qol: [
                     "開発者ツール（デバッグメニュー）の通常UIからの完全分離（F12コンソール連動）",

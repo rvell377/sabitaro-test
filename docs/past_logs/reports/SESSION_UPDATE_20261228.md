@@ -51,3 +51,32 @@
 - `back_ups/20261228_phaseA_p0_fixes/`
 - `back_ups/20261228_phaseB_p1_fixes/`
 - `back_ups/20261228_phaseC_new_features/`
+
+
+---
+
+## 4. 第2回多角的独立監査 ＆ ユーザー追加4件修正（`/goal` 完了追記）
+
+第2回多角的独立監査（`docs/past_logs/reports/QA_INDEPENDENT_AUDIT_REPORT_20261228_v2.md`）およびユーザー追加報告4件に対し、以下を実施・検証完了しました。
+
+### ① Phase 1（P0 数式・進行・自動化回帰の解消）
+- **`getDimMultLog` の `minL` クランプ条件修正**: IC2/IC7/呪いデバフによる負の倍率が `1x` へ潰れないよう保護（`T1-T7 0x` 防止を維持）。
+- **Phase 9/10 終盤スケール＆Run 2〜6 ペーシング回復**: Goethite 初期〜中盤カーブ、CT3/4 ソフトキャップ上限拡張、および `applyPreCrystRustRateSoftcap` の `crystCount` 1〜4 調整により、`test_step3_pacing_validation.js` **23/23 PASS**（Run 2: `16.97h`, Run 3: `3.77h`, Run 4: `17.50m`, Run 5: `15.58m`, Run 6: `6.47m`）および `test_step4_scale_audit.js` **43/43 PASS**（Phase 9 `ee4` 突破、Phase 10 `e74,885`）を回復。
+- **自動化・彫刻バグ3件修正**: `bi_rust_upg_4` 所持時の自動供犠係数 `0.22` 同期、結晶化後〜初回BCまでのオートバイヤー稼働許可、彫刻 `sc_gear` の `'1'`/`'10'`/`'max'` 2倍購入修正。
+
+### ② Phase 2（ユーザー新規報告4件の仕様改善・UX修正）
+1. **複数結晶の並行保有・育成改善**: リアクターに相別上限比率 (`100%`/`50%`/`34%`)、部分還元 (`Action.reclaimCrystalMass` 25%還元・80%回収)、熱トポタキシ ON/OFF トグル（デフォルト OFF）、自動安全排気トグル（内圧 88% で吹鳴回避）、および4種環境プリセット（針鉄 / 赤鉄 / 磁鉄 / 3相均等）を追加。
+2. **リアクター解説のクリック閲覧化**: `#btn-reactor-help-modal` を `<button>` 化し、PC/モバイル対応のクリック開閉モーダル `#reactor-help-modal`（5章＋最適環境目安表）を実装。
+3. **「ヘルプをすべて閲覧」実績の個数一致**: `help_all` の上限 `Math.min(9, ...)` を撤廃し `GAME_DATA.help.length`（全 16 項目）と動的完全一致。ヘルプタブ上部にライブ進捗バッジ（`閲覧済み: X / 16`）を追加。
+4. **更新履歴モーダルの視認性・スクロール根本修正**: `.changelog-entry { flex-shrink: 0; }` および `.changelog-modal-body { display: block; }` によりエントリー縦潰れを根絶。高コントラスト配色・開閉インジケーター（▶/▼）・v0.1.7 変更履歴の旧仕様記述最新化を適用。
+
+### ③ Phase 3 & Phase 4（P1/P2 整理・テスト19/19完全復帰・ドキュメント同期）
+- Pre-Cryst リアクター操作3関数＆Lattice/Trials サブタブの `crystallizationCount > 0` 統一、Eternity リセット時の CM3 保持、`debug.timeWarp()` の `'inf'` プレフィックス＆`Date.now` 仮想時刻同期＆回復ロジック修正。
+- Eternity 未実装強化5件へ `comingSoon: true`（`v0.2.0 実装予定`・購入不可）適用、`speed_polish`/`ach_76`/結晶化チュートリアル整合、`window.SoundManager` タイポ修正、統計タブ `getMaxCrystalMassCap()` ＆研究分母 `30` 化、`getNextGoalInfo` IC スキップ修正、モバイル `.stat-filter-btn`/`#automation-tab select` の 44px 化、キャッシュバスト `?v=20261228g` 更新。
+- 新規回帰テスト `scratch/test_audit_v2_and_user_fixes.js`（22/22 PASS）を追加し、陳腐化テスト2件を更新。
+
+### ④ 最終検証結果（第2回 `/goal`）
+- **全プロダクション JS 構文チェック (`node -c`)**: **20 / 20 PASS (0 エラー)**
+- **一括回帰テスト (`node scratch/run_all_tests.js`)**: **19 / 19 スイート 100% PASS (0 failed)**
+- **最終独立 Headless Edge E2E 監査**: **7 / 7 PASS（0 CRITICAL / 0 MAJOR / 0 MINOR）** — 80画面 `console.error: 0` / 404 `0` / overflow `0` / headerOverlap `0`、モバイル 44px 準拠 **180 / 180**。
+- **バックアップ**: `back_ups/20261228_goal_phase1/`, `back_ups/20261228_goal_phase2_reactor/`, `back_ups/20261228_goal_phase2_ui/`, `back_ups/20261228_goal_phase3/`

@@ -608,6 +608,211 @@
                 const hasCM9 = state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_9');
                 autoTuneContainer.style.display = hasCM9 ? 'block' : 'none';
             }
+
+            // Phase 2A: Multi-Crystal Coexistence & Safe Environment Controls
+            if (typeof this.updateMultiCrystalControlsUI === 'function') {
+                this.updateMultiCrystalControlsUI(isCrystActive);
+            }
+        },
+
+        ensureMultiCrystalControls: function() {
+            let container = document.getElementById('reactor-multi-crystal-controls');
+            if (container) return container;
+
+            const reactorTab = document.getElementById('cryst-subtab-reactor');
+            if (!reactorTab) return null;
+
+            container = document.createElement('div');
+            container.id = 'reactor-multi-crystal-controls';
+            container.className = 'upgrade-card';
+            container.style.cssText = 'margin: 14px 0; padding: 14px; background: rgba(20, 14, 34, 0.85); border: 1px solid rgba(162, 107, 253, 0.45); border-radius: 10px;';
+
+            container.innerHTML = `
+                <h4 style="margin: 0 0 10px 0; color: #c084fc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                    <span>🧬 多相共存・安全運転コントロール</span>
+                    <span class="brass-plaque" style="font-size: 0.7rem; padding: 2px 6px;">MULTI-PHASE SAFETY</span>
+                </h4>
+                <div style="margin-bottom: 12px;">
+                    <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">⚡ クイック環境プリセット</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px;">
+                        <button type="button" id="btn-reactor-preset-goethite" data-preset="goethite" class="reactor-action-btn" style="min-height: 44px; padding: 6px 8px; font-size: 0.82rem; font-weight: bold; background: linear-gradient(135deg, rgba(241,196,15,0.22), rgba(0,0,0,0.45)); border: 1px solid #f1c40f; color: #f1c40f; border-radius: 6px; cursor: pointer;">針鉄</button>
+                        <button type="button" id="btn-reactor-preset-hematite" data-preset="hematite" class="reactor-action-btn" style="min-height: 44px; padding: 6px 8px; font-size: 0.82rem; font-weight: bold; background: linear-gradient(135deg, rgba(231,76,60,0.22), rgba(0,0,0,0.45)); border: 1px solid #e74c3c; color: #e74c3c; border-radius: 6px; cursor: pointer;">赤鉄</button>
+                        <button type="button" id="btn-reactor-preset-magnetite" data-preset="magnetite" class="reactor-action-btn" style="min-height: 44px; padding: 6px 8px; font-size: 0.82rem; font-weight: bold; background: linear-gradient(135deg, rgba(52,152,219,0.22), rgba(0,0,0,0.45)); border: 1px solid #3498db; color: #3498db; border-radius: 6px; cursor: pointer;">磁鉄</button>
+                        <button type="button" id="btn-reactor-preset-balanced" data-preset="balanced" class="reactor-action-btn" style="min-height: 44px; padding: 6px 8px; font-size: 0.82rem; font-weight: bold; background: linear-gradient(135deg, rgba(162,107,253,0.28), rgba(0,0,0,0.45)); border: 1px solid #a26bfd; color: #e0c3fc; border-radius: 6px; cursor: pointer;">3相均等</button>
+                    </div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">🛡️ 安全運転・相転移スイッチ</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;">
+                        <button type="button" id="btn-toggle-topotaxy" class="reactor-action-btn" style="min-height: 44px; padding: 8px 10px; font-size: 0.82rem; font-weight: bold; border-radius: 6px; cursor: pointer;">熱トポタキシ変換: OFF</button>
+                        <button type="button" id="btn-toggle-auto-safe-vent" class="reactor-action-btn" style="min-height: 44px; padding: 8px 10px; font-size: 0.82rem; font-weight: bold; border-radius: 6px; cursor: pointer;">自動安全排気: OFF</button>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">📊 相別上限配分 (%) ＆ 質量還元 (80%粗結晶回収)</div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        ${[
+                            { key: 'goethite', label: '針鉄鉱 (Goethite)', color: '#f1c40f' },
+                            { key: 'hematite', label: '赤鉄鉱 (Hematite)', color: '#e74c3c' },
+                            { key: 'magnetite', label: '磁鉄鉱 (Magnetite)', color: '#3498db' }
+                        ].map(p => `
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px;">
+                                <span style="font-size: 0.82rem; font-weight: bold; color: ${p.color}; min-width: 125px;">${p.label}</span>
+                                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                                    ${[100, 50, 34].map(pct => `
+                                        <button type="button" class="btn-phase-cap-ratio" data-phase="${p.key}" data-ratio="${pct}" style="min-height: 44px; min-width: 52px; padding: 4px 8px; font-size: 0.78rem; font-weight: bold; border-radius: 6px; cursor: pointer;">${pct}%</button>
+                                    `).join('')}
+                                    <button type="button" class="btn-reclaim-phase" data-phase="${p.key}" style="min-height: 44px; padding: 4px 10px; font-size: 0.78rem; font-weight: bold; background: rgba(255, 159, 67, 0.18); border: 1px solid rgba(255, 159, 67, 0.7); color: #ffbe76; border-radius: 6px; cursor: pointer;">25%還元(空き確保)</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            const grid = reactorTab.querySelector('.upgrade-grid');
+            if (grid && grid.parentNode === reactorTab) {
+                reactorTab.insertBefore(container, grid);
+            } else {
+                reactorTab.appendChild(container);
+            }
+
+            const self = this;
+            const isReactorReady = () => ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
+            const saveNow = () => {
+                if (typeof saveGame === 'function') {
+                    saveGame();
+                } else if (window.stateManager && typeof window.stateManager.saveGame === 'function') {
+                    window.stateManager.saveGame();
+                }
+            };
+
+            container.querySelectorAll('[data-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!isReactorReady()) return;
+                    const presetId = btn.getAttribute('data-preset');
+                    if (window.Action && typeof Action.applyReactorPreset === 'function') {
+                        if (Action.applyReactorPreset(presetId)) {
+                            self.updateReactorUI();
+                        }
+                    }
+                });
+            });
+
+            const topoBtn = container.querySelector('#btn-toggle-topotaxy');
+            if (topoBtn) {
+                topoBtn.addEventListener('click', () => {
+                    if (!isReactorReady() || !state.reactorSettings) return;
+                    state.reactorSettings.topotaxyEnabled = !(state.reactorSettings.topotaxyEnabled === true);
+                    if (window.SoundManager && typeof SoundManager.play === 'function') SoundManager.play('click');
+                    saveNow();
+                    self.updateReactorUI();
+                });
+            }
+
+            const ventBtn = container.querySelector('#btn-toggle-auto-safe-vent');
+            if (ventBtn) {
+                ventBtn.addEventListener('click', () => {
+                    if (!isReactorReady() || !state.reactorSettings) return;
+                    state.reactorSettings.autoSafeVent = !(state.reactorSettings.autoSafeVent === true);
+                    if (window.SoundManager && typeof SoundManager.play === 'function') SoundManager.play('click');
+                    saveNow();
+                    self.updateReactorUI();
+                });
+            }
+
+            container.querySelectorAll('.btn-phase-cap-ratio').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!isReactorReady() || !state.reactorSettings) return;
+                    const phase = btn.getAttribute('data-phase');
+                    const ratio = Number(btn.getAttribute('data-ratio'));
+                    if (!state.reactorSettings.phaseCapRatios || typeof state.reactorSettings.phaseCapRatios !== 'object') {
+                        state.reactorSettings.phaseCapRatios = { goethite: 100, hematite: 100, magnetite: 100 };
+                    }
+                    state.reactorSettings.phaseCapRatios[phase] = ratio;
+                    if (window.SoundManager && typeof SoundManager.play === 'function') SoundManager.play('click');
+                    saveNow();
+                    self.updateReactorUI();
+                });
+            });
+
+            container.querySelectorAll('.btn-reclaim-phase').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!isReactorReady()) return;
+                    const phase = btn.getAttribute('data-phase');
+                    if (window.Action && typeof Action.reclaimCrystalMass === 'function') {
+                        const res = Action.reclaimCrystalMass(phase, 0.25);
+                        if (res && res.success && window.uiManager && typeof window.uiManager.showToast === 'function') {
+                            const names = { goethite: '針鉄鉱', hematite: '赤鉄鉱', magnetite: '磁鉄鉱' };
+                            window.uiManager.showToast({
+                                name: `♻️ ${names[phase] || phase} 25%還元完了`,
+                                icon: '♻️',
+                                desc: `${res.dissolved.toFixed(2)}g を溶解し、粗結晶 +${res.reclaimedRaw.toFixed(2)} を回収しました。`
+                            });
+                        }
+                        self.updateReactorUI();
+                    }
+                });
+            });
+
+            return container;
+        },
+
+        updateMultiCrystalControlsUI: function(isCrystActive) {
+            const container = this.ensureMultiCrystalControls();
+            if (!container || !state.reactorSettings) return;
+
+            const isReady = Boolean(isCrystActive);
+            const topoOn = state.reactorSettings.topotaxyEnabled === true;
+            const autoVentOn = state.reactorSettings.autoSafeVent === true;
+            const ratios = (state.reactorSettings.phaseCapRatios && typeof state.reactorSettings.phaseCapRatios === 'object')
+                ? state.reactorSettings.phaseCapRatios
+                : { goethite: 100, hematite: 100, magnetite: 100 };
+
+            container.querySelectorAll('[data-preset]').forEach(btn => {
+                btn.disabled = !isReady;
+                btn.style.opacity = isReady ? '1' : '0.45';
+            });
+
+            const topoBtn = container.querySelector('#btn-toggle-topotaxy');
+            if (topoBtn) {
+                topoBtn.disabled = !isReady;
+                topoBtn.textContent = topoOn ? '熱トポタキシ変換: ON (130℃+変換)' : '熱トポタキシ変換: OFF (針鉄鉱保護)';
+                topoBtn.style.background = topoOn ? 'rgba(231, 76, 60, 0.35)' : 'rgba(255, 255, 255, 0.06)';
+                topoBtn.style.border = topoOn ? '1px solid #e74c3c' : '1px solid rgba(255, 255, 255, 0.25)';
+                topoBtn.style.color = topoOn ? '#ff9f95' : '#ccc';
+                topoBtn.style.opacity = isReady ? '1' : '0.45';
+            }
+
+            const ventBtn = container.querySelector('#btn-toggle-auto-safe-vent');
+            if (ventBtn) {
+                ventBtn.disabled = !isReady;
+                ventBtn.textContent = autoVentOn ? '自動安全排気: ON (88%自動排気)' : '自動安全排気: OFF';
+                ventBtn.style.background = autoVentOn ? 'rgba(46, 204, 113, 0.3)' : 'rgba(255, 255, 255, 0.06)';
+                ventBtn.style.border = autoVentOn ? '1px solid #2ecc71' : '1px solid rgba(255, 255, 255, 0.25)';
+                ventBtn.style.color = autoVentOn ? '#a3f7bf' : '#ccc';
+                ventBtn.style.opacity = isReady ? '1' : '0.45';
+            }
+
+            container.querySelectorAll('.btn-phase-cap-ratio').forEach(btn => {
+                const phase = btn.getAttribute('data-phase');
+                const ratio = Number(btn.getAttribute('data-ratio'));
+                const current = (typeof ratios[phase] === 'number' && Number.isFinite(ratios[phase])) ? ratios[phase] : 100;
+                const isSelected = Math.round(current) === ratio;
+                btn.disabled = !isReady;
+                btn.style.background = isSelected ? 'rgba(162, 107, 253, 0.42)' : 'rgba(255, 255, 255, 0.06)';
+                btn.style.border = isSelected ? '1px solid #c084fc' : '1px solid rgba(255, 255, 255, 0.2)';
+                btn.style.color = isSelected ? '#fff' : '#bbb';
+                btn.style.opacity = isReady ? '1' : '0.45';
+            });
+
+            container.querySelectorAll('.btn-reclaim-phase').forEach(btn => {
+                const phase = btn.getAttribute('data-phase');
+                const mass = (state.crystalMass && state.crystalMass[phase]) || 0;
+                const canReclaim = isReady && mass > 0.0001;
+                btn.disabled = !canReclaim;
+                btn.style.opacity = canReclaim ? '1' : '0.45';
+            });
         },
 
         drawTernaryPlot: function(temp, hum, ph, aer) {
@@ -2622,6 +2827,11 @@
                     }
                 }
             });
+
+            // Phase 2A: Initialize Multi-Crystal Coexistence controls
+            if (typeof this.ensureMultiCrystalControls === 'function') {
+                this.ensureMultiCrystalControls();
+            }
         }
     });
 

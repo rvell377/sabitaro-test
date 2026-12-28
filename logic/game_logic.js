@@ -96,13 +96,22 @@
             if (Calc.isPostBC() && typeof ic5Reward === 'number') mult = Math.pow(mult, ic5Reward);
             let m = Math.log10(mult);
             if (state.upgrades.includes('bi_rust_upg_2')) m *= 0.95;
-            if (buyQuantity === '1') return (decGte(state.pointsLog, Decimal.sub(d.costLog, 1e-12))) ? 1 : 0;
-            if (buyQuantity === '10') { let n = 0, cL = Decimal.fromValue_noAlloc(d.costLog), pL = Decimal.fromValue_noAlloc(state.pointsLog); while (decGte(pL, Decimal.sub(cL, 1e-12)) && n < 10) { pL = subLog(pL, cL); cL = cL.add(m); n++; } return n; }
             if (decLt(state.pointsLog, Decimal.sub(d.costLog, 1e-12))) return 0;
             const logSum = safeLog10AddOffset(Decimal.sub(state.pointsLog, d.costLog), Math.pow(10, m) - 1, 1);
-            let n = Decimal.div(logSum, m).floor().toNumber();
-            if (!state.isInfinityBroken) n = Math.min(n, Math.floor((NUMBER_LIMIT_LOG - Decimal.fromValue_noAlloc(d.costLog).toNumber() + 1e-12) / m) + 1);
-            return Math.max(0, n);
+            let maxN = Decimal.div(logSum, m).floor().toNumber();
+            if (!state.isInfinityBroken) maxN = Math.min(maxN, Math.floor((NUMBER_LIMIT_LOG - Decimal.fromValue_noAlloc(d.costLog).toNumber() + 1e-12) / m) + 1);
+            maxN = Math.max(1, maxN);
+            if (buyQuantity === 'max') return maxN;
+
+            let targetQty = 1;
+            if (typeof buyQuantity === 'number') targetQty = Math.max(0, Math.floor(buyQuantity));
+            else targetQty = parseInt(buyQuantity, 10) || 1;
+
+            if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_gear')) {
+                const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier('sc_gear') : 1.0;
+                targetQty = Math.round(targetQty * (2 * pMult));
+            }
+            return Math.min(maxN, Math.max(0, targetQty));
         },
 
         getTickAffordable: function(buyQuantity) {
@@ -160,19 +169,7 @@
             if (typeof Calc !== 'undefined' && typeof Calc.canBuyDimension === 'function' && !Calc.canBuyDimension(id)) return;
             const d = state.dimensions[id];
             if (!d || decLt(state.pointsLog, Decimal.sub(d.costLog, 1e-12))) return;
-            const aff = this.getAffordable(id, buyQuantity);
-            let baseQty = 1;
-            if (buyQuantity === 'max') baseQty = aff;
-            else if (buyQuantity === '10') baseQty = 10;
-            else if (buyQuantity === '100') baseQty = 100;
-            else if (typeof buyQuantity === 'number') baseQty = buyQuantity;
-            else baseQty = parseInt(buyQuantity) || 1;
-
-            if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_gear') && buyQuantity !== 'max') {
-                const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier('sc_gear') : 1.0;
-                baseQty = Math.round(baseQty * (2 * pMult));
-            }
-            const n = Math.min(aff, baseQty);
+            const n = this.getAffordable(id, buyQuantity);
             if (n <= 0) return;
             const cL = this.getBuyCostLog(id, n);
             if (decLt(state.pointsLog, Decimal.sub(cL, 1e-12))) return;

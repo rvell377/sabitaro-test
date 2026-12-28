@@ -18,7 +18,7 @@
         runAutobuyers: function(buyQuantity, currentTime) {
             const isIC9_Lv6 = state.activeChallenge === 9 && ((state.challengeLevels && state.challengeLevels[9]) || 0) >= 5;
             if (isIC9_Lv6) return;
-            if (state.infinityCount <= 0 && !state.eternalUpgrades.includes('inf_echo_2') && state.eternalCount <= 0) return;
+            if (state.infinityCount <= 0 && !state.eternalUpgrades.includes('inf_echo_2') && state.eternalCount <= 0 && (state.crystallizationCount || 0) <= 0) return;
             const now = currentTime || Date.now();
             
             // auto_speed ("自動購入効率2倍") is applied by dividing interval by 2.
@@ -288,7 +288,8 @@
                 const parsedSacLog = parsePrecisionInputLog(sacSettings.multiplier, 'relative', 0.04);
                 const parsedSacNum = (parsedSacLog && typeof parsedSacLog.toNumber === 'function') ? parsedSacLog.toNumber() : 0.04;
                 const sacThresholdLog = isNaN(parsedSacNum) ? 0.04 : Math.max(0.001, parsedSacNum);
-                if (decGt(Decimal.mul(state.dimensions[0].countLog, 0.2), Decimal.add(state.sacrificeMultiplierLog, sacThresholdLog))) {
+                const sacFactor = (state.upgrades && state.upgrades.includes('bi_rust_upg_4')) ? 0.22 : 0.2;
+                if (decGt(Decimal.mul(state.dimensions[0].countLog, sacFactor), Decimal.add(state.sacrificeMultiplierLog, sacThresholdLog))) {
                     if (Action.sacrifice()) {
                         if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
                         state.autoStats.sacrifices++;

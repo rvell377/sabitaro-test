@@ -25,7 +25,7 @@
 
 | 階層 (Tier) | プレイヤーの体験 | *Antimatter Dimensions (AD)* | *Synergism* | *超次元・錆太郎 (本作)* |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (初回転生)** | 基本操作からの脱却、初期倍率の獲得 | DimBoost / Galaxy<br>(30分 〜 1時間) | Prestige (Mythos)<br>(数十分 〜 1時間) | **初回転生 (Rust e25)**<br>**約 2時間 30分** |
+| **Tier 1 (初回転生)** | 基本操作からの脱却、初期倍率の獲得 | DimBoost / Galaxy<br>(30分 〜 1時間) | Prestige (Mythos)<br>(数十分 〜 1時間) | **初回転生 (Rust e20)**<br>**約 2時間 30分** |
 | **Tier 2 (初回大リセット)** | 通常空間の完結、自動化の本格稼働 | Big Crunch (Infinity)<br>(2 〜 5時間) | Transcension<br>(1 〜 3日) | **初回 BC (Rust e308)**<br>**約 7時間 〜 11時間** |
 | **Tier 2.1 (限界突破)** | 通常リセット限界の破壊 | Break Infinity (1e6 IP)<br>(数時間 〜 1日) | - | **限界突破 (1e6 IP)**<br>**約 7時間 〜 8時間** |
 | **Tier 2.5 (中盤の挑戦)** | チャレンジパズル制覇、オートバイヤー拡充 | IC1〜8 攻略<br>(2日 〜 7日) | Reincarnation<br>(3日 〜 7日) | **IC1〜10 攻略 〜 Rust e700**<br>**約 3日 〜 7日** |

@@ -2325,7 +2325,7 @@ window.currentTab = "dimensions";
             if (showCryst) {
                 const cm = state.crystalMass || { goethite: 0, hematite: 0, magnetite: 0, akaganeite: 0 };
                 const totalMass = (cm.goethite || 0) + (cm.hematite || 0) + (cm.magnetite || 0) + (cm.akaganeite || 0);
-                const massCap = (window.Calc && typeof Calc.getCrystalMassCap === 'function') ? Calc.getCrystalMassCap() : (state.crystalMassCap || 100);
+                const massCap = (window.Calc && typeof Calc.getMaxCrystalMassCap === 'function') ? Calc.getMaxCrystalMassCap() : (state.crystalMassCap || 100);
                 const totalSculptures = (window.GAME_DATA && Array.isArray(GAME_DATA.sculptures)) ? GAME_DATA.sculptures.length : 10;
                 const craftedSculptures = Array.isArray(state.unlockedSculptures) ? state.unlockedSculptures.length : 0;
                 const slots = Array.isArray(state.exhibitionSlots) ? state.exhibitionSlots : [null];
@@ -2333,7 +2333,7 @@ window.currentTab = "dimensions";
                 const maxPolishLvl = state.sculpturePolish
                     ? Object.values(state.sculpturePolish).reduce((mx, p) => Math.max(mx, (p && p.level) || 0), 0)
                     : 0;
-                const totalStudies = (window.GAME_DATA && Array.isArray(GAME_DATA.crystalStudies)) ? GAME_DATA.crystalStudies.length : 0;
+                const totalStudies = (window.GAME_DATA && Array.isArray(GAME_DATA.crystalStudies)) ? GAME_DATA.crystalStudies.filter(st => !st.isLockedForVer17).length : 0;
                 const unlockedStudies = Array.isArray(state.unlockedStudies) ? state.unlockedStudies.length : 0;
                 const trialClearedTotal = state.trialLevels
                     ? Object.values(state.trialLevels).reduce((sum, v) => sum + (Number(v) || 0), 0)
@@ -2589,6 +2589,29 @@ window.currentTab = "dimensions";
 
         closeChangelogModal: function() {
             const modal = this.elements.changelogModal || document.getElementById('changelog-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+            if (window.SoundManager && typeof SoundManager.play === 'function') {
+                SoundManager.play('click');
+            }
+        },
+
+        showReactorHelpModal: function() {
+            const modal = document.getElementById('reactor-help-modal');
+            if (modal) {
+                modal.style.display = 'flex';
+                modal.style.alignItems = 'center';
+                modal.style.justifyContent = 'center';
+            }
+            if (window.SoundManager && typeof SoundManager.play === 'function') {
+                SoundManager.play('click');
+            }
+            return true;
+        },
+
+        closeReactorHelpModal: function() {
+            const modal = document.getElementById('reactor-help-modal');
             if (modal) {
                 modal.style.display = 'none';
             }
@@ -2990,14 +3013,17 @@ window.currentTab = "dimensions";
                 
                 sortedData.forEach((u, idx) => { 
                     const div = document.createElement('div'); 
-                    div.className = 'upgrade-card'; 
+                    div.className = u.comingSoon ? 'upgrade-card coming-soon' : 'upgrade-card'; 
                     div.id = `${prefix}-card-${u.id}`;
                     const isFirstNormalUpg = (prefix === 'upg' && idx === 0);
                     const btnId = isFirstNormalUpg ? 'upgrade-btn-0' : `${prefix}-buy-${u.id}`;
-                    div.innerHTML = `<span class="card-title">${u.name}</span><span class="card-desc">${u.desc}</span><button class="shop-btn" id="${btnId}">購入</button>`; 
+                    const comingSoonBadge = u.comingSoon ? '<span class="coming-soon-badge">v0.2.0 実装予定</span>' : '';
+                    const btnLabel = u.comingSoon ? 'v0.2.0 実装予定' : '購入';
+                    div.innerHTML = `<span class="card-title">${u.name}${comingSoonBadge}</span><span class="card-desc">${u.desc}</span><button class="shop-btn" id="${btnId}"${u.comingSoon ? ' disabled' : ''}>${btnLabel}</button>`; 
                     list.appendChild(div); 
                     const btn = document.getElementById(btnId);
                     if (btn) btn.onclick = () => {
+                        if (u.comingSoon) return;
                         if (gameLogic.buyUpgrade(u, prefix, pointsKey)) {
                             if (window.SoundManager) SoundManager.play('click');
                             this.update(true);
@@ -3011,13 +3037,35 @@ window.currentTab = "dimensions";
             this.updateChallengeUI(true);
         },
 
+        updateHelpProgressBadge: function() {
+            const badge = document.getElementById('help-progress-badge');
+            if (!badge) return;
+            const total = (window.GAME_DATA && Array.isArray(GAME_DATA.help) && GAME_DATA.help.length > 0) ? GAME_DATA.help.length : 16;
+            const viewed = (typeof state !== 'undefined' && state && Array.isArray(state.helpItemsViewed))
+                ? state.helpItemsViewed.filter(idx => typeof idx === 'number' && idx >= 0 && idx < total).length
+                : 0;
+            badge.textContent = `閲覧済み: ${viewed} / ${total}`;
+            badge.classList.toggle('complete', viewed >= total);
+        },
+
         generateHelp: function() { 
             let list = document.getElementById('help-content-inner'); if (!list) return; 
-            list.innerHTML = '<h3 style="color: var(--color-primary); margin-top: 0;">🛠 ガイド</h3>'; 
+            const total = (window.GAME_DATA && Array.isArray(GAME_DATA.help) && GAME_DATA.help.length > 0) ? GAME_DATA.help.length : 16;
+            const viewed = (typeof state !== 'undefined' && state && Array.isArray(state.helpItemsViewed))
+                ? state.helpItemsViewed.filter(idx => typeof idx === 'number' && idx >= 0 && idx < total).length
+                : 0;
+            const completeCls = viewed >= total ? ' complete' : '';
+            list.innerHTML = `<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;"><h3 style="color: var(--color-primary); margin: 0;">🛠 ガイド</h3><span id="help-progress-badge" class="help-progress-badge${completeCls}">閲覧済み: ${viewed} / ${total}</span></div>`; 
             GAME_DATA.help.forEach((h, i) => { 
                 let d = document.createElement('details'); d.style.marginBottom = '1rem'; d.style.borderBottom = '1px solid #333'; d.style.paddingBottom = '10px'; 
                 d.innerHTML = `<summary style="font-weight: bold; cursor: pointer; color: ${h.color};">${h.title}</summary><p style="font-size: 0.9rem; margin-top: 10px;">${h.content}</p>`; 
-                d.addEventListener('toggle', () => { if (d.open && !state.helpItemsViewed.includes(i)) state.helpItemsViewed.push(i); }); 
+                d.addEventListener('toggle', () => {
+                    if (d.open) {
+                        if (!Array.isArray(state.helpItemsViewed)) state.helpItemsViewed = [];
+                        if (!state.helpItemsViewed.includes(i)) state.helpItemsViewed.push(i);
+                        this.updateHelpProgressBadge();
+                    }
+                }); 
                 list.appendChild(d); 
             }); 
         },
@@ -3448,7 +3496,7 @@ window.currentTab = "dimensions";
                     prompt("セーブデータをコピーしてください:", code);
                 }
             });
-            addEv(this.elements.importSaveBtn, 'click', () => { const code = prompt("Code:"); if (stateManager.importSave(code)) location.reload(); });
+            addEv(this.elements.importSaveBtn, 'click', () => { const code = prompt("セーブコードをコピーまたは入力してください:"); if (stateManager.importSave(code)) location.reload(); });
             addEv(this.elements.hardResetBtn, 'click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -3722,6 +3770,32 @@ window.currentTab = "dimensions";
                     }
                 });
             }
+
+            // Phase 2B: Reactor Guide Help Modal Event Binding
+            const reactorHelpModal = document.getElementById('reactor-help-modal');
+            if (reactorHelpModal) {
+                const closeReactorHelpBtn = document.getElementById('close-reactor-help-modal-btn');
+                const footerCloseReactorHelpBtn = document.getElementById('close-reactor-help-footer-btn');
+                addEv(closeReactorHelpBtn, 'click', () => {
+                    self.closeReactorHelpModal();
+                });
+                addEv(footerCloseReactorHelpBtn, 'click', () => {
+                    self.closeReactorHelpModal();
+                });
+                addEv(reactorHelpModal, 'click', (e) => {
+                    if (e.target === reactorHelpModal) {
+                        self.closeReactorHelpModal();
+                    }
+                });
+            }
+            document.querySelectorAll('.cryst-tooltip-help, #btn-reactor-help-modal').forEach(btn => {
+                if (btn.dataset && btn.dataset.reactorHelpBound) return;
+                if (btn.dataset) btn.dataset.reactorHelpBound = '1';
+                addEv(btn, 'click', (e) => {
+                    if (e) e.preventDefault();
+                    self.showReactorHelpModal();
+                });
+            });
 
             // Phase 1: Changelog Access Points (Header Version Link & Options Tab Button)
             const openChangelogBtn = this.elements.openChangelogBtn || document.getElementById('open-changelog-btn');

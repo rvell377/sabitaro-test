@@ -86,15 +86,24 @@
             const hasStudy92 = state.unlockedStudies && state.unlockedStudies.includes(92);
             let slots = 1 + (hasStudy1 ? 1 : 0) + (hasStudy92 ? 1 : 0);
             if (state.crystalMilestones) {
+                if (state.crystalMilestones.includes('cryst_mile_6')) {
+                    slots += 1;
+                }
                 if (state.crystalMilestones.includes('cryst_mile_10')) {
                     slots = 4;
                 } else if (state.crystalMilestones.includes('cryst_mile_8')) {
                     slots = Math.max(slots, 3);
-                } else if (state.crystalMilestones.includes('cryst_mile_6')) {
-                    slots = Math.max(slots, 2);
                 }
             }
             return Math.min(4, Math.max(1, slots));
+        },
+
+        getPhaseCapRatio: function(phase) {
+            const ratios = state.reactorSettings && state.reactorSettings.phaseCapRatios;
+            if (!ratios || typeof ratios !== 'object') return 100;
+            const raw = ratios[phase];
+            if (typeof raw !== 'number' || !Number.isFinite(raw)) return 100;
+            return Math.min(100, Math.max(0, raw));
         },
 
         getMaxCrystalMassCap: function() {
@@ -472,6 +481,12 @@
                     state.reactorPressure = Math.max(0.0, state.reactorPressure - 2.0 * dt);
                 }
 
+                // Auto Safe Vent: vent cleanly at >= 88% pressure without blowout penalty
+                if (state.reactorSettings && state.reactorSettings.autoSafeVent === true && state.reactorPressure >= 88.0) {
+                    state.reactorPressure = Math.max(0.0, state.reactorPressure - 35.0);
+                    state.reactorSteamBoostTimer = Math.max(state.reactorSteamBoostTimer || 0, 5.0);
+                }
+
                 // Check BLOWOUT
                 if (state.reactorPressure >= 100.0) {
                     state.reactorPressure = 0.0;
@@ -638,6 +653,14 @@
             if (remainingCap <= 0) {
                 return 0;
             }
+
+            const capG = cap * (Calc.getPhaseCapRatio('goethite') / 100);
+            const capH = cap * (Calc.getPhaseCapRatio('hematite') / 100);
+            const capM = cap * (Calc.getPhaseCapRatio('magnetite') / 100);
+            shareGoethite = Math.min(shareGoethite, Math.max(0, capG - mGoethite));
+            shareHematite = Math.min(shareHematite, Math.max(0, capH - mHematite));
+            shareMagnetite = Math.min(shareMagnetite, Math.max(0, capM - mMagnetite));
+            dC = shareGoethite + shareHematite + shareMagnetite;
 
             if (dC > remainingCap) {
                 const scale = remainingCap / dC;
@@ -1356,6 +1379,17 @@
                 return false;
             }
 
+            const capG = cap * (Calc.getPhaseCapRatio('goethite') / 100);
+            const capH = cap * (Calc.getPhaseCapRatio('hematite') / 100);
+            const capM = cap * (Calc.getPhaseCapRatio('magnetite') / 100);
+            shareGoethite = Math.min(shareGoethite, Math.max(0, capG - mGoethite));
+            shareHematite = Math.min(shareHematite, Math.max(0, capH - mHematite));
+            shareMagnetite = Math.min(shareMagnetite, Math.max(0, capM - mMagnetite));
+            dC = shareGoethite + shareHematite + shareMagnetite;
+            if (dC <= 0) {
+                return false;
+            }
+
             let surgedMass = 0;
             if (dC > remainingCap) {
                 const scale = remainingCap / dC;
@@ -1378,8 +1412,8 @@
             state.reactorSupersaturation = 0.0;
             state.reactorDissolvedSolute = 0.0;
 
-            if (window.soundManager && typeof window.soundManager.playClick === 'function') {
-                window.soundManager.playClick(0.08);
+            if (window.SoundManager && typeof window.SoundManager.play === 'function') {
+                window.SoundManager.play('click');
             }
             if (window.uiManager && typeof window.uiManager.update === 'function') {
                 window.uiManager.update(true);
@@ -1399,8 +1433,7 @@
 
         ventReactorPressure: function() {
             if (typeof state === 'undefined' || !state) return { success: false, reason: 'no_state' };
-            const isUnlocked = (state.crystallizationCount > 0) ||
-                               (state.pointsLog && typeof Decimal !== 'undefined' && Decimal.gte(state.pointsLog, 924.75));
+            const isUnlocked = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
             if (!isUnlocked) return { success: false, reason: 'locked' };
 
             if (state.reactorBlowoutPenalty && state.reactorBlowoutPenalty > 0) {
@@ -1421,8 +1454,8 @@
             state.reactorSteamBoostTimer = 5.0;
             state.reactorVentCooldown = 1.0;
 
-            if (window.soundManager && typeof window.soundManager.playClick === 'function') {
-                window.soundManager.playClick(0.08);
+            if (window.SoundManager && typeof window.SoundManager.play === 'function') {
+                window.SoundManager.play('click');
             }
             if (window.uiManager && typeof window.uiManager.update === 'function') {
                 window.uiManager.update(true);
@@ -1441,8 +1474,7 @@
 
         toggleReactorRipening: function(active) {
             if (typeof state === 'undefined' || !state) return false;
-            const isUnlocked = (state.crystallizationCount > 0) ||
-                               (state.pointsLog && typeof Decimal !== 'undefined' && Decimal.gte(state.pointsLog, 924.75));
+            const isUnlocked = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
             if (!isUnlocked) return false;
 
             if (active !== undefined) {
@@ -1464,8 +1496,7 @@
 
         imprintSeedBedrock: function() {
             if (typeof state === 'undefined' || !state) return { success: false, reason: 'no_state' };
-            const isUnlocked = (state.crystallizationCount > 0) ||
-                               (state.pointsLog && typeof Decimal !== 'undefined' && Decimal.gte(state.pointsLog, 924.75));
+            const isUnlocked = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
             if (!isUnlocked) return { success: false, reason: 'locked' };
 
             if (state.reactorBlowoutPenalty && state.reactorBlowoutPenalty > 0) {
@@ -1504,8 +1535,8 @@
                 return { success: false, reason: 'insufficient_mass_or_capped' };
             }
 
-            if (window.soundManager && typeof window.soundManager.playClick === 'function') {
-                window.soundManager.playClick(0.08);
+            if (window.SoundManager && typeof window.SoundManager.play === 'function') {
+                window.SoundManager.play('click');
             }
             if (typeof saveGame === 'function') {
                 saveGame();
@@ -1522,6 +1553,118 @@
                 imprinted: imprinted,
                 seedBedrock: { ...state.reactorSeedBedrock }
             };
+        },
+
+        reclaimCrystalMass: function(phase, ratio = 0.25) {
+            if (typeof state === 'undefined' || !state) return { success: false, reason: 'no_state' };
+            const isUnlocked = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
+            if (!isUnlocked) return { success: false, reason: 'locked' };
+
+            const validPhases = ['goethite', 'hematite', 'magnetite'];
+            if (!validPhases.includes(phase)) {
+                return { success: false, reason: 'invalid_phase' };
+            }
+
+            const r = Number(ratio);
+            if (!Number.isFinite(r) || r <= 0) {
+                return { success: false, reason: 'invalid_ratio' };
+            }
+            const clampedRatio = Math.min(1.0, Math.max(0.0, r));
+
+            if (!state.crystalMass) {
+                state.crystalMass = { goethite: 0.0, hematite: 0.0, magnetite: 0.0, akaganeite: 0.0 };
+            }
+            const currentMass = state.crystalMass[phase] || 0.0;
+            if (currentMass <= 0.0001) {
+                return { success: false, reason: 'insufficient_mass' };
+            }
+
+            const dissolved = currentMass * clampedRatio;
+            const reclaimedRaw = dissolved * 0.80;
+            state.crystalMass[phase] = Math.max(0.0, currentMass - dissolved);
+            state.rawCrystallon = (state.rawCrystallon || 0.0) + reclaimedRaw;
+
+            if (window.SoundManager && typeof window.SoundManager.play === 'function') {
+                window.SoundManager.play('click');
+            }
+            if (typeof saveGame === 'function') {
+                saveGame();
+            } else if (window.stateManager && typeof window.stateManager.saveGame === 'function') {
+                window.stateManager.saveGame();
+            }
+            if (window.uiManager && typeof window.uiManager.updateReactorUI === 'function') {
+                window.uiManager.updateReactorUI();
+            }
+            if (window.uiManager && typeof window.uiManager.update === 'function') {
+                window.uiManager.update(true);
+            }
+
+            return {
+                success: true,
+                phase: phase,
+                dissolved: dissolved,
+                reclaimedRaw: reclaimedRaw
+            };
+        },
+
+        applyReactorPreset: function(presetId) {
+            if (typeof state === 'undefined' || !state) return false;
+            const isUnlocked = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0);
+            if (!isUnlocked) return false;
+
+            if (!state.reactorSettings) {
+                state.reactorSettings = {
+                    temperature: 20,
+                    humidity: 50,
+                    ph: 7.0,
+                    aeration: 0,
+                    topotaxyEnabled: false,
+                    autoSafeVent: false,
+                    phaseCapRatios: { goethite: 100, hematite: 100, magnetite: 100 }
+                };
+            }
+
+            const isBlowout = state.reactorBlowoutPenalty && state.reactorBlowoutPenalty > 0;
+            if (presetId === 'goethite') {
+                if (!isBlowout && state.activeCrystalTrial !== 1) state.reactorSettings.temperature = 30;
+                if (state.activeCrystalTrial !== 3) state.reactorSettings.humidity = 93;
+                if (state.activeCrystalTrial !== 2) state.reactorSettings.ph = 6.0;
+                state.reactorSettings.aeration = 100;
+            } else if (presetId === 'hematite') {
+                if (!isBlowout && state.activeCrystalTrial !== 1) state.reactorSettings.temperature = 125;
+                if (state.activeCrystalTrial !== 3) state.reactorSettings.humidity = 5;
+                if (state.activeCrystalTrial !== 2) state.reactorSettings.ph = 4.0;
+                state.reactorSettings.aeration = 10;
+            } else if (presetId === 'magnetite') {
+                if (!isBlowout && state.activeCrystalTrial !== 1) state.reactorSettings.temperature = 70;
+                if (state.activeCrystalTrial !== 3) state.reactorSettings.humidity = 95;
+                if (state.activeCrystalTrial !== 2) state.reactorSettings.ph = 10.5;
+                state.reactorSettings.aeration = -60;
+            } else if (presetId === 'balanced') {
+                if (!isBlowout && state.activeCrystalTrial !== 1) state.reactorSettings.temperature = 75;
+                if (state.activeCrystalTrial !== 3) state.reactorSettings.humidity = 65;
+                if (state.activeCrystalTrial !== 2) state.reactorSettings.ph = 7.0;
+                state.reactorSettings.aeration = 0;
+                state.reactorSettings.phaseCapRatios = { goethite: 34, hematite: 34, magnetite: 34 };
+            } else {
+                return false;
+            }
+
+            if (window.SoundManager && typeof window.SoundManager.play === 'function') {
+                window.SoundManager.play('click');
+            }
+            if (typeof saveGame === 'function') {
+                saveGame();
+            } else if (window.stateManager && typeof window.stateManager.saveGame === 'function') {
+                window.stateManager.saveGame();
+            }
+            if (window.uiManager && typeof window.uiManager.updateReactorUI === 'function') {
+                window.uiManager.updateReactorUI();
+            }
+            if (window.uiManager && typeof window.uiManager.update === 'function') {
+                window.uiManager.update(true);
+            }
+            return true;
         }
     });
 
@@ -1629,6 +1772,14 @@
                     const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
                     const remainingCap = Math.max(0, cap - totalMass);
 
+                    const capG = cap * (Calc.getPhaseCapRatio('goethite') / 100);
+                    const capH = cap * (Calc.getPhaseCapRatio('hematite') / 100);
+                    const capM = cap * (Calc.getPhaseCapRatio('magnetite') / 100);
+                    shareGoethite = Math.min(shareGoethite, Math.max(0, capG - mGoethite));
+                    shareHematite = Math.min(shareHematite, Math.max(0, capH - mHematite));
+                    shareMagnetite = Math.min(shareMagnetite, Math.max(0, capM - mMagnetite));
+                    dC = shareGoethite + shareHematite + shareMagnetite;
+
                     if (dC > remainingCap) {
                         const scale = remainingCap / dC;
                         shareGoethite *= scale;
@@ -1648,9 +1799,10 @@
                 }
             }
 
-            // 4. 保護結晶基底層 ＆ 熱トポタキシ開始閾値
+            // 4. 保護結晶基底層 ＆ 熱トポタキシ開始閾値 (topotaxyEnabled === true の場合のみ実行)
             const TOPOTAXY_TEMP_THRESHOLD = 130.0;
-            if (calcTemp >= TOPOTAXY_TEMP_THRESHOLD && state.crystalMass && state.crystalMass.goethite > 0) {
+            const isTopotaxyEnabled = Boolean(state.reactorSettings && state.reactorSettings.topotaxyEnabled === true);
+            if (isTopotaxyEnabled && calcTemp >= TOPOTAXY_TEMP_THRESHOLD && state.crystalMass && state.crystalMass.goethite > 0) {
                 const protectedBedrock = Math.max(5.0, (state.crystalMass.goethite || 0) * 0.15);
                 const convertible = Math.max(0, (state.crystalMass.goethite || 0) - protectedBedrock);
 
