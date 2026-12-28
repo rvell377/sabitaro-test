@@ -635,7 +635,7 @@
             const gL = gameLogic.getPrestigeGainLog();
             const iGL = gameLogic.getInfGainLog();
             const canCrunch = decGt(iGL, -Infinity);
-            const showInfinityAlways = state.infinityCount >= 8 || state.infinityMilestones.includes('inf_mile_10');
+            const showInfinityAlways = (state.totalInfinityCount || 0) > 0 || state.infinityCount > 0 || state.infinityMilestones.includes('inf_mile_10');
 
             if (this.elements.infinityBtn) {
                 this.elements.infinityBtn.style.display = (canCrunch || showInfinityAlways) ? 'flex' : 'none';
@@ -680,17 +680,19 @@
                         this.elements.prestigeGain.textContent = formatLog(gL, notation);
                     }
                 }
-                const isPrestigeRecommended = decGt(state.pointsLog, 23) && state.prestigeCount === 0;
+                const isPrestigeRecommended = decGt(state.pointsLog, 23) && (state.totalPrestigeCount || 0) === 0 && (state.prestigeCount || 0) === 0;
                 this.elements.prestigeBtn.classList.toggle('prestige-pulse', isPrestigeRecommended);
             }
 
-            const isCrystExperienced = ((state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || (state.rawCrystallon || 0) > 0);
+            const isCrystExperienced = ((state.totalCrystallizationCount || 0) > 0 || (state.crystallizationCount || 0) > 0 || (state.crystalPoints || 0) > 0 || (state.rawCrystallon || 0) > 0);
+            const isInfExperienced = ((state.totalInfinityCount || 0) > 0 || (state.infinityCount || 0) > 0 || decGt(state.infinityPointsLog, -Infinity) || isCrystExperienced);
+            const isPreExperienced = ((state.totalPrestigeCount || 0) > 0 || (state.prestigeCount || 0) > 0 || decGt(state.prestigePointsLog, -Infinity) || isInfExperienced);
 
-            if (this.elements.prestigeArea) this.elements.prestigeArea.style.display = (decGt(state.prestigePointsLog, -Infinity) || isCrystExperienced) ? 'block' : 'none';
-            if (this.elements.prestigePoints) this.elements.prestigePoints.textContent = formatLog(state.prestigePointsLog, notation);
+            if (this.elements.prestigeArea) this.elements.prestigeArea.style.display = isPreExperienced ? 'block' : 'none';
+            if (this.elements.prestigePoints) this.elements.prestigePoints.textContent = decGt(state.prestigePointsLog, -Infinity) ? formatLog(state.prestigePointsLog, notation) : '0';
             if (this.elements.prestigeMult) this.elements.prestigeMult.textContent = formatLog(gameLogic.getPrestigeMultLog(), notation);
 
-            if (this.elements.infinityArea) this.elements.infinityArea.style.display = (decGt(state.infinityPointsLog, -Infinity) || state.infinityCount > 0 || isCrystExperienced) ? 'block' : 'none';
+            if (this.elements.infinityArea) this.elements.infinityArea.style.display = isInfExperienced ? 'block' : 'none';
             if (this.elements.infinityPoints) this.elements.infinityPoints.textContent = formatLog(state.infinityPointsLog, notation);
             if (this.elements.infinityPointsIps) {
                 const totalIPSLog = gameLogic.getTotalIPPerSecLog();
@@ -701,7 +703,7 @@
                 }
             }
             
-            if (this.elements.tabBtnInfinity) this.elements.tabBtnInfinity.style.display = (state.infinityCount > 0 || decGt(state.infinityPointsLog, -Infinity) || isCrystExperienced) ? 'inline-block' : 'none';
+            if (this.elements.tabBtnInfinity) this.elements.tabBtnInfinity.style.display = isInfExperienced ? 'inline-block' : 'none';
             if (this.elements.tabBtnEternal) this.elements.tabBtnEternal.style.display = (state.eternalCount > 0 || decGt(state.eternityPointsLog, -Infinity)) ? 'inline-block' : 'none';
             // 自動化タブ (Clean Separation: hasUnlockedAutomation)
             if (state.hasUnlockedAutomation === undefined) {
@@ -721,7 +723,7 @@
             if (this.elements.tabGroupAutomation) this.elements.tabGroupAutomation.style.display = showAutomation ? '' : 'none';
             if (this.elements.mobileNavBtnAutomation) this.elements.mobileNavBtnAutomation.style.display = showAutomation ? 'flex' : 'none';
             if (this.elements.tabBtnAutomation) this.elements.tabBtnAutomation.style.display = showAutomation ? 'inline-block' : 'none';
-            if (this.elements.tabBtnChallenges) this.elements.tabBtnChallenges.style.display = (state.infinityCount > 0 || isCrystExperienced) ? 'inline-block' : 'none';
+            if (this.elements.tabBtnChallenges) this.elements.tabBtnChallenges.style.display = isInfExperienced ? 'inline-block' : 'none';
             if (this.elements.tabBtnMilestones) this.elements.tabBtnMilestones.style.display = (state.totalPrestigeCount > 0 || gameLogic.isPostBC() || isCrystExperienced) ? 'inline-block' : 'none';
             if (this.elements.tabGroupCrystallization) this.elements.tabGroupCrystallization.style.display = (decGte(state.pointsLog, 924.75) || isCrystExperienced) ? '' : 'none';
             if (this.elements.mobileNavBtnCrystallization) this.elements.mobileNavBtnCrystallization.style.display = (decGte(state.pointsLog, 924.75) || isCrystExperienced) ? 'flex' : 'none';

@@ -1610,7 +1610,10 @@ window.currentTab = "dimensions";
                 `;
             };
 
-            this.elements.permanentSidebar.innerHTML = `
+            const hasPreSidebar = (state.totalPrestigeCount || 0) > 0 || (state.prestigeCount || 0) > 0 || (state.totalInfinityCount || 0) > 0 || decGt(state.prestigePointsLog, -Infinity);
+            const hasInfSidebar = (state.totalInfinityCount || 0) > 0 || (state.infinityCount || 0) > 0 || decGt(state.infinityPointsLog, -Infinity);
+
+            const nextSidebarHtml = `
                 <div style="margin-top: 10px;">
                     <h5 style="margin: 0 0 10px 0; color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;">📡 階層別・出力監視</h5>
                     
@@ -1620,13 +1623,13 @@ window.currentTab = "dimensions";
                         ${autoClickRate > 0 ? `<div style="font-size: 0.72rem; color: var(--color-primary); opacity: 0.85;">クリック: +${formatLog(autoClickRpsLog, notation)}/s</div>` : ''}
                     </div>
 
-                    ${decGt(state.prestigePointsLog, -Infinity) || state.prestigeCount > 0 ? `
+                    ${hasPreSidebar ? `
                     <div class="mode-context-card" style="padding: 8px 12px; margin-bottom: 8px; border-left: 3px solid var(--color-infinity);">
                         <span class="mode-context-label" style="font-size: 0.65rem;">Infinity Output</span>
                         <strong style="font-size: 0.9rem;">${formatLog(ips, notation)}/s</strong>
                     </div>` : ''}
 
-                    ${decGt(state.infinityPointsLog, -Infinity) || state.infinityCount > 0 ? `
+                    ${hasInfSidebar ? `
                     <div class="mode-context-card" style="padding: 8px 12px; margin-bottom: 15px; border-left: 3px solid var(--color-eternal);">
                         <span class="mode-context-label" style="font-size: 0.65rem;">Eternity Output</span>
                         <strong style="font-size: 0.9rem;">${formatLog(eps, notation)}/s</strong>
@@ -1640,6 +1643,16 @@ window.currentTab = "dimensions";
                     ${!pLog && !iLog && !eLog ? '<div style="font-size: 0.7rem; color: var(--text-dim); text-align: center; padding: 10px;">履歴なし</div>' : ''}
                 </div>
             `;
+            let sidebarSelected = false;
+            if (typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+                const sel = window.getSelection();
+                if (sel && !sel.isCollapsed && ((sel.anchorNode && this.elements.permanentSidebar.contains(sel.anchorNode)) || (sel.focusNode && this.elements.permanentSidebar.contains(sel.focusNode)))) {
+                    sidebarSelected = true;
+                }
+            }
+            if (!sidebarSelected && this.elements.permanentSidebar.innerHTML !== nextSidebarHtml) {
+                this.elements.permanentSidebar.innerHTML = nextSidebarHtml;
+            }
         },
 
 
@@ -1714,7 +1727,16 @@ window.currentTab = "dimensions";
             // ユーザー指定: 「記録」と「設定」タブでのみ表示し、サイズを大きくする
             const showLiveReport = ['stats', 'history-tab', 'options-tab', 'help-tab'].includes(currentTab);
             if (!showLiveReport) {
-                this.elements.dashboardSlot.innerHTML = html;
+                let dashSelected = false;
+                if (typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+                    const sel = window.getSelection();
+                    if (sel && !sel.isCollapsed && ((sel.anchorNode && this.elements.dashboardSlot.contains(sel.anchorNode)) || (sel.focusNode && this.elements.dashboardSlot.contains(sel.focusNode)))) {
+                        dashSelected = true;
+                    }
+                }
+                if (!dashSelected && this.elements.dashboardSlot.innerHTML !== html) {
+                    this.elements.dashboardSlot.innerHTML = html;
+                }
                 return;
             }
 
