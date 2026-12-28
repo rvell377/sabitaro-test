@@ -168,6 +168,8 @@
                     aeration: 0,
                     topotaxyEnabled: false,
                     autoSafeVent: false,
+                    autoSurgeEnabled: false,
+                    autoSurgeThreshold: 145,
                     phaseCapRatios: { goethite: 100, hematite: 100, magnetite: 100 }
                 }));
             } else {
@@ -177,6 +179,10 @@
                 if (loaded.reactorSettings.aeration === undefined) loaded.reactorSettings.aeration = 0;
                 if (typeof loaded.reactorSettings.topotaxyEnabled !== 'boolean') loaded.reactorSettings.topotaxyEnabled = false;
                 if (typeof loaded.reactorSettings.autoSafeVent !== 'boolean') loaded.reactorSettings.autoSafeVent = false;
+                if (typeof loaded.reactorSettings.autoSurgeEnabled !== 'boolean') loaded.reactorSettings.autoSurgeEnabled = false;
+                if (![100, 145, 195].includes(loaded.reactorSettings.autoSurgeThreshold)) {
+                    loaded.reactorSettings.autoSurgeThreshold = 145;
+                }
                 if (!loaded.reactorSettings.phaseCapRatios || typeof loaded.reactorSettings.phaseCapRatios !== 'object' || Array.isArray(loaded.reactorSettings.phaseCapRatios)) {
                     loaded.reactorSettings.phaseCapRatios = { goethite: 100, hematite: 100, magnetite: 100 };
                 } else {
@@ -253,18 +259,19 @@
                 }
             }
 
-            // 課題⑨: IC6〜10 の上限 (maxLevel: 5) 整合性維持（既存セーブで5を超えている場合の補正）
+            // 課題⑨: IC6〜10 の上限整合性維持（未結晶化時は上限5、結晶化後は上限8）
+            const ic610Cap = ((loaded.crystallizationCount || 0) === 0 && (loaded.totalCrystallizationCount || 0) === 0) ? 5 : 8;
             if (loaded.challengeLevels && typeof loaded.challengeLevels === 'object') {
                 for (let ic = 6; ic <= 10; ic++) {
-                    if (loaded.challengeLevels[ic] > 5) {
-                        loaded.challengeLevels[ic] = 5;
+                    if (loaded.challengeLevels[ic] > ic610Cap) {
+                        loaded.challengeLevels[ic] = ic610Cap;
                     }
                 }
             }
             if (loaded.challengeMaxLevels && typeof loaded.challengeMaxLevels === 'object') {
                 for (let ic = 6; ic <= 10; ic++) {
-                    if (loaded.challengeMaxLevels[ic] > 5) {
-                        loaded.challengeMaxLevels[ic] = 5;
+                    if (loaded.challengeMaxLevels[ic] > ic610Cap) {
+                        loaded.challengeMaxLevels[ic] = ic610Cap;
                     }
                 }
             }
@@ -379,6 +386,17 @@
 
             // v0.1.7.03 Step 4: Ostwald Warm-Bath Ripening & Seed Bedrock migration
             loaded.reactorRipeningActive = Boolean(loaded.reactorRipeningActive);
+
+            // v0.1.6.11 Crystal Achievement Tracking Flags migration (preserved across resets)
+            loaded.reactorEverSurged = Boolean(loaded.reactorEverSurged);
+            if (typeof loaded.reactorMaxSurgeSigma !== 'number' || !Number.isFinite(loaded.reactorMaxSurgeSigma) || loaded.reactorMaxSurgeSigma < 0) {
+                loaded.reactorMaxSurgeSigma = 0;
+            } else {
+                loaded.reactorMaxSurgeSigma = Math.min(200.0, Math.max(0, loaded.reactorMaxSurgeSigma));
+            }
+            loaded.reactorEverSupercritical = Boolean(loaded.reactorEverSupercritical);
+            loaded.reactorEverRipened = Boolean(loaded.reactorEverRipened);
+            loaded.reactorEverImprinted = Boolean(loaded.reactorEverImprinted);
 
             if (!loaded.reactorSeedBedrock || typeof loaded.reactorSeedBedrock !== 'object' || Array.isArray(loaded.reactorSeedBedrock)) {
                 loaded.reactorSeedBedrock = { goethite: 0.0, hematite: 0.0, magnetite: 0.0 };

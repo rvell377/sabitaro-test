@@ -328,7 +328,7 @@ console.log("\n--- Section 3: Issue 9 (IC6以降のmaxLevel表記) ---");
 
 // Test 3.4: Challenge UI formatting
 {
-    assert(uiManagerCode.includes("const maxLvl = ch.maxLevel || ch.goalLogs.length;"), "uiManager calculates maxLvl from ch.maxLevel");
+    assert(uiManagerCode.includes("getChallengeMaxLevel") || uiManagerCode.includes("const maxLvl = ch.maxLevel || ch.goalLogs.length;"), "uiManager calculates maxLvl via getChallengeMaxLevel / ch.maxLevel");
     assert(uiManagerCode.includes("MAX 達成済み"), "uiManager displays MAX 達成済み for maxed challenges");
     assert(uiManagerCode.includes("const maxClearLvl = Math.min(maxLvl,"), "uiManager clamps upBtn to maxLvl");
 }

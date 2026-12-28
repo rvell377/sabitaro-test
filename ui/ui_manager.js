@@ -1896,7 +1896,9 @@ window.currentTab = "dimensions";
                 if (!btn) return;
                 const isActive = state.activeChallenge === ch.id;
                 const currentLvl = (state.challengeLevels && state.challengeLevels[ch.id]) || 0;
-                const maxLvl = ch.maxLevel || ch.goalLogs.length;
+                const maxLvl = (window.Calc && typeof Calc.getChallengeMaxLevel === 'function')
+                    ? Calc.getChallengeMaxLevel(ch)
+                    : (ch.maxLevel || ch.goalLogs.length);
                 const isMax = currentLvl >= maxLvl;
 
                 let remainMs = 0;
@@ -1927,7 +1929,8 @@ window.currentTab = "dimensions";
         updateChallengeUI: function(force = false) {
             if (!this.elements.challengeList) return;
             const achUnlockFlag = ((state.achievements && state.achievements.length) || 0) >= 36 ? 1 : 0;
-            const currentHash = JSON.stringify(state.challengeLevels) + "|" + (state.activeChallenge || "null") + "|" + achUnlockFlag;
+            const crystUnlockFlag = ((state.crystallizationCount || 0) > 0 || (state.totalCrystallizationCount || 0) > 0) ? 1 : 0;
+            const currentHash = JSON.stringify(state.challengeLevels) + "|" + (state.activeChallenge || "null") + "|" + achUnlockFlag + "|" + crystUnlockFlag;
             if (!force && currentHash === lastChallengeHash) {
                 this.updateChallengeCooldownButtons();
                 return;
@@ -1937,7 +1940,9 @@ window.currentTab = "dimensions";
             this.elements.challengeList.innerHTML = '';
             GAME_DATA.challenges.forEach(ch => {
                 const currentLvl = (state.challengeLevels && state.challengeLevels[ch.id]) || 0;
-                const maxLvl = ch.maxLevel || ch.goalLogs.length; // Dynamically fetch max level
+                const maxLvl = (window.Calc && typeof Calc.getChallengeMaxLevel === 'function')
+                    ? Calc.getChallengeMaxLevel(ch)
+                    : (ch.maxLevel || ch.goalLogs.length); // Dynamically fetch max level
                 const isMax = currentLvl >= maxLvl;
                 const nextGoalLog = gameLogic.getChallengeGoalLog(ch.id);
                 const reward = gameLogic.getChallengeReward(ch.id);
@@ -4541,6 +4546,55 @@ window.currentTab = "dimensions";
                     if (img && img.classList) img.classList.remove(cls);
                 });
             }, duration);
+
+            // Crystallization Special Reset Effect: Amethyst crystal flash overlay + 14 animated crystal shard particles
+            if (type === 'crystallization' && typeof document !== 'undefined' && document.body && typeof document.createElement === 'function') {
+                if (this._crystOverlayTimer) {
+                    clearTimeout(this._crystOverlayTimer);
+                    this._crystOverlayTimer = null;
+                }
+                if (this._crystOverlayEl && this._crystOverlayEl.parentNode) {
+                    this._crystOverlayEl.parentNode.removeChild(this._crystOverlayEl);
+                    this._crystOverlayEl = null;
+                }
+
+                const overlay = document.createElement('div');
+                overlay.className = 'cryst-reset-flash-overlay';
+
+                const shardCount = 14;
+                for (let i = 0; i < shardCount; i++) {
+                    const shard = document.createElement('div');
+                    shard.className = 'cryst-reset-shard';
+                    const angle = (360 / shardCount) * i + (i % 2 === 0 ? -7 : 7);
+                    const rad = (angle * Math.PI) / 180;
+                    const dist = 28 + (i % 4) * 12; // vw/vh radius spread
+                    const tx = Math.cos(rad) * dist;
+                    const ty = Math.sin(rad) * dist;
+                    const rot = Math.round(angle + 90);
+                    const scale = (0.75 + (i % 3) * 0.25).toFixed(2);
+                    const delay = ((i % 5) * 0.035).toFixed(3);
+                    if (shard.style && typeof shard.style.setProperty === 'function') {
+                        shard.style.setProperty('--cryst-tx', `${tx.toFixed(1)}vmin`);
+                        shard.style.setProperty('--cryst-ty', `${ty.toFixed(1)}vmin`);
+                        shard.style.setProperty('--cryst-rot', `${rot}deg`);
+                        shard.style.setProperty('--cryst-scale', scale);
+                        shard.style.setProperty('--cryst-delay', `${delay}s`);
+                    }
+                    overlay.appendChild(shard);
+                }
+
+                document.body.appendChild(overlay);
+                this._crystOverlayEl = overlay;
+                this._crystOverlayTimer = setTimeout(() => {
+                    this._crystOverlayTimer = null;
+                    if (overlay.parentNode) {
+                        overlay.parentNode.removeChild(overlay);
+                    }
+                    if (this._crystOverlayEl === overlay) {
+                        this._crystOverlayEl = null;
+                    }
+                }, 1200);
+            }
 
             return true;
         },

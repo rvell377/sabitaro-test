@@ -197,31 +197,36 @@ window.GAME_DATA = {
             id: 6, name: '第6挑戦', desc: '実績ボーナス無効下で目標達成', 
             goalLogs: [35, 85, 160, 250, 308, 550, 1100, 2000],
             rewardType: 'autobuyer', targetDim: 'crunch',
-            maxLevel: 5
+            maxLevel: 5,
+            postCrystMaxLevel: 8
         },
         { 
             id: 7, name: '第7挑戦', desc: '「錆の重力」デバフ下で目標達成', 
             goalLogs: [30, 80, 150, 240, 308, 600, 1400, 2800],
             rewardType: 'mult', targetDim: 'gravity',
-            maxLevel: 5
+            maxLevel: 5,
+            postCrystMaxLevel: 8
         },
         { 
             id: 8, name: '第8挑戦', desc: '供犠効率低下下で目標達成', 
             goalLogs: [35, 90, 170, 260, 308, 700, 1800, 3500],
             rewardType: 'mult', targetDim: 'sacrifice',
-            maxLevel: 5
+            maxLevel: 5,
+            postCrystMaxLevel: 8
         },
         { 
             id: 9, name: '精密作業', desc: '第1〜第7次元の生産力が 0 になり、第8次元のみが機能する。また購入コストの増加率が大幅に上昇する。', 
             goalLogs: [15, 50, 120, 220, 308, 600, 1500, 3000], 
             rewardType: 'interval', targetDim: 'all',
-            maxLevel: 5
+            maxLevel: 5,
+            postCrystMaxLevel: 8
         },
         { 
             id: 10, name: '次元崩壊', desc: '全ての生産倍率（記憶、実績等）が無効化される。', 
             goalLogs: [20, 60, 140, 250, 308, 700, 2000, 4000], 
             rewardType: 'mult', targetDim: 'ip',
-            maxLevel: 5
+            maxLevel: 5,
+            postCrystMaxLevel: 8
         }
     ],
     // 永久アップグレード: 永錆を消費
@@ -820,6 +825,224 @@ window.GAME_DATA = {
             hint: '困難な試練の中で30分以上もがき続けた末に、不本意な撤退（Exit）を選択する', effect: 'IC自動セーフティ機能が解放',
             check: (s) => false,
             visibilityCheck: (s) => true
+        },
+        // --- ニュース閲覧実績 (4種) ---
+        {
+            id: 'ach_news_10',
+            icon: '📰',
+            name: '錆日報の愛読者',
+            desc: '超次元錆日報の記事を10種類以上閲覧する',
+            hint: '画面上部のニュースティッカーをクリックして記事を10種類読む', effect: '全次元生産 1.05倍',
+            check: (s) => Array.isArray(s.seenNewsIds) && s.seenNewsIds.length >= 10,
+            visibilityCheck: (s) => true
+        },
+        {
+            id: 'ach_news_30',
+            icon: '🗞️',
+            name: '定期購読職人',
+            desc: '超次元錆日報の記事を30種類以上閲覧する',
+            hint: '画面上部のニュースティッカーから30種類の記事を読み込む', effect: '全次元生産 1.08倍',
+            check: (s) => Array.isArray(s.seenNewsIds) && s.seenNewsIds.length >= 30,
+            visibilityCheck: (s) => true
+        },
+        {
+            id: 'ach_news_50',
+            icon: '📚',
+            name: '超次元スクラップブック',
+            desc: '超次元錆日報の記事を50種類以上閲覧する',
+            hint: '錆日報のバックナンバーを50種類以上収集する', effect: '全次元生産 1.10倍',
+            check: (s) => Array.isArray(s.seenNewsIds) && s.seenNewsIds.length >= 50,
+            visibilityCheck: (s) => true
+        },
+        {
+            id: 'ach_news_100',
+            icon: '🖋️',
+            name: '超次元錆日報・名誉編集長',
+            desc: '超次元錆日報の記事を100種類以上閲覧する',
+            hint: '100種類以上の記事を読破し、錆世界の裏話まで知り尽くす', effect: 'クリック威力 1.25倍',
+            check: (s) => Array.isArray(s.seenNewsIds) && s.seenNewsIds.length >= 100,
+            visibilityCheck: (s) => true
+        },
+        // --- 結晶化コア実績 (20種) ---
+        {
+            id: 'ach_cryst_1',
+            icon: '🔮',
+            name: '最初の結晶',
+            desc: '初めて結晶化を実行する',
+            hint: 'e924.75 錆の壁を超え、初の結晶化を成し遂げる', effect: '結晶成長速度 +2%',
+            check: (s) => (s.crystallizationCount || 0) >= 1,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_2',
+            icon: '💠',
+            name: '結晶化の熟練者',
+            desc: '結晶化を5回実行する',
+            hint: '結晶化のサイクルを5回繰り返す', effect: '結晶成長速度 +2%',
+            check: (s) => (s.crystallizationCount || 0) >= 5,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_3',
+            icon: '👑',
+            name: '結晶工房の巨匠',
+            desc: '結晶化を20回実行する',
+            hint: '結晶化の輪廻を20回重ねる', effect: '結晶成長速度 +2%',
+            check: (s) => (s.crystallizationCount || 0) >= 20,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_4',
+            icon: '🟡',
+            name: '黄金針の収穫',
+            desc: '針鉄鉱（ゲーサイト）を50g以上保有する',
+            hint: '炉の条件を針鉄鉱寄りに調整し、50gまで育成する', effect: '結晶成長速度 +2%',
+            check: (s) => (s.crystalMass && s.crystalMass.goethite || 0) >= 50,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_5',
+            icon: '🔴',
+            name: '深紅の結晶塊',
+            desc: '赤鉄鉱（ヘマタイト）を50g以上保有する',
+            hint: '高温・低湿寄りの環境で赤鉄鉱を50gまで育成する', effect: '結晶成長速度 +2%',
+            check: (s) => (s.crystalMass && s.crystalMass.hematite || 0) >= 50,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_6',
+            icon: '⚫',
+            name: '漆黒の磁力核',
+            desc: '磁鉄鉱（マグネタイト）を50g以上保有する',
+            hint: '高pH・低エアレーション環境で磁鉄鉱を50gまで育成する', effect: '結晶成長速度 +2%',
+            check: (s) => (s.crystalMass && s.crystalMass.magnetite || 0) >= 50,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_7',
+            icon: '⚖️',
+            name: '三相の調和',
+            desc: '針鉄鉱・赤鉄鉱・磁鉄鉱を同時に各10g以上保有する',
+            hint: '3種類の基本結晶をバランスよく各10g以上蓄積する', effect: '結晶成長速度 +2%',
+            check: (s) => !!(s.crystalMass && (s.crystalMass.goethite || 0) >= 10 && (s.crystalMass.hematite || 0) >= 10 && (s.crystalMass.magnetite || 0) >= 10),
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_8',
+            icon: '⚡',
+            name: '過飽和パルス点火',
+            desc: '初めて結晶サージを発動させる',
+            hint: '結晶炉の過飽和度を高め、初の結晶サージを誘発する', effect: '結晶成長速度 +2%',
+            check: (s) => !!s.reactorEverSurged,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_9',
+            icon: '💥',
+            name: '臨界過飽和サージ',
+            desc: '過飽和度190%以上で結晶サージを発動させる',
+            hint: '限界ギリギリまで過飽和度を引き上げてからサージを解放する', effect: '結晶成長速度 +2%',
+            check: (s) => (s.reactorMaxSurgeSigma || 0) >= 190,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_10',
+            icon: '🌡️',
+            name: '超臨界水熱領域',
+            desc: '水熱炉の圧力を85%以上の超臨界領域へ到達させる',
+            hint: '炉圧を85%以上まで加圧し、超臨界オーバークロックを体験する', effect: '結晶成長速度 +2%',
+            check: (s) => !!s.reactorEverSupercritical || (s.reactorPressure || 0) >= 85,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_11',
+            icon: '🧪',
+            name: 'オストワルドの錬金術',
+            desc: 'オストワルド熟成を実行する',
+            hint: '結晶炉でオストワルド熟成を発動し、結晶の純度を高める', effect: '結晶成長速度 +2%',
+            check: (s) => !!s.reactorEverRipened || !!s.reactorRipeningActive,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_12',
+            icon: '🪨',
+            name: '種結晶の刻印',
+            desc: '種結晶岩盤へ結晶を刻印する',
+            hint: '炉の種結晶岩盤に結晶記憶を刻み込み、恒久的な成長基盤を作る', effect: '結晶成長速度 +2%',
+            check: (s) => !!s.reactorEverImprinted || ((s.reactorSeedBedrock && ((s.reactorSeedBedrock.goethite || 0) + (s.reactorSeedBedrock.hematite || 0) + (s.reactorSeedBedrock.magnetite || 0))) || 0) > 0,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_13',
+            icon: '🗿',
+            name: '結晶彫刻家デビュー',
+            desc: '結晶彫刻を1体クラフトする',
+            hint: '彫刻ギャラリーで最初の結晶彫刻を彫り上げる', effect: '結晶成長速度 +2%',
+            check: (s) => (s.unlockedSculptures && s.unlockedSculptures.length || 0) >= 1,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_14',
+            icon: '🏛️',
+            name: '結晶美術館の館長',
+            desc: '結晶彫刻を5体クラフトする',
+            hint: '5種類の結晶彫刻を制作し、ギャラリーを彩る', effect: '結晶成長速度 +2%',
+            check: (s) => (s.unlockedSculptures && s.unlockedSculptures.length || 0) >= 5,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_15',
+            icon: '✨',
+            name: '至高の彫刻全集',
+            desc: '結晶彫刻を全10種コンプリートする',
+            hint: 'すべての結晶彫刻を彫成し、完全なコレクションを完成させる', effect: '結晶成長速度 +2%',
+            check: (s) => (s.unlockedSculptures && s.unlockedSculptures.length || 0) >= 10,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_16',
+            icon: '💎',
+            name: '鏡面研磨の境地',
+            desc: 'いずれかの結晶彫刻を研磨 Lv.5 に到達させる',
+            hint: '展示した結晶彫刻を磨き上げ、研磨 Lv.5 に到達する', effect: '結晶成長速度 +2%',
+            check: (s) => !!(s.sculpturePolish && Object.values(s.sculpturePolish).some(p => p && (p.level || 0) >= 5)),
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_17',
+            icon: '🌟',
+            name: '神域の結晶研磨',
+            desc: 'いずれかの結晶彫刻を研磨 Lv.10 に到達させる',
+            hint: '一体の結晶彫刻を極限まで磨き抜き、研磨 Lv.10 に到達する', effect: '結晶成長速度 +2%',
+            check: (s) => !!(s.sculpturePolish && Object.values(s.sculpturePolish).some(p => p && (p.level || 0) >= 10)),
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_18',
+            icon: '🔬',
+            name: '格子迷宮の探求者',
+            desc: '結晶格子研究を10個習得する',
+            hint: '結晶格子迷宮を探索し、10個の研究ノードを解放する', effect: '結晶成長速度 +2%',
+            check: (s) => (s.unlockedStudies && s.unlockedStudies.length || 0) >= 10,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_19',
+            icon: '🧬',
+            name: '結晶構造の完全解析',
+            desc: '結晶格子研究を25個習得する',
+            hint: '結晶格子迷宮の深部まで踏み込み、25個の研究を習得する', effect: '結晶成長速度 +2%',
+            check: (s) => (s.unlockedStudies && s.unlockedStudies.length || 0) >= 25,
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
+        },
+        {
+            id: 'ach_cryst_20',
+            icon: '🏆',
+            name: '四大結晶試練の覇者',
+            desc: '結晶化の試練 CT1〜CT4 をすべて制覇する',
+            hint: '結晶化の試練 CT1〜CT4 をすべてクリアし、真の結晶職人の証を得る', effect: '結晶成長速度 +2%',
+            check: (s) => !!(s.trialLevels && [1, 2, 3, 4].every(id => (s.trialLevels[id] || 0) >= 1)),
+            visibilityCheck: (s) => (s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0
         }
     ],
     news: [
@@ -1190,7 +1413,31 @@ window.GAME_DATA = {
          "次元の裂け目から、古いバージョンのセーブデータが漏れ出している",
          "ニュース：錆の発生源を突き止めるため、錆太郎がブラックホールへ突入予定",
          "究極の研磨。それは、磨く対象を消滅させることにある",
-         "オフライン貯蔵システム『時の砂時計』、特許出願中"
+         "オフライン貯蔵システム『時の砂時計』、特許出願中",
+         "速報：水熱結晶炉の圧力が85%を超え、超臨界オーバークロック領域へ突入！",
+         "針鉄鉱（ゲーサイト）の黄金の針結晶、ジュエリー界からも熱い視線",
+         "赤鉄鉱（ヘマタイト）を高温乾燥炉で育てると、鏡のように職人の顔が映るらしい",
+         "磁鉄鉱（マグネタイト）の磁力が強すぎて、工房のスクレイパーが壁に張り付く珍事",
+         "赤金鉱（アカガナイト）の塩化物イオンが織りなす希少結晶、コレクター垂涎の逸品",
+         "過飽和度190%からの結晶サージ点火は、まさに超次元職人のロマン",
+         "水熱炉の蒸気ベントを忘れた新人、工房をアメジスト色の霧で満たしてしまう",
+         "オストワルド熟成中、小さな結晶が大きな結晶に吸収される様子は弱肉強食の縮図",
+         "種結晶岩盤への刻印完了。これで次の転生でも結晶の記憶が引き継がれる",
+         "超次元彫刻ギャラリー開館！一番人気は『始まりのスクレイパー像』",
+         "彫刻の研磨レベルがLv.10に到達。もはや光そのものが彫刻から逃げ出す輝き",
+         "結晶格子迷宮の奥底で、伝説の『三相共鳴ノード』が発見されたとの噂",
+         "結晶化の試練 CT1『絶対零度の炉』――冷却された炉内でも錆太郎の情熱は凍らない",
+         "結晶化の試練 CT2『減衰の迷宮』を突破した職人の手に、新たなブレーキ緩和の加護",
+         "結晶化の試練 CT3『単相の制約』に挑む職人たち、相転移の美学に目覚める",
+         "結晶化の試練 CT4『究極の結晶試練』制覇者、工房協会から名誉結晶匠の称号を授与",
+         "結晶化を経験した職人の前に、第6〜第10無限挑戦の『Lv.6〜8』が解禁された！",
+         "超次元錆日報・号外：『落とすだけの錆から、育てる結晶の時代へ』特集が重版決定",
+         "調和指数（H_I）が0.99を超えた瞬間、炉の中から美しい和音が響き渡ったという",
+         "展示スロットに3体の彫刻を並べてシナジー発動！工房全体が紫水晶のオーラに包まれる",
+         "粗結晶（Raw Crystallon）を眺めながら飲む珈琲は、職人のささやかな贅沢",
+         "超次元錆日報のバックナンバーを100種読破すると、クリックに不思議な気合が宿るらしい",
+         "結晶炉のpH調整にこだわりすぎた結果、リトマス試験紙だけで1次元分の錆を消費",
+         "アメジスト色の閃光とともに訪れる結晶化リセット――新たな次元工房が今、目を覚ます"
     ],
     newsArticles: {
         0: {

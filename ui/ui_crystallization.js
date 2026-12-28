@@ -648,6 +648,18 @@
                         <button type="button" id="btn-toggle-auto-safe-vent" class="reactor-action-btn" style="min-height: 44px; padding: 8px 10px; font-size: 0.82rem; font-weight: bold; border-radius: 6px; cursor: pointer;">自動安全排気: OFF</button>
                     </div>
                 </div>
+                <div style="margin-bottom: 12px;">
+                    <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">⚡ 自動結晶サージ (Auto-Surge)</div>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                        <button type="button" id="btn-toggle-auto-surge" class="reactor-action-btn" style="min-height: 44px; padding: 8px 12px; font-size: 0.82rem; font-weight: bold; border-radius: 6px; cursor: pointer; flex: 1 1 180px;">⚡ 自動結晶サージ: OFF</button>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span style="font-size: 0.78rem; color: var(--text-dim);">閾値:</span>
+                            <button type="button" class="btn-auto-surge-thresh" data-thresh="100" style="min-height: 44px; min-width: 54px; padding: 4px 10px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; cursor: pointer;">100%</button>
+                            <button type="button" class="btn-auto-surge-thresh" data-thresh="145" style="min-height: 44px; min-width: 54px; padding: 4px 10px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; cursor: pointer;">145%</button>
+                            <button type="button" class="btn-auto-surge-thresh" data-thresh="195" style="min-height: 44px; min-width: 54px; padding: 4px 10px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; cursor: pointer;">195%</button>
+                        </div>
+                    </div>
+                </div>
                 <div>
                     <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">📊 相別上限配分 (%) ＆ 質量還元 (80%粗結晶回収)</div>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -721,6 +733,30 @@
                 });
             }
 
+            const autoSurgeBtn = container.querySelector('#btn-toggle-auto-surge');
+            if (autoSurgeBtn) {
+                autoSurgeBtn.addEventListener('click', () => {
+                    if (!isReactorReady() || !state.reactorSettings) return;
+                    state.reactorSettings.autoSurgeEnabled = !(state.reactorSettings.autoSurgeEnabled === true);
+                    if (window.SoundManager && typeof SoundManager.play === 'function') SoundManager.play('click');
+                    saveNow();
+                    self.updateReactorUI();
+                });
+            }
+
+            container.querySelectorAll('.btn-auto-surge-thresh').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!isReactorReady() || !state.reactorSettings) return;
+                    const thresh = Number(btn.getAttribute('data-thresh'));
+                    if ([100, 145, 195].includes(thresh)) {
+                        state.reactorSettings.autoSurgeThreshold = thresh;
+                        if (window.SoundManager && typeof SoundManager.play === 'function') SoundManager.play('click');
+                        saveNow();
+                        self.updateReactorUI();
+                    }
+                });
+            });
+
             container.querySelectorAll('.btn-phase-cap-ratio').forEach(btn => {
                 btn.addEventListener('click', () => {
                     if (!isReactorReady() || !state.reactorSettings) return;
@@ -793,6 +829,33 @@
                 ventBtn.style.color = autoVentOn ? '#a3f7bf' : '#ccc';
                 ventBtn.style.opacity = isReady ? '1' : '0.45';
             }
+
+            const autoSurgeOn = state.reactorSettings.autoSurgeEnabled === true;
+            const autoSurgeThresh = [100, 145, 195].includes(state.reactorSettings.autoSurgeThreshold)
+                ? state.reactorSettings.autoSurgeThreshold
+                : 145;
+
+            const autoSurgeBtn = container.querySelector('#btn-toggle-auto-surge');
+            if (autoSurgeBtn) {
+                autoSurgeBtn.disabled = !isReady;
+                autoSurgeBtn.textContent = autoSurgeOn
+                    ? `⚡ 自動結晶サージ: ON (${autoSurgeThresh}%発動)`
+                    : '⚡ 自動結晶サージ: OFF';
+                autoSurgeBtn.style.background = autoSurgeOn ? 'rgba(241, 196, 15, 0.28)' : 'rgba(255, 255, 255, 0.06)';
+                autoSurgeBtn.style.border = autoSurgeOn ? '1px solid #f1c40f' : '1px solid rgba(255, 255, 255, 0.25)';
+                autoSurgeBtn.style.color = autoSurgeOn ? '#ffeaa7' : '#ccc';
+                autoSurgeBtn.style.opacity = isReady ? '1' : '0.45';
+            }
+
+            container.querySelectorAll('.btn-auto-surge-thresh').forEach(btn => {
+                const thresh = Number(btn.getAttribute('data-thresh'));
+                const isSelected = autoSurgeThresh === thresh;
+                btn.disabled = !isReady;
+                btn.style.background = isSelected ? 'rgba(241, 196, 15, 0.38)' : 'rgba(255, 255, 255, 0.06)';
+                btn.style.border = isSelected ? '1px solid #f1c40f' : '1px solid rgba(255, 255, 255, 0.2)';
+                btn.style.color = isSelected ? '#fff' : '#bbb';
+                btn.style.opacity = isReady ? '1' : '0.45';
+            });
 
             container.querySelectorAll('.btn-phase-cap-ratio').forEach(btn => {
                 const phase = btn.getAttribute('data-phase');

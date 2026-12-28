@@ -424,6 +424,20 @@
                 growthMult *= 2.0;
             }
 
+            // Crystal Achievements bonus: +2% growth speed per owned ach_cryst_* achievement
+            if (Array.isArray(state.achievements) && state.achievements.length > 0) {
+                let crystAchCount = 0;
+                for (let i = 0; i < state.achievements.length; i++) {
+                    const id = state.achievements[i];
+                    if (typeof id === 'string' && id.startsWith('ach_cryst_')) {
+                        crystAchCount++;
+                    }
+                }
+                if (crystAchCount > 0) {
+                    growthMult *= (1 + 0.02 * crystAchCount);
+                }
+            }
+
             return growthMult;
         },
 
@@ -481,6 +495,11 @@
                     state.reactorPressure = Math.max(0.0, state.reactorPressure - 2.0 * dt);
                 }
 
+                // Track supercritical pressure achievement flag
+                if (state.reactorPressure >= 85.0) {
+                    state.reactorEverSupercritical = true;
+                }
+
                 // Auto Safe Vent: vent cleanly at >= 88% pressure without blowout penalty
                 if (state.reactorSettings && state.reactorSettings.autoSafeVent === true && state.reactorPressure >= 88.0) {
                     state.reactorPressure = Math.max(0.0, state.reactorPressure - 35.0);
@@ -533,6 +552,7 @@
                             bestPhase = 'magnetite';
                         }
                         state.crystalMass[bestPhase] = (state.crystalMass[bestPhase] || 0.0) + converted;
+                        state.reactorEverRipened = true;
                     }
                 }
             }
@@ -569,6 +589,31 @@
             let sigma = (state.reactorDissolvedSolute / threshold) * 100.0;
             sigma = Math.min(200.0, Math.max(0.0, sigma));
             state.reactorSupersaturation = sigma;
+
+            // Auto-Surge: trigger automatically before spontaneous nucleation if enabled and threshold reached
+            if (state.reactorSettings && state.reactorSettings.autoSurgeEnabled === true) {
+                const thresh = [100, 145, 195].includes(state.reactorSettings.autoSurgeThreshold)
+                    ? state.reactorSettings.autoSurgeThreshold
+                    : 145;
+                if (state.reactorSupersaturation >= thresh && state.reactorDissolvedSolute > 0) {
+                    const mG = (state.crystalMass && state.crystalMass.goethite) || 0;
+                    const mH = (state.crystalMass && state.crystalMass.hematite) || 0;
+                    const mM = (state.crystalMass && state.crystalMass.magnetite) || 0;
+                    const mA = (state.crystalMass && state.crystalMass.akaganeite) || 0;
+                    const totalMass = mG + mH + mM + mA;
+                    const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 100.0;
+                    const remainingCap = Math.max(0, cap - totalMass);
+                    if (remainingCap > 0) {
+                        const capG = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('goethite') : 100) / 100);
+                        const capH = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('hematite') : 100) / 100);
+                        const capM = cap * ((typeof Calc.getPhaseCapRatio === 'function' ? Calc.getPhaseCapRatio('magnetite') : 100) / 100);
+                        const hasPhaseRoom = (capG - mG > 0) || (capH - mH > 0) || (capM - mM > 0);
+                        if (hasPhaseRoom && typeof Action.triggerCrystalSurge === 'function') {
+                            Action.triggerCrystalSurge({ silent: true });
+                        }
+                    }
+                }
+            }
 
             // Spontaneous nucleation: when supersaturation reaches 150%, convert 30% of dissolved solute automatically at normal efficiency
             if (state.reactorSupersaturation >= 150.0 && state.reactorDissolvedSolute > 0) {
@@ -1294,7 +1339,7 @@
             return true;
         },
 
-        triggerCrystalSurge: function() {
+        triggerCrystalSurge: function(options) {
             if (state.reactorBlowoutPenalty && state.reactorBlowoutPenalty > 0) {
                 return false;
             }
@@ -1409,10 +1454,14 @@
             const powderGain = Math.floor(surgedMass * 0.1);
             state.crystalPolishingPowder = (state.crystalPolishingPowder || 0) + powderGain;
 
+            state.reactorEverSurged = true;
+            state.reactorMaxSurgeSigma = Math.max(state.reactorMaxSurgeSigma || 0, sigma);
+
             state.reactorSupersaturation = 0.0;
             state.reactorDissolvedSolute = 0.0;
 
-            if (window.SoundManager && typeof window.SoundManager.play === 'function') {
+            const isSilent = Boolean(options && options.silent);
+            if (!isSilent && window.SoundManager && typeof window.SoundManager.play === 'function') {
                 window.SoundManager.play('click');
             }
             if (window.uiManager && typeof window.uiManager.update === 'function') {
@@ -1534,6 +1583,8 @@
             if (totalImprinted < 0.001) {
                 return { success: false, reason: 'insufficient_mass_or_capped' };
             }
+
+            state.reactorEverImprinted = true;
 
             if (window.SoundManager && typeof window.SoundManager.play === 'function') {
                 window.SoundManager.play('click');

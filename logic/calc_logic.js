@@ -139,6 +139,16 @@
             return goal;
         },
 
+        getChallengeMaxLevel: function(ch, targetState) {
+            if (!ch) return 8;
+            const s = targetState || (typeof state !== 'undefined' ? state : (typeof window !== 'undefined' ? window.state : null));
+            const isPostCryst = !!(s && ((s.crystallizationCount || 0) > 0 || (s.totalCrystallizationCount || 0) > 0));
+            if (isPostCryst && ch.postCrystMaxLevel) {
+                return ch.postCrystMaxLevel;
+            }
+            return ch.maxLevel || (ch.goalLogs ? ch.goalLogs.length : 8);
+        },
+
         getTotalCrystalMass: function() {
             if (!state.crystalMass) return 0;
             const g = Number(state.crystalMass.goethite) || 0;
@@ -156,7 +166,7 @@
                 }
                 if (chId >= 5 && chId <= 8 && state.crystalMilestones.includes('cryst_mile_8')) {
                     const ch = (window.GAME_DATA && GAME_DATA.challenges) ? GAME_DATA.challenges.find(c => c.id === chId) : null;
-                    const capLvl = (ch && (ch.maxLevel || (ch.goalLogs && ch.goalLogs.length))) || 8;
+                    const capLvl = ch ? this.getChallengeMaxLevel(ch) : 8;
                     currentLvl = Math.max(currentLvl, Math.min(8, capLvl));
                 }
             }
@@ -325,10 +335,10 @@
                 let nextCh = null, minLvl = Infinity;
                 GAME_DATA.challenges.forEach(c => {
                     const lvl = (s.challengeLevels && s.challengeLevels[c.id]) || 0;
-                    const cMax = c.maxLevel || (c.goalLogs ? c.goalLogs.length : 0);
+                    const cMax = this.getChallengeMaxLevel(c, s);
                     if (lvl < cMax && lvl < minLvl) { minLvl = lvl; nextCh = c; }
                 });
-                const maxLvl = nextCh ? (nextCh.maxLevel || nextCh.goalLogs.length) : 0;
+                const maxLvl = nextCh ? this.getChallengeMaxLevel(nextCh, s) : 0;
                 if (nextCh && minLvl < maxLvl) {
                     const targetLvl = minLvl + 1, goalLog = this.getChallengeGoalLog(nextCh.id);
                     const progress = Decimal.fromValue_noAlloc(s.pointsLog).div(goalLog).mul(100).min(100).max(0).toNumber();
@@ -858,6 +868,9 @@
                 if (state.achievements.includes('ach_88')) l = l.add(Math.log10(1.3));
                 if (state.achievements.includes('ach_89')) l = l.add(Math.log10(1.15));
                 if (state.achievements.includes('ach_ic_downshift')) l = l.add(Math.log10(1.1));
+                if (state.achievements.includes('ach_news_10')) l = l.add(Math.log10(1.05));
+                if (state.achievements.includes('ach_news_30')) l = l.add(Math.log10(1.08));
+                if (state.achievements.includes('ach_news_50')) l = l.add(Math.log10(1.10));
                 if (state.achievements.includes('ach_92')) l = l.add(Math.log10(300.0));
                 if (state.achievements.includes('ach_97')) l = l.add(5.0);
                 if (state.achievements.includes('ach_105')) l = l.add(15.0);
@@ -1080,6 +1093,7 @@
             if (state.achievements.includes('click_1m')) l = l.add(2.0);
             if (state.achievements.includes('ach_90')) l = l.add(2.0);
             if (state.achievements.includes('ach_93')) l = l.add(2.0);
+            if (state.achievements.includes('ach_news_100')) l = l.add(Math.log10(1.25));
             if (state.infinityUpgrades.includes('inf_click_echo')) {
                 l = l.add(state.prestigeMilestones.length * 0.5);
                 const d1Bought = (state.dimensions && state.dimensions[0]) ? state.dimensions[0].bought : 0;

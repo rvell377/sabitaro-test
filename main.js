@@ -148,7 +148,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (ch) {
                     const goalLog = window.gameLogic.getChallengeGoalLog(ch.id);
                     const currentLvl = (state.challengeLevels && state.challengeLevels[ch.id]) || 0;
-                    const maxAllowedLvl = ch.maxLevel || ch.goalLogs.length;
+                    const maxAllowedLvl = (window.Calc && typeof Calc.getChallengeMaxLevel === 'function')
+                        ? Calc.getChallengeMaxLevel(ch)
+                        : (ch.maxLevel || ch.goalLogs.length);
                     const elapsed = Date.now() - (state.challengeStartTime || state.startTime || Date.now());
                     if (elapsed >= 200 && decGte(state.pointsLog, goalLog - 1e-12)) {
                         if (!state.challengeLevels) state.challengeLevels = {};

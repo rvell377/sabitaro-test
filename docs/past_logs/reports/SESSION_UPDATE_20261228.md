@@ -80,3 +80,30 @@
 - **一括回帰テスト (`node scratch/run_all_tests.js`)**: **19 / 19 スイート 100% PASS (0 failed)**
 - **最終独立 Headless Edge E2E 監査**: **7 / 7 PASS（0 CRITICAL / 0 MAJOR / 0 MINOR）** — 80画面 `console.error: 0` / 404 `0` / overflow `0` / headerOverlap `0`、モバイル 44px 準拠 **180 / 180**。
 - **バックアップ**: `back_ups/20261228_goal_phase1/`, `back_ups/20261228_goal_phase2_reactor/`, `back_ups/20261228_goal_phase2_ui/`, `back_ups/20261228_goal_phase3/`
+
+
+---
+
+## 5. v0.1.7 公開向け厳選コンテンツ実装（内部バージョン `0.1.6.11` / `/goal` 完了追記）
+
+12/30 の一般公開に向けた v0.1.7 厳選コンテンツを実装・検証完了しました（公開表記 `v0.1.6` 維持、内部バージョン `0.1.6.11`・キャッシュバスト `?v=20261228h`）。
+
+### ① 実装内容
+1. **実績 24 個追加（107 → 131 個）**:
+   - ニュース閲覧種数実績 4 個（`ach_news_10/30/50/100`、`state.seenNewsIds` 連動、穏健な生産/クリック倍率）。
+   - 結晶化基幹実績 20 個（`ach_cryst_1..20`、初回/5/20回結晶化・各鉱物50g・3相同時保有・サージ/190%サージ・超臨界・熟成・岩盤刻印・彫刻1/5/10種・研磨Lv.5/10・格子研究10/25個・CT1〜4制覇、1個につき結晶成長速度 `+2%`）。
+2. **既存 IC 6〜10 の Lv.6〜8 2段階解禁**:
+   - `Calc.getChallengeMaxLevel(ch)` を新設し、Pre-Cryst は `Lv.5` 上限を維持、結晶化解放後（`crystallizationCount > 0`）に `Lv.6〜8`（`e550〜e4,000`）が開放される2段階上限設計を `calc_logic.js` / `challenge_logic.js` / `main.js` / `state_migrations.js` / `ui_manager.js` に統一。
+3. **自動結晶サージ（Auto-Surge）**:
+   - `reactorSettings.autoSurgeEnabled`（OFF/ON）と `autoSurgeThreshold`（`100% / 145% / 195%`）を追加し、150% 自発核発生より前に Cap 空き判定付き・無音で自動サージ発動。`#reactor-multi-crystal-controls` にモバイル 44px 準拠 UI を統合。
+4. **結晶化ネタ新規ニュース 24 件（368 → 392 件）＆ 結晶化リセット特別演出**:
+   - `triggerResetTransformEffect('crystallization')` 発動時に画面全体のアメジストフラッシュ＋軽量 CSS 結晶破片パーティクル 14 片（1.2 秒自動除去、`resetTransformEffect: false` で完全オフ）を追加。
+5. **モバイル 44px 完全化 ＆ ロードマップ更新**:
+   - 挑戦タブの難易度調整ボタン `#ch-down-1..10` / `#ch-up-1..10` をモバイル `44×44px` 化。
+   - `docs/ROADMAP_v0.2.0.md` へ v0.1.8〜v0.1.9 拡張案（IC 11〜16 / IC Lv.9〜12 / CT 5〜8 / 新自動化群）を反映。
+
+### ② 検証結果
+- **全プロダクション JS 構文チェック (`node -c`)**: **20 / 20 PASS (0 エラー)**
+- **一括回帰テスト (`node scratch/run_all_tests.js`)**: **20 / 20 スイート 100% PASS (0 failed)**（新設 `scratch/test_v017_final_content.js` 含む）
+- **最終独立 Headless Edge E2E 監査**: **全80画面 `console.error: 0` / 404 `0` / overflow `0` / headerOverlap `0`**、全厳選コンテンツ（実績 131・ニュース 392・IC 6〜10 2段階解禁・Auto-Surge・結晶化演出）100% PASS、モバイル `#ch-down/up` 44px 修正済み。
+- **バックアップ**: `back_ups/20261228_v017_content_ic/`, `back_ups/20261228_v017_autosurge_ver/`

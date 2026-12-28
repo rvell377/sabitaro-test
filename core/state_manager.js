@@ -4,7 +4,7 @@
  */
 
 (function(window) {
-    const CURRENT_VERSION = "0.1.6.10";
+    const CURRENT_VERSION = "0.1.6.11";
     const SAVE_KEY = 'sabitaro-save-v010'; // 互換性のため一旦既存のキーを使用
 
     // セーブデータ署名用 Salt
@@ -174,6 +174,8 @@
             aeration: 0,
             topotaxyEnabled: false,
             autoSafeVent: false,
+            autoSurgeEnabled: false,
+            autoSurgeThreshold: 145,
             phaseCapRatios: { goethite: 100, hematite: 100, magnetite: 100 }
         },
         // --- v0.1.6.02 Crystallization Gallery ---
@@ -212,6 +214,12 @@
         // --- v0.1.7.03 Step 4: Ostwald Warm-Bath Ripening & Seed Bedrock ---
         reactorRipeningActive: false,
         reactorSeedBedrock: { goethite: 0.0, hematite: 0.0, magnetite: 0.0 },
+        // --- v0.1.6.11 Crystal Achievement Tracking Flags (preserved across resets) ---
+        reactorEverSurged: false,
+        reactorMaxSurgeSigma: 0,
+        reactorEverSupercritical: false,
+        reactorEverRipened: false,
+        reactorEverImprinted: false,
         // --- v0.1.7.04 Phase 1: Offline Progress & Infinite Click Scaling ---
         lastOfflineSummary: null,
         lastOfflineSeconds: 0,

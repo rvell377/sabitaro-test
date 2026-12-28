@@ -306,7 +306,10 @@
                         if (!state.challengeMaxLevels) state.challengeMaxLevels = {};
                         if (!state.challengesCompleted) state.challengesCompleted = {};
                         for (let ic = 5; ic <= 8; ic++) {
-                            const targetLvl = (window.GAME_DATA && GAME_DATA.challenges) ? (GAME_DATA.challenges.find(c => c.id === ic)?.maxLevel || 8) : (ic === 5 ? 8 : 5);
+                            const chObj = (window.GAME_DATA && GAME_DATA.challenges) ? GAME_DATA.challenges.find(c => c.id === ic) : null;
+                            const targetLvl = (typeof Calc !== 'undefined' && typeof Calc.getChallengeMaxLevel === 'function' && chObj)
+                                ? Calc.getChallengeMaxLevel(chObj)
+                                : (chObj ? (chObj.postCrystMaxLevel || chObj.maxLevel || 8) : (ic === 5 ? 8 : 5));
                             state.challengeLevels[ic] = Math.max(state.challengeLevels[ic] || 0, targetLvl);
                             state.challengeMaxLevels[ic] = Math.max(state.challengeMaxLevels[ic] || 0, targetLvl);
                             state.challengesCompleted[ic] = true;
