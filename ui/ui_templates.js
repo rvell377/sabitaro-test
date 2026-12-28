@@ -841,7 +841,8 @@
                 const hasIM50Discount = state.infinityMilestones && state.infinityMilestones.includes('inf_mile_50');
                 const biCostLog = hasIM50Discount ? Math.log10(5e5) : 6;
                 const biCostLabel = hasIM50Discount ? "5.00e5" : "1.00e6";
-                this.elements.breakInfinityBtn.style.display = (decGte(state.infinityPointsLog, biCostLog) || state.isInfinityBroken) ? 'block' : 'none'; 
+                const hasReachedInfinity = (state.infinityCount >= 1) || ((state.totalInfinityCount || 0) >= 1) || state.isInfinityBroken || decGte(state.infinityPointsLog, 0);
+                this.elements.breakInfinityBtn.style.display = hasReachedInfinity ? 'block' : 'none'; 
                 this.elements.breakInfinityBtn.textContent = state.isInfinityBroken ? "🌌 限界は突破された" : `限界突破を実行 (${biCostLabel} ∞錆)`; 
                 this.elements.breakInfinityBtn.disabled = state.isInfinityBroken || decLt(state.infinityPointsLog, biCostLog); 
             }

@@ -384,12 +384,28 @@
             return 1.0;
         },
 
+        getSeedBedrockMass: function() {
+            const bedrock = typeof state !== 'undefined' && state ? state.reactorSeedBedrock : null;
+            return {
+                goethite: typeof bedrock?.goethite === 'number' ? bedrock.goethite : 0,
+                hematite: typeof bedrock?.hematite === 'number' ? bedrock.hematite : 0,
+                magnetite: typeof bedrock?.magnetite === 'number' ? bedrock.magnetite : 0
+            };
+        },
+
+        getNextCrystallizationCrystalMass: function() {
+            const bedrock = this.getSeedBedrockMass();
+            const seedStartRatio = 0.1;
+            return {
+                goethite: bedrock.goethite * seedStartRatio,
+                hematite: bedrock.hematite * seedStartRatio,
+                magnetite: bedrock.magnetite * seedStartRatio
+            };
+        },
+
         getSeedBedrockGrowthMultiplier: function() {
-            if (typeof state === 'undefined' || !state || !state.reactorSeedBedrock) return 1.0;
-            const g = (typeof state.reactorSeedBedrock.goethite === 'number') ? state.reactorSeedBedrock.goethite : 0.0;
-            const h = (typeof state.reactorSeedBedrock.hematite === 'number') ? state.reactorSeedBedrock.hematite : 0.0;
-            const m = (typeof state.reactorSeedBedrock.magnetite === 'number') ? state.reactorSeedBedrock.magnetite : 0.0;
-            const total = Math.max(0.0, g + h + m);
+            const { goethite, hematite, magnetite } = this.getSeedBedrockMass();
+            const total = Math.max(0.0, goethite + hematite + magnetite);
             if (total <= 0) return 1.0;
             return 1.0 + Math.log10(1.0 + total) * 0.15;
         },
@@ -1197,14 +1213,9 @@
             state.reactorVentCooldown = 0.0;
             state.reactorRipeningActive = false;
 
-            // Step 4: Seed Bedrock initial mass seeding (10% of imprinted seed mass)
-            const seedG = (state.reactorSeedBedrock && typeof state.reactorSeedBedrock.goethite === 'number') ? state.reactorSeedBedrock.goethite : 0.0;
-            const seedH = (state.reactorSeedBedrock && typeof state.reactorSeedBedrock.hematite === 'number') ? state.reactorSeedBedrock.hematite : 0.0;
-            const seedM = (state.reactorSeedBedrock && typeof state.reactorSeedBedrock.magnetite === 'number') ? state.reactorSeedBedrock.magnetite : 0.0;
+            // 結晶化後の初期質量は相ごとの母岩刻印量から決まる。
             state.crystalMass = {
-                goethite: seedG * 0.1,
-                hematite: seedH * 0.1,
-                magnetite: seedM * 0.1,
+                ...Calc.getNextCrystallizationCrystalMass(),
                 akaganeite: 0.0
             };
             state.lastCrystallizationTime = nowTime;

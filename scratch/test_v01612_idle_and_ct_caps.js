@@ -176,6 +176,27 @@ state.unlockedStudies = [1];
 state.crystalMilestones = ['cryst_mile_6', 'cryst_mile_8'];
 assert(Calc.getMaxExhibitionSlots() === 4, `Study 1 + CM6 + CM8 grants 4 slots (got ${Calc.getMaxExhibitionSlots()})`);
 
+// 8. CT click accounting via applyRustGain (manual + auto-click survive next tick, no cheese-clear)
+resetState();
+state.dimensions = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, countLog: new Decimal(-Infinity), bought: 0 }));
+state.crystallizationCount = 3;
+state.isInfinityBroken = true;
+state.infinityCount = 100;
+state.infinityPointsLog = new Decimal(200);
+state.infinityMilestones = ['inf_mile_1', 'inf_mile_2', 'inf_mile_5', 'inf_mile_10', 'inf_mile_20', 'inf_mile_50'];
+Action.startTrial(1);
+state.dimensions[0].bought = 10;
+state.dimensions[0].countLog = new Decimal(500);
+const ctClickLog = Calc.getClickPowerLog();
+gameLogic.applyRustGain(ctClickLog);
+const ctAfterClick = state.pointsLog.toNumber();
+const ctAfterClickRaw = state.trialRawPointsLog.toNumber();
+gameLogic.produce(0.1);
+const ctAfterTick = state.pointsLog.toNumber();
+assert(ctAfterClickRaw >= ctClickLog.toNumber() - 1e-6, `CT1 click accumulates into trialRawPointsLog (raw=e${ctAfterClickRaw.toFixed(1)}, click=e${ctClickLog.toNumber().toFixed(1)})`);
+assert(ctAfterClick > 100 && ctAfterTick >= ctAfterClick, `CT1 click gain survives next produce() tick (e${ctAfterClick.toFixed(1)} -> e${ctAfterTick.toFixed(1)})`);
+assert(ctAfterTick < 350, `CT1 under-geared + clicks cannot cheese-clear e350 (got e${ctAfterTick.toFixed(1)})`);
+
 console.log('========================================================================');
 console.log(`RESULTS: ${passed} / ${passed + failed} PASSED (${((passed / (passed + failed)) * 100).toFixed(1)}%)`);
 console.log('========================================================================');

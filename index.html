@@ -6,7 +6,7 @@
     <title>超次元・錆び落とし職人・錆太郎 v0.1.7</title>
     <link rel="icon" href="data:image/x-icon;base64,=">
     <link rel="shortcut icon" href="data:image/x-icon;base64,=">
-    <link rel="stylesheet" href="style.css?v=20261228k">
+    <link rel="stylesheet" href="style.css?v=20261228l">
 </head>
 <body>
     <div id="crunch-overlay"></div>
@@ -1332,8 +1332,8 @@
                 <section class="reactor-help-section">
                     <h4>3. 複数結晶の並行育成（相別上限比率・部分還元・熱トポタキシ ON/OFF）</h4>
                     <ul>
-                        <li>各結晶相は総上限 (Cap) に対する<b>相別上限比率</b>に応じて成長枠を分け合うため、1相に偏らず複数相を並行育成できます。</li>
-                        <li><b>部分還元</b>・<b>熱トポタキシ (ON/OFF)</b> を使うと、既存結晶を別相へ転移させたり、熱蒸気による時間加速効果を狙うことができます。必要な相を育てたい場合はトポタキシのON/OFFを切り替えましょう。</li>
+                        <li><b>3相均等</b>を選ぶと、針鉄鉱・赤鉄鉱・磁鉄鉱を育てやすい環境に変わり、各相の成長上限が総容量の34%になります。</li>
+                        <li>総容量が埋まっているときは、<b>部分還元</b>で空きを作れます。針鉄鉱を赤鉄鉱に変えずに保つには、<b>熱トポタキシ変換</b>をOFFにします。</li>
                     </ul>
                 </section>
 
@@ -1341,7 +1341,7 @@
                     <h4>4. オストワルド熟成 (60〜80℃) ＆ 種結晶岩盤刻印</h4>
                     <ul>
                         <li><b>オストワルド熟成</b>をONにして温度を <b>60〜80℃</b> に保つと、不純物（アカガネイト）を徐々に分解し、その50%を現在最も適合度の高い良質結晶相へ再結晶化します。</li>
-                        <li><b>種結晶岩盤刻印</b>を行うと現在の結晶の一部がリアクター底部に恒久刻印され、結晶化リセット後も消えない永続成長倍率ボーナスを獲得できます。</li>
+                        <li><b>種結晶岩盤刻印</b>は、針鉄鉱・赤鉄鉱・磁鉄鉱の現在量の最大5%ずつを消費します。結晶化リセット後は各相の恒久刻印量の10%から育成を開始し、刻印のない相は0gから始まります。刻印量に応じて恒久成長ボーナスも増えます。</li>
                     </ul>
                 </section>
 
@@ -1404,26 +1404,26 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-    <script src="break_eternity.js?v=20261228k"></script>
-    <script src="data/database.js?v=20261228k"></script>
-    <script src="core/math_utils.js?v=20261228k"></script>
-    <script src="core/security_utils.js?v=20261228k"></script>
-    <script src="core/state_migrations.js?v=20261228k"></script>
-    <script src="core/state_manager.js?v=20261228k"></script>
-    <script src="core/report_manager.js?v=20261228k"></script>
-    <script src="core/debug_manager.js?v=20261228k"></script>
-    <script src="core/sound_manager.js?v=20261228k"></script>
-    <script src="logic/calc_logic.js?v=20261228k"></script>
-    <script src="logic/game_logic.js?v=20261228k"></script>
-    <script src="logic/crystallization_logic.js?v=20261228k"></script>
-    <script src="logic/challenge_logic.js?v=20261228k"></script>
-    <script src="logic/autobuyer_logic.js?v=20261228k"></script>
-    <script src="ui/ui_formatter.js?v=20261228k"></script>
-    <script src="ui/ui_templates.js?v=20261228k"></script>
-    <script src="ui/ui_mobile.js?v=20261228k"></script>
-    <script src="ui/ui_crystallization.js?v=20261228k"></script>
-    <script src="ui/ui_manager.js?v=20261228k"></script>
-    <script src="main.js?v=20261228k"></script>
+    <script src="break_eternity.js?v=20261228l"></script>
+    <script src="data/database.js?v=20261228l"></script>
+    <script src="core/math_utils.js?v=20261228l"></script>
+    <script src="core/security_utils.js?v=20261228l"></script>
+    <script src="core/state_migrations.js?v=20261228l"></script>
+    <script src="core/state_manager.js?v=20261228l"></script>
+    <script src="core/report_manager.js?v=20261228l"></script>
+    <script src="core/debug_manager.js?v=20261228l"></script>
+    <script src="core/sound_manager.js?v=20261228l"></script>
+    <script src="logic/calc_logic.js?v=20261228l"></script>
+    <script src="logic/game_logic.js?v=20261228l"></script>
+    <script src="logic/crystallization_logic.js?v=20261228m"></script>
+    <script src="logic/challenge_logic.js?v=20261228l"></script>
+    <script src="logic/autobuyer_logic.js?v=20261228l"></script>
+    <script src="ui/ui_formatter.js?v=20261228l"></script>
+    <script src="ui/ui_templates.js?v=20261228l"></script>
+    <script src="ui/ui_mobile.js?v=20261228l"></script>
+    <script src="ui/ui_crystallization.js?v=20261228m"></script>
+    <script src="ui/ui_manager.js?v=20261228l"></script>
+    <script src="main.js?v=20261228l"></script>
     <!-- Debug Floating Window -->
     <div id="debug-floating-window" class="dev-only hidden">
         <div class="debug-header" id="debug-drag-handle">

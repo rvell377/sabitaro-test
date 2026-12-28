@@ -3293,8 +3293,12 @@ window.currentTab = "dimensions";
 
             addEv(this.elements.metalObject, 'click', (e) => {
                 let pL = gameLogic.getClickPowerLog(); 
-                state.pointsLog = addLog(state.pointsLog, pL); 
-                state.totalRustLog = addLog(state.totalRustLog !== undefined ? state.totalRustLog : new Decimal(-Infinity), pL);
+                if (typeof gameLogic.applyRustGain === 'function') {
+                    gameLogic.applyRustGain(pL);
+                } else {
+                    state.pointsLog = addLog(state.pointsLog, pL); 
+                    state.totalRustLog = addLog(state.totalRustLog !== undefined ? state.totalRustLog : new Decimal(-Infinity), pL);
+                }
                 if (state.maxPointsLog === undefined || state.maxPointsLog === null || decGt(state.pointsLog, state.maxPointsLog)) {
                     state.maxPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
                 }

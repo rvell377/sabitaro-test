@@ -553,9 +553,7 @@
             }
 
             // Seed Bedrock values update
-            const seedG = (state.reactorSeedBedrock && typeof state.reactorSeedBedrock.goethite === 'number') ? state.reactorSeedBedrock.goethite : 0.0;
-            const seedH = (state.reactorSeedBedrock && typeof state.reactorSeedBedrock.hematite === 'number') ? state.reactorSeedBedrock.hematite : 0.0;
-            const seedM = (state.reactorSeedBedrock && typeof state.reactorSeedBedrock.magnetite === 'number') ? state.reactorSeedBedrock.magnetite : 0.0;
+            const { goethite: seedG, hematite: seedH, magnetite: seedM } = Calc.getSeedBedrockMass();
 
             const seedGoethiteVal = (this.elements && this.elements.seedGoethiteVal) || document.getElementById('seed-goethite-val');
             const seedHematiteVal = (this.elements && this.elements.seedHematiteVal) || document.getElementById('seed-hematite-val');
@@ -572,9 +570,8 @@
 
             const seedInitialMassVal = (this.elements && this.elements.seedInitialMassVal) || document.getElementById('seed-initial-mass-val');
             if (seedInitialMassVal) {
-                const totalSeed = seedG + seedH + seedM;
-                const nextInitial = totalSeed * 0.1;
-                seedInitialMassVal.textContent = `${nextInitial.toFixed(1)}g (合計刻印 ${totalSeed.toFixed(1)}g)`;
+                const { goethite, hematite, magnetite } = Calc.getNextCrystallizationCrystalMass();
+                seedInitialMassVal.textContent = `針鉄鉱 ${goethite.toFixed(1)}g / 赤鉄鉱 ${hematite.toFixed(1)}g / 磁鉄鉱 ${magnetite.toFixed(1)}g`;
             }
 
             // Seed Bedrock Imprint Button
@@ -630,8 +627,10 @@
             container.innerHTML = `
                 <h4 style="margin: 0 0 10px 0; color: #c084fc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                     <span>🧬 多相共存・安全運転コントロール</span>
-                    <span class="brass-plaque" style="font-size: 0.7rem; padding: 2px 6px;">MULTI-PHASE SAFETY</span>
                 </h4>
+                <p style="margin: 0 0 12px; font-size: 0.85rem; line-height: 1.5;">
+                    <strong>3種類を同時に育てる</strong>には「3相均等」を選びます。各相の成長上限が総容量の34%になり、ほかの相にも空きが残ります。針鉄鉱の相転移を防ぐには「熱トポタキシ変換」をOFFにします。
+                </p>
                 <div style="margin-bottom: 12px;">
                     <div style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 6px;">⚡ クイック環境プリセット</div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px;">

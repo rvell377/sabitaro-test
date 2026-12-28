@@ -342,10 +342,20 @@ console.log('\n--- [C8] IM50 Break Infinity Discount UI (5.00e5 vs 1.00e6) ---')
     state.infinityPointsLog = new Decimal(Math.log10(5e5));
     state.isInfinityBroken = false;
 
-    // Without IM50
+    // Before reaching Infinity (no BC, IP = -Infinity): button stays hidden
+    state.infinityCount = 0;
+    state.totalInfinityCount = 0;
+    state.infinityPointsLog = new Decimal(-Infinity);
     state.infinityMilestones = [];
     uiManager.updateUIResetButtons('Scientific');
-    assert(biBtn.style.display === 'none' && biBtn.disabled === true, 'Without IM50, Break Infinity button hidden/disabled at 5e5 IP');
+    assert(biBtn.style.display === 'none' && biBtn.disabled === true, 'Before reaching Infinity, Break Infinity button stays hidden');
+
+    // After reaching Infinity (5e5 IP) without IM50: visible & disabled with 1.00e6 cost
+    state.infinityCount = 1;
+    state.infinityPointsLog = new Decimal(Math.log10(5e5));
+    state.infinityMilestones = [];
+    uiManager.updateUIResetButtons('Scientific');
+    assert(biBtn.style.display === 'block' && biBtn.disabled === true, 'Without IM50, Break Infinity button visible & disabled at 5e5 IP');
     assert(biBtn.textContent.includes('1.00e6'), `Without IM50, Break Infinity button shows 1.00e6 (${biBtn.textContent})`);
 
     // With IM50

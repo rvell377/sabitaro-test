@@ -162,3 +162,18 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
   - `curP` 依存の急落（`factor = 1/(1 + delta*100)`）を撤廃し、`limit * 0.80` から滑らかに漸近圧縮することで、全 5 CT 段階（Pre-CT1: `2240→2877` / CT1: `6080→7787` / CT2: `36000→46040` / CT3: `96000→122751` / CT4: `0.80*L→1.035*L`）で垂直壁ドンと RPS 急落を根絶。
 - **CM8 展示スロット修正** (`logic/crystallization_logic.js`): `Math.max(slots, 3)` → `slots += 1`（Study 1 + CM6 + CM8 = 4 枠）。
 - **検証**: 一括回帰テスト `node scratch/run_all_tests.js` **21 / 21 スイート 100% PASS**（`test_v01612_idle_and_ct_caps.js` 18/18 PASS）。バックアップ: `back_ups/20261228_v01614_smooth_softcap/`。
+
+---
+
+## v0.1.6.15 (2026-12-28) — BIボタン視認性改善 & CT中クリック正規換算
+
+- **Break Infinity (BI) ボタンの表示条件改善** (`ui/ui_templates.js`):
+  - 従来は `IP >= biCostLog` になるまで `#break-infinity-btn` が `display: none` のまま隠れており、IM50到達前にBIの存在や必要コスト（`1.00e6 ∞錆` / IM50達成で `5.00e5 ∞錆`）を把握できなかった。
+  - 無限到達後（`infinityCount >= 1 || totalInfinityCount >= 1 || isInfinityBroken || IP >= 1`）からボタンを常時表示し、コスト未達時は disabled 状態で必要コストを明示するよう改善（無限到達前は引き続き非表示）。
+- **結晶化の試練 (CT) 中の手動クリック・自動クリック正規換算** (`logic/game_logic.js`, `ui/ui_manager.js`):
+  - 従来はクリック獲得分を `state.pointsLog` に直接加算していたため、次ティックの `Calc.applyTrialLogCompression(state.trialRawPointsLog, state.activeCrystalTrial)` による上書きで消失していた。
+  - 共通ヘルパー `gameLogic.applyRustGain(gainLog)` を新設し、手動クリック（`ui/ui_manager.js`）および自動クリック（`logic/game_logic.js` `produce()`）の双方を経由させることで、CT中は `state.trialRawPointsLog` へ累積→対数圧縮を適用するよう統一。
+  - CT1〜CT4 シミュレーションにより、クリック換算込みでも装備不足でのチーズクリアは不可（CT1 `e215/e350`, CT2 `e448/e700`, CT3 `e970/e1400`, CT4 `e1388/e2200`）かつ適正装備で正常クリアできることを確認。
+- **キャッシュバスト・バージョン更新**: `0.1.6.15` / `?v=20261228l`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
+- **バックアップ**: `back_ups/20261228_v01615_bi_and_ct_click/`
+- **回帰テスト**: 全 21/21 スイート PASS（`test_phaseA_p0_audit_fixes.js` C8 46/46 PASS、`test_v01612_idle_and_ct_caps.js` 21/21 PASS）。

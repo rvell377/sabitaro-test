@@ -284,6 +284,23 @@
 
 
 
+        applyRustGain: function(gainLog) {
+            if (!decGt(gainLog, -Infinity)) return;
+            if (state.activeCrystalTrial) {
+                if (state.trialRawPointsLog === undefined || state.trialRawPointsLog === null) {
+                    state.trialRawPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
+                }
+                state.trialRawPointsLog = addLog(state.trialRawPointsLog, gainLog);
+                state.pointsLog = (typeof Calc !== 'undefined' && typeof Calc.applyTrialLogCompression === 'function')
+                    ? Calc.applyTrialLogCompression(state.trialRawPointsLog, state.activeCrystalTrial)
+                    : state.trialRawPointsLog;
+            } else {
+                if (decGt(Decimal.sub(state.pointsLog, gainLog), 14)) state.pendingPointsLog = addLog(state.pendingPointsLog, gainLog);
+                else state.pointsLog = addLog(state.pointsLog, gainLog);
+            }
+            state.totalRustLog = addLog(state.totalRustLog !== undefined ? state.totalRustLog : new Decimal(-Infinity), gainLog);
+        },
+
         produce: function(dt) {
             if (dt <= 0) return;
 
@@ -351,9 +368,7 @@
                 : 0;
             if (clicksPerSec > 0) {
                 const autoClickLog = this.getClickPowerLog().add(Math.log10(clicksPerSec)).add(dtLog);
-                if (decGt(Decimal.sub(state.pointsLog, autoClickLog), 14)) state.pendingPointsLog = addLog(state.pendingPointsLog, autoClickLog);
-                else state.pointsLog = addLog(state.pointsLog, autoClickLog);
-                state.totalRustLog = addLog(state.totalRustLog !== undefined ? state.totalRustLog : new Decimal(-Infinity), autoClickLog);
+                this.applyRustGain(autoClickLog);
                 if (!state.autoStats) state.autoStats = { dimBuys: 0, tickBuys: 0, upgradeBuys: 0, crunches: 0, prestiges: 0, sacrifices: 0, autoClicks: 0 };
                 state.autoStats.autoClicks = (state.autoStats.autoClicks || 0) + (clicksPerSec * dt);
             }
