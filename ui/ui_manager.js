@@ -710,37 +710,52 @@ window.currentTab = "dimensions";
             return nextMode;
         },
 
-        getActiveAutobuyerCount: function() {
-            if (!state.autobuyers) return 0;
-            // 正当な12種のオートバイヤーキー（d1-d8, tick, crunch, prestige, sacrifice）のみを対象とする
-            const VALID_AUTOBUYER_KEYS = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'tick', 'crunch', 'prestige', 'sacrifice'];
-            return VALID_AUTOBUYER_KEYS.filter(key => state.autobuyers[key] === true).length;
-        },
-
-        getUnlockedAutobuyerCount: function() {
-            if (state.debugMode) return 12;
-            let count = 0;
+        getUnlockedAutobuyerKeys: function() {
+            const keys = [];
             const isPostBC = window.gameLogic && typeof window.gameLogic.isPostBC === 'function' && window.gameLogic.isPostBC();
             const hasEcho2 = state.eternalUpgrades && state.eternalUpgrades.includes('inf_echo_2');
             const chLvl = state.challengeLevels || {};
 
+            // 自動クリック (実際に自動クリック源がある時のみ)
+            const rawAutoClickRate = (window.Calc && typeof Calc.getRawAutoClickRate === 'function') ? Calc.getRawAutoClickRate() : 0;
+            if (rawAutoClickRate > 0) keys.push('autoClick');
+
+            // 通常強化 自動購入 (inf_auto_upg 所持時のみ)
+            if (state.infinityUpgrades && state.infinityUpgrades.includes('inf_auto_upg')) keys.push('normalUpgrades');
+
+            // ∞強化 自動購入 (限界突破済み または CM7所持時のみ)
+            if (state.isInfinityBroken || (state.crystalMilestones && state.crystalMilestones.includes('cryst_mile_7'))) keys.push('infUpgrades');
+
             // D1 (IC4)
-            if ((isPostBC && (chLvl[4] || 0) >= 1) || hasEcho2) count++;
+            if ((isPostBC && (chLvl[4] || 0) >= 1) || hasEcho2) keys.push('d1');
             // D2 (IC3)
-            if ((isPostBC && (chLvl[3] || 0) >= 1) || hasEcho2) count++;
+            if ((isPostBC && (chLvl[3] || 0) >= 1) || hasEcho2) keys.push('d2');
             // D3-D8 (IC9)
-            if ((isPostBC && (chLvl[9] || 0) >= 1) || hasEcho2) count += 6;
+            if ((isPostBC && (chLvl[9] || 0) >= 1) || hasEcho2) keys.push('d3', 'd4', 'd5', 'd6', 'd7', 'd8');
             // Tick (IC1)
-            if ((isPostBC && (chLvl[1] || 0) >= 1) || hasEcho2) count++;
+            if ((isPostBC && (chLvl[1] || 0) >= 1) || hasEcho2) keys.push('tick');
             // Crunch (IC6 or et_auto_inf)
-            if ((isPostBC && (chLvl[6] || 0) >= 1) || (state.eternalUpgrades && state.eternalUpgrades.includes('et_auto_inf'))) count++;
+            if ((isPostBC && (chLvl[6] || 0) >= 1) || (state.eternalUpgrades && state.eternalUpgrades.includes('et_auto_inf'))) keys.push('crunch');
             // Prestige (inf_mile_10)
-            if (state.infinityMilestones && state.infinityMilestones.includes('inf_mile_10')) count++;
+            if (state.infinityMilestones && state.infinityMilestones.includes('inf_mile_10')) keys.push('prestige');
             // Sacrifice (IC8 Lv.5 reward)
             if (window.gameLogic && typeof window.gameLogic.getChallengeReward === 'function') {
-                if (window.gameLogic.getChallengeReward(8) === 'auto') count++;
+                if (window.gameLogic.getChallengeReward(8) === 'auto') keys.push('sacrifice');
             }
-            return count;
+            return keys;
+        },
+
+        getActiveAutobuyerCount: function() {
+            if (!state.autobuyers) return 0;
+            const unlocked = this.getUnlockedAutobuyerKeys();
+            return unlocked.filter(key => {
+                if (key === 'autoClick' || key === 'normalUpgrades') return state.autobuyers[key] !== false;
+                return state.autobuyers[key] === true;
+            }).length;
+        },
+
+        getUnlockedAutobuyerCount: function() {
+            return this.getUnlockedAutobuyerKeys().length;
         },
 
         updateModeContext: function() {
@@ -1702,9 +1717,10 @@ window.currentTab = "dimensions";
                 `;
             } else if (currentTab === 'automation-tab') {
                 const auto = state.autobuyers || {};
-                const dimCount = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8'].filter(k => auto[k] === true).length;
+                const unlockedKeys = this.getUnlockedAutobuyerKeys();
+                const dimCount = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8'].filter(k => unlockedKeys.includes(k) && auto[k] === true).length;
                 const totalActive = this.getActiveAutobuyerCount();
-                const unlockedCount = this.getUnlockedAutobuyerCount();
+                const unlockedCount = unlockedKeys.length;
                 const accent = 'var(--color-secondary)';
                 html = `
                     <div style="background: linear-gradient(135deg, rgba(46, 204, 113, 0.05), rgba(0,0,0,0.2)); border-radius: 16px; padding: 15px; border: 1px solid ${accent}44;">
