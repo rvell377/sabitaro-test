@@ -195,35 +195,35 @@ window.GAME_DATA = {
         },
         { 
             id: 6, name: '第6挑戦', desc: '実績ボーナス無効下で目標達成', 
-            goalLogs: [35, 85, 160, 250, 308, 550, 1100, 2000],
+            goalLogs: [35, 85, 160, 250, 308, 1200, 3500, 12000],
             rewardType: 'autobuyer', targetDim: 'crunch',
             maxLevel: 5,
             postCrystMaxLevel: 8
         },
         { 
             id: 7, name: '第7挑戦', desc: '「錆の重力」デバフ下で目標達成', 
-            goalLogs: [30, 80, 150, 240, 308, 600, 1400, 2800],
+            goalLogs: [30, 80, 150, 240, 308, 1500, 4500, 15000],
             rewardType: 'mult', targetDim: 'gravity',
             maxLevel: 5,
             postCrystMaxLevel: 8
         },
         { 
             id: 8, name: '第8挑戦', desc: '供犠効率低下下で目標達成', 
-            goalLogs: [35, 90, 170, 260, 308, 700, 1800, 3500],
+            goalLogs: [35, 90, 170, 260, 308, 1800, 5000, 18000],
             rewardType: 'mult', targetDim: 'sacrifice',
             maxLevel: 5,
             postCrystMaxLevel: 8
         },
         { 
             id: 9, name: '精密作業', desc: '第1〜第7次元の生産力が 0 になり、第8次元のみが機能する。また購入コストの増加率が大幅に上昇する。', 
-            goalLogs: [15, 50, 120, 220, 308, 600, 1500, 3000], 
+            goalLogs: [15, 50, 120, 220, 308, 1600, 4800, 16000], 
             rewardType: 'interval', targetDim: 'all',
             maxLevel: 5,
             postCrystMaxLevel: 8
         },
         { 
             id: 10, name: '次元崩壊', desc: '全ての生産倍率（記憶、実績等）が無効化される。', 
-            goalLogs: [20, 60, 140, 250, 308, 700, 2000, 4000], 
+            goalLogs: [20, 60, 140, 250, 308, 1000, 3000, 10000], 
             rewardType: 'mult', targetDim: 'ip',
             maxLevel: 5,
             postCrystMaxLevel: 8

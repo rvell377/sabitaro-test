@@ -507,6 +507,12 @@
                 if (this.hasInfinityMilestone('inf_mile_100')) gain = gain.add(Math.log10(628));
                 const ic10Reward = this.getChallengeReward(10);
                 if (typeof ic10Reward === 'number') gain = gain.add(Math.log10(ic10Reward));
+                // IC 6 Lv. 6-8: IP gain bonus (x100 / x1e4 / x1e6)
+                const lvl6 = (state.challengeLevels && state.challengeLevels[6]) || 0;
+                if (lvl6 >= 6) {
+                    const ipLogs = [2, 4, 6];
+                    gain = gain.add(ipLogs[Math.min(2, lvl6 - 6)]);
+                }
             }
 
             // speed_crunch
@@ -712,6 +718,12 @@
                     } else if (ic8Reward === 'auto') {
                         sac = sac.add(1.0); // Keep 10x sacrifice multiplier from Lv.4
                     }
+                    // IC 8 Lv. 6-8: Sacrifice mult bonus (x1e4 / x1e8 / x1e15)
+                    const lvl8 = (state.challengeLevels && state.challengeLevels[8]) || 0;
+                    if (lvl8 >= 6) {
+                        const sacLogs = [4, 8, 15];
+                        sac = sac.add(sacLogs[Math.min(2, lvl8 - 6)]);
+                    }
                 }
                 l = l.add(sac); 
                 if (state.infinityUpgrades.includes('dim_sing_8')) {
@@ -818,6 +830,18 @@
                 if (lvl4 >= 6 && id === 0) {
                     const mults = [500, 2000, 10000];
                     l = l.add(Math.log10(mults[lvl4 - 6] || 10000));
+                }
+                // IC 7 Lv. 6-8: Global mult (x1e5 / x1e10 / x1e20)
+                const lvl7 = (state.challengeLevels && state.challengeLevels[7]) || 0;
+                if (lvl7 >= 6) {
+                    const gLogs = [5, 10, 20];
+                    l = l.add(gLogs[Math.min(2, lvl7 - 6)]);
+                }
+                // IC 9 Lv. 6-8: T8 mult (id == 7, x1e6 / x1e12 / x1e25)
+                const lvl9 = (state.challengeLevels && state.challengeLevels[9]) || 0;
+                if (lvl9 >= 6 && id === 7) {
+                    const t8Logs = [6, 12, 25];
+                    l = l.add(t8Logs[Math.min(2, lvl9 - 6)]);
                 }
             }
 
@@ -1313,11 +1337,11 @@
                     goethiteWallBoost = Math.max(0, mG - 20.0) * 18.0;
                 } else if (crystCount === 3) {
                     // 4周目目標: 15〜60m / sim_step3 Run 3 (3〜8h)
-                    slopePerIp = 70.0 + studyBoost * 4.0;
-                    flatBonus = 85.0;
-                    excessPow = 0.62;
-                    excessMul = 1.5;
-                    goethiteWallBoost = Math.max(0, mG - 20.0) * 18.0;
+                    slopePerIp = 68.0 + studyBoost * 4.0;
+                    flatBonus = 78.0;
+                    excessPow = 0.61;
+                    excessMul = 1.45;
+                    goethiteWallBoost = Math.max(0, mG - 20.0) * 16.0;
                 } else if (crystCount === 4) {
                     // 5周目目標: 10〜40m / sim_step3 Run 4 (15〜60m)
                     slopePerIp = 115.0 + studyBoost * 7.0;

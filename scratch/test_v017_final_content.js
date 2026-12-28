@@ -145,7 +145,30 @@ const mainJs = fs.readFileSync(path.join(rootDir, 'main.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 assert(css.includes('.cryst-reset-flash-overlay') && css.includes('.cryst-reset-shard'), 'style.css defines crystallization reset flash and shard animations');
 assert(mainJs.includes('getChallengeMaxLevel'), 'main.js uses Calc.getChallengeMaxLevel for IC clear clamping');
-assert(indexHtml.includes('?v=20261228i'), 'index.html updated cache-bust to ?v=20261228i');
+assert(indexHtml.includes('?v=20261228j'), 'index.html updated cache-bust to ?v=20261228j');
+
+// 7. IC 6-10 Lv.6-8 Rewards & UI descriptions
+resetState();
+state.crystallizationCount = 1;
+state.infinityCount = 100;
+state.isInfinityBroken = true;
+state.pointsLog = new Decimal(1000);
+state.challengeLevels = { 6: 5, 7: 5, 8: 5, 9: 5, 10: 5 };
+const icBaseIp = Calc.getInfGainLog().toNumber();
+const icBaseD0 = Calc.getDimMultLog(0).toNumber();
+const icBaseD7 = Calc.getDimMultLog(7).toNumber();
+const icBaseCp = Calc.getCPGain();
+state.challengeLevels = { 6: 8, 7: 8, 8: 8, 9: 8, 10: 8 };
+const icBoostIp = Calc.getInfGainLog().toNumber();
+const icBoostD0 = Calc.getDimMultLog(0).toNumber();
+const icBoostD7 = Calc.getDimMultLog(7).toNumber();
+const icBoostCp = Calc.getCPGain();
+assert((icBoostIp - icBaseIp) >= 5.0, `IC6 Lv.8 strongly boosts IP gain under IP brake (${icBaseIp.toFixed(2)} -> ${icBoostIp.toFixed(2)})`);
+assert(icBoostD0 > icBaseD0 + 15, `IC7 Lv.8 boosts global dim mult (${icBaseD0.toFixed(1)} -> ${icBoostD0.toFixed(1)})`);
+assert(icBoostD7 > icBaseD7 + 50, `IC7+IC8+IC9 Lv.8 boost T8 mult (${icBaseD7.toFixed(1)} -> ${icBoostD7.toFixed(1)})`);
+assert(Math.abs(icBoostCp / icBaseCp - 2.2) < 0.01, `IC10 Lv.8 boosts CP gain by +120% (x2.2: ${icBaseCp} -> ${icBoostCp})`);
+const uiMgrJs = fs.readFileSync(path.join(rootDir, 'ui/ui_manager.js'), 'utf8');
+assert(uiMgrJs.includes('精密自動クランチ ＋ IP獲得 x') && uiMgrJs.includes('結晶化CP +'), 'ui_manager.js displays IC 6-10 Lv.6-8 reward text');
 
 console.log('========================================================================');
 console.log(`RESULTS: ${passed} / ${passed + failed} PASSED (${((passed / (passed + failed)) * 100).toFixed(1)}%)`);

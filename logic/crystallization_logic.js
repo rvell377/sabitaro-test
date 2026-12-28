@@ -356,6 +356,13 @@
                 cpGain += bonus;
             }
 
+            // IC 10 Lv. 6-8: 結晶化CP獲得量ボーナス (+25% / +60% / +120%)
+            const lvl10 = (state.challengeLevels && state.challengeLevels[10]) || 0;
+            if (lvl10 >= 6) {
+                const cpMults = [1.25, 1.60, 2.20];
+                cpGain *= cpMults[Math.min(2, lvl10 - 6)];
+            }
+
             return cpGain;
         },
 

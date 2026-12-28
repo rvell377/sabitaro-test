@@ -1967,6 +1967,11 @@ window.currentTab = "dimensions";
                     if (ch.id === 2 && lvl >= 6) return "時間減衰無効 ＋ 全次元生産 x" + [250, 1000, 5000][lvl - 6];
                     if (ch.id === 3 && lvl >= 6) return "次元1〜4制限 ＋ 対象次元 x" + [500, 2000, 10000][lvl - 6];
                     if (ch.id === 4 && lvl >= 6) return "次元1制限 ＋ 対象次元 x" + [500, 2000, 10000][lvl - 6];
+                    if (ch.id === 6 && lvl >= 6) return "精密自動クランチ ＋ IP獲得 x" + ["100", "1e4", "1e6"][Math.min(2, lvl - 6)];
+                    if (ch.id === 7 && lvl >= 6) return "重力95%削減 ＋ 全次元生産 x" + ["1e5", "1e10", "1e20"][Math.min(2, lvl - 6)];
+                    if (ch.id === 8 && lvl >= 6) return "自動次元供犠 ＋ 供犠倍率 x" + ["1e4", "1e8", "1e15"][Math.min(2, lvl - 6)];
+                    if (ch.id === 9 && lvl >= 6) return "T3〜T8一括即時 ＋ T8生産 x" + ["1e6", "1e12", "1e25"][Math.min(2, lvl - 6)];
+                    if (ch.id === 10 && lvl >= 6) return "IP獲得 x10 ＋ 結晶化CP +" + ["25%", "60%", "120%"][Math.min(2, lvl - 6)];
 
                     const r = gameLogic.getChallengeReward(ch.id, lvl);
                     
