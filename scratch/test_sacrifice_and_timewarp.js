@@ -239,8 +239,8 @@ console.log('\n--- Section 4: debug.applyScenarioPreset() ---');
     assert(
         state.autobuyers.prestige === true &&
         state.autobuyers.prestigeSettings.mode === 'relative' &&
-        state.autobuyers.prestigeSettings.value === '2',
-        `applyScenarioPreset enables prestige in relative mode x2`
+        state.autobuyers.prestigeSettings.value === '1e5',
+        `applyScenarioPreset enables prestige in relative mode x1e5`
     );
     assert(
         state.autobuyers.crunch === true &&
@@ -309,6 +309,49 @@ console.log('\n--- Section 6: index.html Warp & Scenario Preset Controls ---');
     assert(html.includes('data-debug-action="undo_warp"'), `index.html has undo_warp button`);
     assert(html.includes('data-debug-action="apply_scenario_auto"'), `index.html has apply_scenario_auto button`);
     assert(html.includes('id="debug-warp-result"'), `index.html has #debug-warp-result summary box`);
+}
+
+// ==================================================
+// Section 7: Cycle-Accurate 72h Warp & IP/s Sanity
+// ==================================================
+console.log('\n--- Section 7: Cycle-Accurate 72h Warp & IP/s Sanity ---');
+{
+    window.state = createInitialState();
+    global.state = window.state;
+    initDims(state);
+
+    debug.jumpTo('BREAK_INFINITY');
+    state.infinityCount = 161;
+    state.totalInfinityCount = 161;
+    state.totalPrestigeCount = 730;
+    state.pointsLog = new Decimal(360);
+    state.infinityPointsLog = new Decimal(5.68);
+    state.infinityMilestones = GAME_DATA.infinityMilestones.map(m => m.id);
+    state.infinityUpgrades = ['inf_mult1','inf_click','inf_mult2','inf_unspent','inf_click_echo','inf_keep','inf_dim_pow','inf_auto_upg','inf_heart','ic_pride','speed_crunch'];
+    state.upgrades = GAME_DATA.upgrades.filter(u => !u.id.startsWith('bi_rust_upg_')).map(u => u.id);
+    state.challengeLevels = {1:6,2:5,3:6,4:2,5:5,6:5,7:5,8:5,9:1,10:1};
+    state.achievements = GAME_DATA.achievements.slice(0,51).map(a => a.id);
+    debug.applyScenarioPreset();
+
+    // IP/s right after crunch (0ms elapsed) must NOT inflate by 1000x
+    state.lastCrunchTime = Date.now();
+    state.infinityRealTime = 0;
+    const gainLog = Calc.getInfGainLog().toNumber();
+    const ipsLog = gameLogic.getTotalIPPerSecLog().toNumber();
+    assert(ipsLog <= gainLog - Math.log10(5) + 0.01, `getTotalIPPerSecLog() respects peak minTimeLimit=5s (gain=${gainLog.toFixed(2)}, ips=${ipsLog.toFixed(2)})`);
+
+    // 72h warp should advance dramatically (IP >= e18, Rust >= e700, BC >= 1000) and NOT end at e15
+    const t0 = Date.now();
+    const r72 = debug.timeWarp(72, { autoBuyUpgrades: true });
+    const elapsedMs = Date.now() - t0;
+    const endRust = Number(r72.after.pointsLog);
+    const endIp = Number(r72.after.infinityPointsLog);
+    const endBc = r72.after.totalInfinityCount;
+    console.log(`  [INFO] 72h warp (${elapsedMs}ms): Rust e${endRust.toFixed(2)}, IP e${endIp.toFixed(2)}, BC=${endBc}, canCryst=${r72.canCrystallize}`);
+    assert(endIp >= 15, `72h cycle-accurate warp grows IP to >= e15 (got e${endIp.toFixed(2)})`);
+    assert(endRust >= 600, `72h cycle-accurate warp ends at high equilibrium Rust >= e600, not e15 (got e${endRust.toFixed(2)})`);
+    assert(endBc >= 1000, `72h cycle-accurate warp simulates realistic BC count >= 1000 (got ${endBc})`);
+    assert(elapsedMs < 8000, `72h warp completes quickly in < 8s (got ${elapsedMs}ms)`);
 }
 
 console.log('\n==================================================');

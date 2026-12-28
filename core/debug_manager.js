@@ -1219,9 +1219,6 @@
             const before = captureSummary();
 
             const totalSeconds = warpHours * 3600;
-            const steps = Math.min(800, Math.max(120, Math.ceil(warpHours * 12)));
-            const stepDt = totalSeconds / steps;
-
             const baseNow = Math.max(Date.now(), (state.startTime || Date.now()) + (state.totalGameTime || 0) * 1000);
             let virtualNow = baseNow;
 
@@ -1233,6 +1230,19 @@
                     if (runs[k] > virtualNow) runs[k] = virtualNow;
                 }
             }
+
+            const addTimers = (sec) => {
+                state.totalRealTime = (state.totalRealTime || 0) + sec;
+                state.totalGameTime = (state.totalGameTime || 0) + sec;
+                state.prestigeRealTime = (state.prestigeRealTime || 0) + sec;
+                state.prestigeGameTime = (state.prestigeGameTime || 0) + sec;
+                state.infinityRealTime = (state.infinityRealTime || 0) + sec;
+                state.infinityGameTime = (state.infinityGameTime || 0) + sec;
+                state.eternityRealTime = (state.eternityRealTime || 0) + sec;
+                state.eternityGameTime = (state.eternityGameTime || 0) + sec;
+                state.crystallizationRealTime = (state.crystallizationRealTime || 0) + sec;
+                state.crystallizationGameTime = (state.crystallizationGameTime || 0) + sec;
+            };
 
             const buyAffordableUpgrades = () => {
                 if (!window.GAME_DATA || !window.Shop || typeof Shop.buyUpgrade !== 'function') return;
@@ -1257,47 +1267,180 @@
                         const cost = (window.Calc && typeof Calc.getUpgradeCostLog === 'function')
                             ? Calc.getUpgradeCostLog(u, 'inf_upg')
                             : new Decimal(Math.log10(u.cost || 1));
-                        if (typeof decGte === 'function' ? decGte(state.infinityPointsLog, Decimal.sub(cost, 1e-12)) : Decimal.gte(state.infinityPointsLog, Decimal.sub(cost, 1e-12))) {
+                        // inf_unspent 所持時は所持IPを0にして生産が崩壊しないよう、コストの2倍以上のIPがあるときのみ自動購入
+                        const safetyMargin = state.infinityUpgrades.includes('inf_unspent') ? Math.log10(2) : 0;
+                        if (typeof decGte === 'function' ? decGte(state.infinityPointsLog, Decimal.add(cost, safetyMargin)) : Decimal.gte(state.infinityPointsLog, Decimal.add(cost, safetyMargin))) {
                             Shop.buyUpgrade(u, 'inf_upg', 'infinityPointsLog');
                         }
                     }
                 }
             };
 
+            const stepOnce = (dt) => {
+                if (dt <= 0) return;
+                virtualNow += dt * 1000;
+                addTimers(dt);
+                if (window.gameLogic && typeof gameLogic.produce === 'function') {
+                    gameLogic.produce(dt);
+                } else if ((state.crystallizationCount || 0) > 0 && window.gameLogic && typeof gameLogic.tickCrystallization === 'function') {
+                    gameLogic.tickCrystallization(dt);
+                }
+                if (window.gameLogic && typeof gameLogic.runAutobuyers === 'function') {
+                    gameLogic.runAutobuyers('max', virtualNow);
+                }
+                if (autoBuyUpgrades) {
+                    buyAffordableUpgrades();
+                }
+                if (window.gameLogic && typeof gameLogic.checkMilestones === 'function') {
+                    gameLogic.checkMilestones();
+                }
+            };
+
+            const getNextInfUpgCostLog = () => {
+                if (!autoBuyUpgrades || !window.GAME_DATA || !Array.isArray(GAME_DATA.infinityUpgrades)) return Infinity;
+                let minCost = Infinity;
+                const curIp = (state.infinityPointsLog instanceof Decimal) ? state.infinityPointsLog.toNumber() : Number(state.infinityPointsLog);
+                for (let j = 0; j < GAME_DATA.infinityUpgrades.length; j++) {
+                    const u = GAME_DATA.infinityUpgrades[j];
+                    if (state.infinityUpgrades.includes(u.id)) continue;
+                    const c = (window.Calc && typeof Calc.getUpgradeCostLog === 'function')
+                        ? Calc.getUpgradeCostLog(u, 'inf_upg').toNumber()
+                        : Math.log10(u.cost || 1);
+                    if (Number.isFinite(c) && c > curIp && c < minCost) minCost = c;
+                }
+                return minCost;
+            };
+
             const prevOfflineFlag = !!state.isProcessingOfflineTime;
             try {
                 state.isProcessingOfflineTime = true;
-                for (let i = 0; i < steps; i++) {
-                    virtualNow += stepDt * 1000;
+                let remainingSec = totalSeconds;
+                let macroGuard = 0;
 
-                    state.totalRealTime = (state.totalRealTime || 0) + stepDt;
-                    state.totalGameTime = (state.totalGameTime || 0) + stepDt;
-                    state.prestigeRealTime = (state.prestigeRealTime || 0) + stepDt;
-                    state.prestigeGameTime = (state.prestigeGameTime || 0) + stepDt;
-                    state.infinityRealTime = (state.infinityRealTime || 0) + stepDt;
-                    state.infinityGameTime = (state.infinityGameTime || 0) + stepDt;
-                    state.eternityRealTime = (state.eternityRealTime || 0) + stepDt;
-                    state.eternityGameTime = (state.eternityGameTime || 0) + stepDt;
-                    state.crystallizationRealTime = (state.crystallizationRealTime || 0) + stepDt;
-                    state.crystallizationGameTime = (state.crystallizationGameTime || 0) + stepDt;
+                // 適応サイクル・タイムワープ:
+                // 1) 細粒度プローブ (0.5s刻み) で実サイクル時間とIP/s効率を実測
+                // 2) IPが+0.20 log10伸びるまで、または次の無限強化購入点までをバッチ外挿
+                // 3) 最後の15秒は細粒度実走してクランチ直後(e15等)で途切れないよう平衡点へ着地
+                while (remainingSec > 20 && macroGuard < 300) {
+                    macroGuard++;
 
-                    if (window.gameLogic && typeof gameLogic.produce === 'function') {
-                        gameLogic.produce(stepDt);
-                    } else if ((state.crystallizationCount || 0) > 0 && window.gameLogic && typeof gameLogic.tickCrystallization === 'function') {
-                        gameLogic.tickCrystallization(stepDt);
+                    const probeBudget = Math.min(30, remainingSec - 20);
+                    const probeDt = 1.0;
+                    let probedSec = 0;
+                    let maxInfGainInProbe = -Infinity;
+                    let firstCrunchSec = null;
+                    let lastCrunchSec = null;
+                    let crunchesInProbe = 0;
+
+                    const probeSteps = Math.max(1, Math.ceil(probeBudget / probeDt));
+                    for (let p = 0; p < probeSteps && remainingSec > 20; p++) {
+                        const dt = Math.min(probeDt, remainingSec - 20);
+                        if (window.Calc && typeof Calc.getInfGainLog === 'function') {
+                            const g = Calc.getInfGainLog().toNumber();
+                            if (Number.isFinite(g) && g > maxInfGainInProbe) maxInfGainInProbe = g;
+                        }
+                        const cPrev = state.totalInfinityCount || 0;
+                        stepOnce(dt);
+                        probedSec += dt;
+                        remainingSec -= dt;
+                        const cNow = state.totalInfinityCount || 0;
+                        if (cNow > cPrev) {
+                            crunchesInProbe += (cNow - cPrev);
+                            if (firstCrunchSec === null) firstCrunchSec = probedSec;
+                            lastCrunchSec = probedSec;
+                            if (crunchesInProbe >= 2) break;
+                        }
                     }
 
-                    if (window.gameLogic && typeof gameLogic.runAutobuyers === 'function') {
-                        gameLogic.runAutobuyers('max', virtualNow);
+                    if (remainingSec <= 20) break;
+
+                    // 実測IP/s効率を算出 (オートクランチ効率 vs パッシブIP効率)
+                    let crunchIpsLog = -Infinity;
+                    let avgCycleSec = null;
+                    if (crunchesInProbe > 0 && Number.isFinite(maxInfGainInProbe)) {
+                        avgCycleSec = (crunchesInProbe >= 2 && lastCrunchSec > firstCrunchSec)
+                            ? (lastCrunchSec - firstCrunchSec) / (crunchesInProbe - 1)
+                            : Math.max(2.0, firstCrunchSec || probedSec);
+                        crunchIpsLog = maxInfGainInProbe - Math.log10(Math.max(1.0, avgCycleSec));
                     }
 
-                    if (autoBuyUpgrades) {
-                        buyAffordableUpgrades();
+                    let passiveIpsLog = -Infinity;
+                    if (state.infinityUpgrades && state.infinityUpgrades.includes('passive_crunch') && Number.isFinite(maxInfGainInProbe)) {
+                        const passiveMult = (state.achievements && state.achievements.includes('ach_84')) ? 0.3 : 0.1;
+                        passiveIpsLog = maxInfGainInProbe + Math.log10(passiveMult);
                     }
 
-                    if (window.gameLogic && typeof gameLogic.checkMilestones === 'function') {
-                        gameLogic.checkMilestones();
+                    const bestIpsLog = Math.max(crunchIpsLog, passiveIpsLog);
+                    const curIpLog = (state.infinityPointsLog instanceof Decimal) ? state.infinityPointsLog.toNumber() : Number(state.infinityPointsLog);
+
+                    if (Number.isFinite(bestIpsLog) && bestIpsLog > -50 && Number.isFinite(curIpLog)) {
+                        // IPを +0.35 log10 または次の無限強化コストまでバッチ外挿
+                        const nextUpgLog = getNextInfUpgCostLog();
+                        const targetIpLog = Math.min(curIpLog + 0.35, nextUpgLog);
+                        const deltaLog = Math.max(0.05, targetIpLog - curIpLog);
+                        const neededIpLog = curIpLog + Math.log10(Math.max(1e-6, Math.pow(10, deltaLog) - 1));
+                        const rawBatchSec = Math.pow(10, Math.min(12, neededIpLog - bestIpsLog));
+                        const batchSec = Math.min(remainingSec - 20, Math.max(15, Math.min(rawBatchSec, 86400)));
+
+                        if (batchSec > 0) {
+                            const gainedIpLog = new Decimal(bestIpsLog).add(Math.log10(batchSec));
+                            state.infinityPointsLog = (typeof addLog === 'function')
+                                ? addLog(state.infinityPointsLog, gainedIpLog)
+                                : state.infinityPointsLog;
+
+                            if (crunchIpsLog >= passiveIpsLog && avgCycleSec && avgCycleSec > 0) {
+                                const estCrunches = Math.max(1, Math.floor(batchSec / avgCycleSec));
+                                state.infinityCount = (state.infinityCount || 0) + estCrunches;
+                                state.totalInfinityCount = (state.totalInfinityCount || 0) + estCrunches;
+                            }
+
+                            virtualNow += batchSec * 1000;
+                            addTimers(batchSec);
+
+                            // 結晶化後の場合はリアクター/彫刻もバッチ時間ぶん進める
+                            if ((state.crystallizationCount || 0) > 0 && window.gameLogic && typeof gameLogic.tickCrystallization === 'function') {
+                                const cSteps = Math.min(40, Math.max(1, Math.ceil(batchSec / 120)));
+                                const cDt = batchSec / cSteps;
+                                for (let cs = 0; cs < cSteps; cs++) {
+                                    gameLogic.tickCrystallization(cDt);
+                                }
+                            }
+
+                            if (autoBuyUpgrades) buyAffordableUpgrades();
+                            if (window.gameLogic && typeof gameLogic.checkMilestones === 'function') {
+                                gameLogic.checkMilestones();
+                            }
+                            remainingSec -= batchSec;
+                        }
+                    } else {
+                        // クランチ/パッシブIPが動いていない状態（Pre-BC や crunch=OFF 等）は中粒度ステップで進行
+                        const idleStep = Math.min(remainingSec - 20, Math.max(5, (remainingSec - 20) / 60));
+                        stepOnce(idleStep);
+                        remainingSec -= idleStep;
                     }
+                }
+
+                // 仕上げ実走: 残り時間を細粒度 (0.5s) で進める
+                while (remainingSec > 0.001) {
+                    const dt = Math.min(0.5, remainingSec);
+                    stepOnce(dt);
+                    remainingSec -= dt;
+                }
+
+                // オートクランチ・自動転生直後の底値で終わらないよう、一時停止して平衡点まで立ち上げ (最大30秒分)
+                if (state.autobuyers && state.isInfinityBroken) {
+                    const prevCrunchAuto = state.autobuyers.crunch;
+                    const prevPrestigeAuto = state.autobuyers.prestige;
+                    state.autobuyers.crunch = false;
+                    state.autobuyers.prestige = false;
+                    for (let s = 0; s < 60; s++) {
+                        virtualNow += 500;
+                        if (window.gameLogic && typeof gameLogic.produce === 'function') gameLogic.produce(0.5);
+                        if (window.gameLogic && typeof gameLogic.runAutobuyers === 'function') gameLogic.runAutobuyers('max', virtualNow);
+                        if (autoBuyUpgrades) buyAffordableUpgrades();
+                    }
+                    state.autobuyers.crunch = prevCrunchAuto;
+                    state.autobuyers.prestige = prevPrestigeAuto;
                 }
             } finally {
                 state.isProcessingOfflineTime = prevOfflineFlag;
@@ -1390,9 +1533,9 @@
             );
             state.autobuyers.prestige = true;
             state.autobuyers.prestigeSettings = Object.assign(
-                { mode: "relative", value: "2", lastPrestigeGainLog: "0" },
+                { mode: "relative", value: "1e5", lastPrestigeGainLog: "0" },
                 state.autobuyers.prestigeSettings || {},
-                { mode: "relative", value: "2" }
+                { mode: "relative", value: "1e5" }
             );
             state.autobuyers.crunch = true;
             state.autobuyers.crunchSettings = Object.assign(

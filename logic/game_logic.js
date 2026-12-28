@@ -438,6 +438,8 @@
         },
 
         getTotalIPPerSecLog: function() {
+            if (window.debugSpeed === 0) return new Decimal(-Infinity);
+
             const gainLog = this.getInfGainLog();
             let ipsPassiveLog = new Decimal(-Infinity);
             if (state.infinityUpgrades.includes('passive_crunch') && decGt(gainLog, -Infinity)) {
@@ -446,12 +448,47 @@
             }
 
             let ipsActiveLog = new Decimal(-Infinity);
-            const crunchAutobuyerActive = state.autobuyers.crunch && ((state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'));
-            if (crunchAutobuyerActive && decGt(gainLog, -Infinity)) {
-                const now = Date.now();
-                const lastCrunch = state.lastCrunchTime || now;
-                const T = Math.max(0.001, (now - lastCrunch) / 1000);
-                ipsActiveLog = gainLog.sub(Math.log10(T));
+            const crunchAutobuyerActive = state.autobuyers && state.autobuyers.crunch && (state.debugMode || (state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'));
+            if (crunchAutobuyerActive) {
+                const reward = (typeof Calc !== 'undefined' && Calc.getChallengeReward) ? Calc.getChallengeReward(6) : 30;
+                const settings = (state.autobuyers && state.autobuyers.crunchSettings) || { mode: 'fixed', value: '308', minTimeLimit: 5 };
+
+                // 最小サイクル時間の下限を実仕様に合わせて設定 (0.001s除算による1000倍水増しバグを防止)
+                let minCycleSec = 1.0;
+                if (reward === 'precision') {
+                    if (settings.mode === 'peak') {
+                        minCycleSec = Math.max(1.0, Number(settings.minTimeLimit) || 5);
+                    } else if (settings.mode === 'time') {
+                        const tRes = (typeof validatePrecisionInput === 'function') ? validatePrecisionInput(settings.value, 'time') : { valid: true, seconds: Number(settings.value) || 1 };
+                        minCycleSec = Math.max(1.0, tRes.valid ? tRes.seconds : 1.0);
+                    }
+                } else if (typeof reward === 'number') {
+                    minCycleSec = Math.max(1.0, reward);
+                }
+
+                // 1) 現周回の実経過時間ベースの効率
+                if (decGt(gainLog, -Infinity)) {
+                    const now = Date.now();
+                    const lastCrunch = state.lastCrunchTime || now;
+                    const elapsedSec = Math.max(
+                        minCycleSec,
+                        Number(state.infinityRealTime) || 0,
+                        (now - lastCrunch) / 1000
+                    );
+                    ipsActiveLog = gainLog.sub(Math.log10(elapsedSec));
+                }
+
+                // 2) クランチ直後 (gainLog が -Infinity) のみ直近履歴の平均レートを参照して表示のちらつきを防止
+                if (!decGt(ipsActiveLog, -Infinity) && state.historyLog && Array.isArray(state.historyLog.infinity) && state.historyLog.infinity.length > 0) {
+                    const latest = state.historyLog.infinity[0];
+                    if (latest && latest.gainLog !== undefined && latest.realTime > 0) {
+                        const histGain = new Decimal(latest.gainLog);
+                        if (decGt(histGain, -Infinity)) {
+                            const histSec = Math.max(minCycleSec, Number(latest.realTime));
+                            ipsActiveLog = histGain.sub(Math.log10(histSec));
+                        }
+                    }
+                }
             }
 
             if (!decGt(ipsActiveLog, -Infinity) && !decGt(ipsPassiveLog, -Infinity)) {
