@@ -379,35 +379,13 @@
                 }
             }
 
-            // Rust生産元次元の決定 (通常は T1: id 0, CT3では T5: id 4)
-            const rustProducerId = (state.activeCrystalTrial === 3) ? 4 : 0;
-            const canProduceRust = (typeof Calc !== 'undefined' && typeof Calc.isDimensionActive === 'function')
-                ? Calc.isDimensionActive(rustProducerId)
-                : true;
+            // Rust生産 (単一ソース: Calc.getEffectiveRawRustRateLog)
+            const effRateLog = (typeof Calc !== 'undefined' && typeof Calc.getEffectiveRawRustRateLog === 'function')
+                ? Calc.getEffectiveRawRustRateLog()
+                : new Decimal(-Infinity);
 
-            if (canProduceRust && decGt(state.dimensions[rustProducerId].countLog, -Infinity)) { 
-                const rawProdRateLog = Decimal.add(state.dimensions[rustProducerId].countLog, Math.log10(state.dimensions[rustProducerId].baseProduction)).add(this.getDimMultLog(rustProducerId));
-                
-                // 健全なRust生産ソフトキャップ (RPS減衰および過剰生産の自然な頭打ち)
-                const limit = (typeof Calc !== 'undefined' && Calc.getRustSoftcapLimit) ? Calc.getRustSoftcapLimit() : 10000.0;
-                const curP = (state.pointsLog instanceof Decimal) ? state.pointsLog.toNumber() : (Number(state.pointsLog) || 0);
-                const factor = (typeof Calc !== 'undefined' && Calc.getRustSoftcapFactor) ? Calc.getRustSoftcapFactor(state.pointsLog) : 1.0;
-                let effRateLog = (rawProdRateLog instanceof Decimal) ? rawProdRateLog.toNumber() : Number(rawProdRateLog);
-
-                if (curP >= limit || effRateLog > limit) {
-                    if (effRateLog > limit) {
-                        const excessRate = effRateLog - limit;
-                        effRateLog = limit + Math.log10(1 + excessRate * factor * 0.01);
-                    } else {
-                        effRateLog = effRateLog + Math.log10(factor);
-                    }
-                }
-
-                if (typeof Calc !== 'undefined' && typeof Calc.applyPreCrystRustRateSoftcap === 'function') {
-                    effRateLog = Calc.applyPreCrystRustRateSoftcap(effRateLog);
-                }
-
-                const prodLog = new Decimal(effRateLog).add(dtLog);
+            if (decGt(effRateLog, -Infinity)) {
+                const prodLog = Decimal.add(effRateLog, dtLog);
 
                 if (state.activeCrystalTrial) {
                     // 試練中: 内部的には生対数 state.trialRawPointsLog を積算し、表示・判定用 pointsLog は圧縮関数を通して更新

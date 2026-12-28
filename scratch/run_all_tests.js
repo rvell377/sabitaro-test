@@ -25,7 +25,8 @@ const TEST_SUITES = [
     'scratch/test_phaseC_new_features.js',
     'scratch/test_bgm_expansion.js',
     'scratch/test_stats_and_news_tracking.js',
-    'scratch/test_precision_input.js'
+    'scratch/test_precision_input.js',
+    'scratch/test_rps_consistency_and_ic_cleanup.js'
 ];
 
 console.log('========================================================================');

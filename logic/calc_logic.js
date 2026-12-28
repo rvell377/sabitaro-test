@@ -1208,6 +1208,86 @@
             return (rateLog instanceof Decimal) ? new Decimal(compressed) : compressed;
         },
 
+        // 実効Rust生産レート (対数・Decimal):
+        // 試練制約(CT3: T5生産 / isDimensionActive)、ソフトキャップ(getRustSoftcapLimit/Factor)、
+        // 結晶化前BI後ソフトキャップ(applyPreCrystRustRateSoftcap)を全て反映した単一ソース
+        getEffectiveRawRustRateLog: function() {
+            if (typeof state === 'undefined' || !state || !state.dimensions) {
+                return DecimalCache.negInfinity;
+            }
+            const rustProducerId = (state.activeCrystalTrial === 3) ? 4 : 0;
+            const canProduceRust = (typeof this.isDimensionActive === 'function')
+                ? this.isDimensionActive(rustProducerId)
+                : true;
+            const producer = state.dimensions[rustProducerId];
+            if (!canProduceRust || !producer || !decGt(producer.countLog, DecimalCache.negInfinity)) {
+                return DecimalCache.negInfinity;
+            }
+
+            const multLog = (typeof gameLogic !== 'undefined' && typeof gameLogic.getDimMultLog === 'function')
+                ? gameLogic.getDimMultLog(rustProducerId)
+                : this.getDimMultLog(rustProducerId);
+            const rawProdRateLog = Decimal.add(producer.countLog, Math.log10(producer.baseProduction || 1)).add(multLog);
+
+            const limit = (typeof this.getRustSoftcapLimit === 'function') ? this.getRustSoftcapLimit() : 10000.0;
+            const curP = (state.pointsLog instanceof Decimal) ? state.pointsLog.toNumber() : (Number(state.pointsLog) || 0);
+            const factor = (typeof this.getRustSoftcapFactor === 'function') ? this.getRustSoftcapFactor(state.pointsLog) : 1.0;
+            let effRateLog = (rawProdRateLog instanceof Decimal) ? rawProdRateLog.toNumber() : Number(rawProdRateLog);
+
+            if (!Number.isFinite(effRateLog)) {
+                return DecimalCache.negInfinity;
+            }
+
+            if (curP >= limit || effRateLog > limit) {
+                if (effRateLog > limit) {
+                    const excessRate = effRateLog - limit;
+                    effRateLog = limit + Math.log10(1 + Math.max(0, excessRate) * factor * 0.01);
+                } else {
+                    effRateLog = effRateLog + Math.log10(factor);
+                }
+            }
+
+            if (typeof this.applyPreCrystRustRateSoftcap === 'function') {
+                effRateLog = this.applyPreCrystRustRateSoftcap(effRateLog);
+            }
+
+            return (effRateLog instanceof Decimal) ? effRateLog : new Decimal(effRateLog);
+        },
+
+        // UI表示用の実効RPS (対数・Decimal):
+        // debugSpeed === 0、未限界突破キャップ、結晶化試練の対数圧縮(1秒間の実増加量)まで反映
+        getEffectiveRustPerSecLog: function() {
+            if (typeof window !== 'undefined' && window.debugSpeed === 0) {
+                return DecimalCache.negInfinity;
+            }
+            if (typeof state === 'undefined' || !state) {
+                return DecimalCache.negInfinity;
+            }
+            if (!state.isInfinityBroken && decGte(state.pointsLog, NUMBER_LIMIT_LOG)) {
+                return DecimalCache.negInfinity;
+            }
+
+            const effRateLog = this.getEffectiveRawRustRateLog();
+            if (!decGt(effRateLog, DecimalCache.negInfinity)) {
+                return DecimalCache.negInfinity;
+            }
+
+            const trialId = state.activeCrystalTrial || null;
+            if (trialId && typeof this.applyTrialLogCompression === 'function') {
+                const rawP = (state.trialRawPointsLog !== undefined && state.trialRawPointsLog !== null)
+                    ? Decimal.fromValue_noAlloc(state.trialRawPointsLog)
+                    : Decimal.fromValue_noAlloc(state.pointsLog);
+                const nextRawP = addLog(rawP, effRateLog);
+                const nextCompressed = this.applyTrialLogCompression(nextRawP, trialId);
+                if (decLt(nextCompressed, nextRawP)) {
+                    const curDisplayed = Decimal.fromValue_noAlloc(state.pointsLog);
+                    return subLog(nextCompressed, curDisplayed);
+                }
+            }
+
+            return effRateLog;
+        },
+
         calculateOfflineProgress: function(offlineSeconds) {
             const rawSec = Math.max(0, offlineSeconds || 0);
             const autoRefineMult = (typeof state !== 'undefined' && state && state.upgrades && state.upgrades.includes('auto_refine')) ? 1.15 : 1.0;

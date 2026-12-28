@@ -346,7 +346,9 @@
             } else { // Rust (Default)
                 displayLog = state.pointsLog;
                 unit = "錆";
-                perSecLog = (state.dimensions[0]) ? (decGt(state.dimensions[0].countLog, -Infinity) ? Decimal.add(state.dimensions[0].countLog, Math.log10(state.dimensions[0].baseProduction)).add(gameLogic.getDimMultLog(0)) : new Decimal(-Infinity)) : new Decimal(-Infinity);
+                perSecLog = (window.Calc && typeof Calc.getEffectiveRustPerSecLog === 'function')
+                    ? Calc.getEffectiveRustPerSecLog()
+                    : new Decimal(-Infinity);
                 perSecLabel = "毎秒(RPS): ";
                 const pGL = gameLogic.getPrestigeGainLog();
                 if (decGt(pGL, -Infinity)) nextGainLabel = ` | 次回: +${formatLog(pGL, notation)} 記憶`;
@@ -435,7 +437,9 @@
             }
 
             // RPS display
-            let rpsLog = (window.debugSpeed === 0) ? new Decimal(-Infinity) : ((state.dimensions[0]) ? (decGt(state.dimensions[0].countLog, -Infinity) ? Decimal.add(state.dimensions[0].countLog, Math.log10(state.dimensions[0].baseProduction)).add(gameLogic.getDimMultLog(0)) : new Decimal(-Infinity)) : new Decimal(-Infinity));
+            let rpsLog = (window.Calc && typeof Calc.getEffectiveRustPerSecLog === 'function')
+                ? Calc.getEffectiveRustPerSecLog()
+                : new Decimal(-Infinity);
             if (this.elements.rpsDisplay) this.elements.rpsDisplay.textContent = formatLog(rpsLog, notation);
 
             const emerBtn = document.getElementById('emergency-prestige-btn');
