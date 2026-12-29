@@ -373,7 +373,7 @@ console.log('\n[6] Help & HTML Cleanup + Version Integrity');
     const helpCombined = GAME_DATA.help.map(h => h.content).join('\n');
     assert(!helpCombined.includes('**') && !helpCombined.includes('`sbt2_`'), 'Help entries have zero raw Markdown (** or `sbt2_`)');
     assert(!htmlSrc.includes('reactor-aeration-val">0</span> %'), 'index.html has no duplicate trailing % on reactor-aeration-val');
-    assert(/const CURRENT_VERSION = "0\.1\.6\.\d+";/.test(smSrc), 'CURRENT_VERSION remains 0.1.6.xx (not bumped to 0.1.7.00)');
+    assert(/const CURRENT_VERSION = "0\.1\.7\.\d+";/.test(smSrc), 'CURRENT_VERSION is 0.1.7.xx (public v0.1.7 release)');
 }
 
 // ------------------------------------------------------------------

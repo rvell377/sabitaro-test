@@ -295,3 +295,15 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
 - **キャッシュバスト・バージョン更新**: `0.1.6.23` / `?v=20261230a`（公開昇格 `0.1.7.00` 直前の最終候補ビルド）。
 - **バックアップ**: `back_ups/20261230_v01623_final_polish/`
 - **回帰テスト**: 全 **22/22 スイート PASS**（`test_step2_cm_rebalance.js` 89/89 PASS）。
+
+---
+
+## v0.1.7.00 (2026-12-30) — 🎉 一般公開リリース（錆の結晶化 正式開幕！）
+
+- **正式バージョン昇格**: `CURRENT_VERSION = "0.1.7.00"`（公開表記 **`v0.1.7`**、キャッシュバスト `?v=20261230b`）。
+- **回帰テスト**: 全 **22/22 スイート PASS（0 failed）**。
+- **公開先**:
+  - 本番 GitHub Pages: `https://rvell377.github.io/rvell377-sabitaro/`（`prod main` プッシュ）
+  - テスト GitHub Pages: `https://rvell377.github.io/sabitaro-test/`（`origin main` プッシュ）
+  - Netlify 手動公開用クリーンフォルダ: `C:\wanwan\mmm-website-netlify-deploy-20261230\`（不要バックアップ・`.git` 等を完全除外し、`netlify_migration_bridge.js` による1クリック自動引継ぎ＋`?legacy=1` 旧版直起動を同梱）
+- **バックアップ**: `back_ups/20261230_v01700_public_release/`
