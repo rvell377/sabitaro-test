@@ -4,7 +4,7 @@
  */
 
 (function(window) {
-    const CURRENT_VERSION = "0.1.6.22";
+    const CURRENT_VERSION = "0.1.6.23";
     const SAVE_KEY = 'sabitaro-save-v010'; // 互換性のため一旦既存のキーを使用
 
     // セーブデータ署名用 Salt
@@ -653,6 +653,7 @@
                 Object.assign(window.state, initialState, loaded);
                 window.state.debugMode = false;
                 window.state.debugWindowVisible = false;
+                stateManager.isFreshSave = false;
                 
                 // ロード直後に新形式でローカルストレージへ即時強制保存
                 stateManager.saveGame(true);

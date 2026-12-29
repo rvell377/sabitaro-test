@@ -1601,7 +1601,10 @@ window.currentTab = "dimensions";
                 ? Calc.getEffectiveRustPerSecLog()
                 : new Decimal(-Infinity);
             const autoClickRate = (window.debugSpeed === 0) ? 0 : ((window.Calc && typeof Calc.getAutoClickRate === 'function') ? Calc.getAutoClickRate() : 0);
-            const autoClickRpsLog = (autoClickRate > 0 && window.Calc && typeof Calc.getAutoClickRPSLog === 'function') ? Calc.getAutoClickRPSLog() : new Decimal(-Infinity);
+            let autoClickRpsLog = (autoClickRate > 0 && window.Calc && typeof Calc.getAutoClickRPSLog === 'function') ? Calc.getAutoClickRPSLog() : new Decimal(-Infinity);
+            if (state.activeCrystalTrial && decGt(autoClickRpsLog, -Infinity) && window.Calc && typeof Calc.getTrialCompressedRateLog === 'function') {
+                autoClickRpsLog = Calc.getTrialCompressedRateLog(autoClickRpsLog, state.activeCrystalTrial);
+            }
             const ips = (window.debugSpeed === 0) ? new Decimal(-Infinity) : (gameLogic.getIPPerSecLog ? gameLogic.getIPPerSecLog() : new Decimal(-Infinity));
             const eps = (window.debugSpeed === 0) ? new Decimal(-Infinity) : (gameLogic.getEPPerSecLog ? gameLogic.getEPPerSecLog() : new Decimal(-Infinity));
 

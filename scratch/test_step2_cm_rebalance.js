@@ -234,7 +234,7 @@ console.log('\n--- [Test Group 3] Crystallization Reset Retention & Grants ---')
 
     assert(state.challengeLevels[1] === 5 && state.challengeLevels[4] === 5, 'CM5: IC 1〜4 set to Lv.5 upon reset');
     assert(state.challengesCompleted[1] === true && state.challengesCompleted[4] === true, 'CM5: IC 1〜4 marked completed');
-    assert(state.challengeLevels[5] === 8 && state.challengeLevels[8] === 5, 'CM8: IC 5〜8 set to maxLevel upon reset (IC5: Lv.8, IC8: Lv.5)');
+    assert(state.challengeLevels[5] === 8 && state.challengeLevels[8] === 8, 'CM8: IC 5〜8 set to postCrystMaxLevel upon reset (IC5: Lv.8, IC8: Lv.8)');
     assert(state.challengesCompleted[5] === true && state.challengesCompleted[8] === true, 'CM8: IC 5〜8 marked completed');
 }
 

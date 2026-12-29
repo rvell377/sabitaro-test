@@ -1597,6 +1597,7 @@
                 if (decGt(effRateLog, -Infinity)) {
                     const rustGainLog = effRateLog.add(Math.log10(sec));
                     if (trialId) {
+                        const prevPointsLog = Decimal.fromValue_noAlloc(state.pointsLog);
                         if (state.trialRawPointsLog === undefined || state.trialRawPointsLog === null) {
                             state.trialRawPointsLog = (typeof this.invertTrialLogCompression === 'function')
                                 ? this.invertTrialLogCompression(state.pointsLog, trialId)
@@ -1607,7 +1608,7 @@
                             ? this.applyTrialLogCompression(state.trialRawPointsLog, trialId)
                             : state.trialRawPointsLog;
                         state.pointsLog = compressedPoints;
-                        summary.rustGainedLog = compressedPoints;
+                        summary.rustGainedLog = decGt(compressedPoints, prevPointsLog) ? subLog(compressedPoints, prevPointsLog) : DecimalCache.negInfinity;
                     } else {
                         summary.rustGainedLog = rustGainLog;
                         state.pointsLog = addLog(state.pointsLog, rustGainLog);
@@ -1766,8 +1767,14 @@
                         if (fitH > bestFitness) { bestFitness = fitH; bestPhase = 'hematite'; }
                         if (fitM > bestFitness) { bestFitness = fitM; bestPhase = 'magnetite'; }
 
-                        state.crystalMass[bestPhase] = (state.crystalMass[bestPhase] || 0) + converted;
-                        summary.massGained += converted;
+                        const cap = state.crystalMassCap !== undefined ? state.crystalMassCap : 200.0;
+                        const curTotal = (state.crystalMass.goethite || 0) + (state.crystalMass.hematite || 0) + (state.crystalMass.magnetite || 0) + (state.crystalMass.akaganeite || 0);
+                        const addMass = Math.min(converted, Math.max(0, cap - curTotal));
+                        if (addMass > 0) {
+                            state.crystalMass[bestPhase] = (state.crystalMass[bestPhase] || 0) + addMass;
+                            summary.massGained += addMass;
+                        }
+                        state.reactorEverRipened = true;
                     }
                 }
 

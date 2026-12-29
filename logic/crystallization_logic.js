@@ -1183,7 +1183,10 @@
             }
             if (hasCM8) {
                 for (let icId = 5; icId <= 8; icId++) {
-                    const targetLvl = (window.GAME_DATA && GAME_DATA.challenges) ? (GAME_DATA.challenges.find(c => c.id === icId)?.maxLevel || 8) : (icId === 5 ? 8 : 5);
+                    const chObj = (window.GAME_DATA && GAME_DATA.challenges) ? GAME_DATA.challenges.find(c => c.id === icId) : null;
+                    const targetLvl = (typeof Calc !== 'undefined' && typeof Calc.getChallengeMaxLevel === 'function' && chObj)
+                        ? Calc.getChallengeMaxLevel(chObj)
+                        : (chObj ? (chObj.postCrystMaxLevel || chObj.maxLevel || 8) : (icId === 5 ? 8 : 5));
                     state.challengeLevels[icId] = Math.max(state.challengeLevels[icId] || 0, targetLvl);
                     state.challengeMaxLevels[icId] = Math.max(state.challengeMaxLevels[icId] || 0, targetLvl);
                     state.challengesCompleted[icId] = true;

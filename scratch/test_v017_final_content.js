@@ -145,7 +145,7 @@ const mainJs = fs.readFileSync(path.join(rootDir, 'main.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 assert(css.includes('.cryst-reset-flash-overlay') && css.includes('.cryst-reset-shard'), 'style.css defines crystallization reset flash and shard animations');
 assert(mainJs.includes('getChallengeMaxLevel'), 'main.js uses Calc.getChallengeMaxLevel for IC clear clamping');
-assert(indexHtml.includes('?v=20261228s'), 'index.html updated cache-bust to ?v=20261228s');
+assert(indexHtml.includes('?v=20261230a'), 'index.html updated cache-bust to ?v=20261230a');
 
 // 7. IC 6-10 Lv.6-8 Rewards & UI descriptions
 resetState();

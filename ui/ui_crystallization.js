@@ -1318,7 +1318,7 @@
                         pwBtn.style.cursor = canPowder ? 'pointer' : 'not-allowed';
                         pwBtn.style.opacity = canPowder ? '1' : '0.55';
                         if (pwCostEl) {
-                            const nextPwTxt = pLvl >= maxLvl ? '(MAX)' : `(必要: ${needPowder}g / 所持: ${curPowder.toFixed(1)}g)`;
+                            const nextPwTxt = pLvl >= maxLvl ? '(MAX)' : `(必要: ${needPowder}個 / 所持: ${Math.floor(curPowder)}個)`;
                             if (pwCostEl.textContent !== nextPwTxt) pwCostEl.textContent = nextPwTxt;
                         }
                     }
@@ -2105,7 +2105,7 @@
                             window.uiManager.showToast({
                                 name: '🔒 未実装',
                                 icon: '🔒',
-                                desc: 'この研究は次期バージョン（v0.1.7以降）で解放予定です。',
+                                desc: 'この研究は次期バージョン（v0.2.0以降）で解放予定です。',
                                 tier: 'warning'
                             });
                         } else if (study.excl && study.excl.some(eId => unlocked.includes(eId))) {

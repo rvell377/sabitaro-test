@@ -116,7 +116,9 @@
                 // sacrifice（供犠）リセット時は保留中の生産量バッファのみ初期化（保有錆および次元購入数は維持）
                 state.pendingPointsLog = new Decimal(-Infinity);
             }
-            state.lastUpdate = nowTime;
+            if (virtualTime === null && !state.isProcessingOfflineTime) {
+                state.lastUpdate = nowTime;
+            }
             if (layer === 'prestige' || layer === 'emergency_prestige') {
                 if (layer === 'prestige') { state.prestigeCount++; state.totalPrestigeCount++; state.lastPrestigeTime = nowTime; }
                 state.prestigeRealTime = 0; state.prestigeGameTime = 0; state.maxPrestigeGainLog = new Decimal(-Infinity); state.tickReductionCount = 0; state.tickCostLog = new Decimal(3);

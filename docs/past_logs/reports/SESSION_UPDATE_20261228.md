@@ -277,3 +277,21 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
 - **キャッシュバスト・バージョン更新**: `0.1.6.22` / `?v=20261228s`（公開表記は 12/30 公開まで `v0.1.6` 維持）。
 - **バックアップ**: `back_ups/20261229_v01622_hash_migration/`
 - **回帰テスト**: `test_v01618_audit_remediation.js` 30/30 PASS、関連全スイート PASS。
+
+---
+
+## v0.1.6.23 (2026-12-30) — 公開前最終仕上げ7点 & v0.1.7 正式説明・更新履歴刷新
+
+- **最終多角チェック仕上げ（Medium 4 / Low 3）**:
+  1. `logic/challenge_logic.js`: オフライン高速処理中の自動リセットで実時刻 `state.lastUpdate` が仮想時刻へ上書きされないようガード。
+  2. `logic/crystallization_logic.js`: CM8 所持時の結晶化リセットで IC5〜8 を `Calc.getChallengeMaxLevel(chObj)`（Lv.8）へ復元するよう修正。
+  3. `ui/ui_manager.js`: 常時監視サイドバーの `クリック: +.../s` にも CT 圧縮レート（`Calc.getTrialCompressedRateLog`）を適用。
+  4. `core/state_manager.js`: `importSave()` 成功時に `stateManager.isFreshSave = false` を設定し、Netlify 引継ぎ勢にも v0.1.7 アップデート案内モーダルが表示されるよう修正。
+  5. `ui/ui_crystallization.js`: 粉末研磨ボタン単位を `g` → `個` へ統一、未実装研究メッセージを `v0.2.0以降` へ修正。
+  6. `index.html`: ポータル戻るリンクを `../index.html` → `https://mmm2025.netlify.app/` へ変更（GitHub Pages 404防止）。
+  7. `logic/calc_logic.js`: オフライン CT サマリーの増加量差分（`subLog`）およびオフライン温浴熟成の上限ガード・`reactorEverRipened = true` 同期。
+- **v0.1.7 正式公開用テキストの刷新** (`data/database.js`, `index.html`):
+  - 更新履歴 `v0.1.7` の日付を `2026/12/30` へ更新し、最新実装内容（自動サージ 100/145/195%・相別上限配分・粉末研磨・IC 6〜10 Lv.6〜8・新実績24種・BGM 11曲・20Hz高速処理・CM5常時BI・Netlify 1クリック引継ぎ等）へ全面刷新。大型アップデートモーダルも同期。
+- **キャッシュバスト・バージョン更新**: `0.1.6.23` / `?v=20261230a`（公開昇格 `0.1.7.00` 直前の最終候補ビルド）。
+- **バックアップ**: `back_ups/20261230_v01623_final_polish/`
+- **回帰テスト**: 全 **22/22 スイート PASS**（`test_step2_cm_rebalance.js` 89/89 PASS）。

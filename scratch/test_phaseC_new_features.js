@@ -1,7 +1,7 @@
 /**
- * Phase C (v0.1.6.22) New Features Regression & Acceptance Test Suite
+ * Phase C (v0.1.6.23) New Features Regression & Acceptance Test Suite
  * Verifies:
- *  1. Internal version 0.1.6.22 -> public v0.1.6, initial defaults & legacy migration
+ *  1. Internal version 0.1.6.23 -> public v0.1.6, initial defaults & legacy migration
  *     for seenNewsIds, settings.resetTransformEffect, settings.holdToConfirmReset.
  *  2. Feature 1: Clickable News Ticker -> Newspaper Article Modal ("超次元錆日報")
  *     curated + fallback generation for all GAME_DATA.news items, modal open/close, seenNewsIds tracking.
@@ -292,7 +292,7 @@ function createSandbox() {
     };
 }
 
-console.log('=== Phase C (v0.1.6.22) New Features Test Suite ===');
+console.log('=== Phase C (v0.1.6.23) New Features Test Suite ===');
 
 const env = createSandbox();
 const { sandbox, elements, advanceTime, flushRAF } = env;
@@ -300,11 +300,11 @@ const { sandbox, elements, advanceTime, flushRAF } = env;
 // ---------------------------------------------------------------------------
 // 1. Version & Migration Tests
 // ---------------------------------------------------------------------------
-test('Version is 0.1.6.22 (internal) -> v0.1.6 (public) with Phase C initial defaults', () => {
+test('Version is 0.1.6.23 (internal) -> v0.1.6 (public) with Phase C initial defaults', () => {
     const init = sandbox.createInitialState();
-    assert.strictEqual(init.version, '0.1.6.22');
-    assert.strictEqual(sandbox.stateManager.toInternalVersion(), '0.1.6.22');
-    assert.strictEqual(sandbox.stateManager.toPublicVersion('0.1.6.22'), 'v0.1.6');
+    assert.strictEqual(init.version, '0.1.6.23');
+    assert.strictEqual(sandbox.stateManager.toInternalVersion(), '0.1.6.23');
+    assert.strictEqual(sandbox.stateManager.toPublicVersion('0.1.6.23'), 'v0.1.6');
     assert(Array.isArray(init.seenNewsIds) && init.seenNewsIds.length === 0, 'seenNewsIds defaults to []');
     assert.strictEqual(init.settings.resetTransformEffect, true, 'resetTransformEffect defaults to true');
     assert.strictEqual(init.settings.holdToConfirmReset, true, 'holdToConfirmReset defaults to true');
