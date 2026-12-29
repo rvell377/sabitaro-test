@@ -307,3 +307,9 @@ Pre-CT1〜CT4 すべての段階で発生していた `getRustSoftcapLimit` 付�
   - テスト GitHub Pages: `https://rvell377.github.io/sabitaro-test/`（`origin main` プッシュ）
   - Netlify 手動公開用クリーンフォルダ: `C:\wanwan\mmm-website-netlify-deploy-20261230\`（不要バックアップ・`.git` 等を完全除外し、`netlify_migration_bridge.js` による1クリック自動引継ぎ＋`?legacy=1` 旧版直起動を同梱）
 - **バックアップ**: `back_ups/20261230_v01700_public_release/`
+
+### 本番配信 最終疎通確認（2026-12-30 02:30 JST）
+- ✅ `https://rvell377.github.io/rvell377-sabitaro/core/state_manager.js` → HTTP 200 (`CURRENT_VERSION = "0.1.7.00"`, コミット `8433f44`)
+- ✅ `https://mmm2025.netlify.app/wakatuya.html` → HTTP 200（「旧版データ引継ぎ / 旧版を開く」導線反映済み）
+- ✅ `https://mmm2025.netlify.app/sabitaro_v011/core/netlify_migration_bridge.js` → HTTP 200（`LEGACY_HOST = 'mmm2025.netlify.app'`・1クリック `#import=` 引継ぎ＋`?legacy=1` 旧版起動稼働確認）
+- 全22回帰テスト PASS・本番／Netlify 双方の公開同期完了。
