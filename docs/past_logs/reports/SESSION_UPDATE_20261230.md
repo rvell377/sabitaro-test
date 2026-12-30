@@ -62,3 +62,13 @@
 - 旧バージョン・旧デプロイ一式（計 380 ファイル）を 2 本の ZIP に統合：
   - `past_files/past_files_old_versions.zip`: 259 ファイル（`2.53 MB`）
   - `past_files/past_files_deploy_snapshot.zip`: 121 ファイル（`29.06 MB`）
+
+
+---
+
+## 4. `scratch/` 過去スクリプトの ZIP アーカイブ化 ＆ `origin main` プッシュ
+
+- **バックアップ**: `back_ups/20261230_scratch_cleanup/`
+- **現役維持（25 ファイル）**: `scratch/run_all_tests.js`、全 22 回帰テストスイート、`scratch/progression_audit.js`、`scratch/sim_step3_pacing.js`（`test_step3_pacing_validation.js` の依存先）。
+- **ZIP アーカイブ化**: 旧フェーズ別スクリプト・旧 `scratch/archive/` 計 101 ファイルを `scratch/archive/scratch_legacy_pre_v01701.zip`（`369.3 KB`・エントリ数一致検証済み）へ集約し、元ファイルを整理。
+- **検証**: `node scratch/run_all_tests.js` 実行（21/22 PASS、1 件は既知の Run 3 RNG 揺らぎのため `test_step3_pacing_validation.js` を再実行して確認）。
