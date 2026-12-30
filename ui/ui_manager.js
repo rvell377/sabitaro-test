@@ -772,7 +772,8 @@ window.currentTab = "dimensions";
             let goalLabel = 'Next Goal';
             let goalValue = 'Build more rust output';
             let statusLabel = 'Status';
-            let statusValue = `Buy ${String(this.buyQuantity).toUpperCase()} / ${state.notation}`;
+            const notationLabel = state.notation === 'JapaneseKegon' ? '和数・華厳経' : state.notation;
+            let statusValue = `Buy ${String(this.buyQuantity).toUpperCase()} / ${notationLabel}`;
             let focusValue = activeTabLabel;
 
             if (activeChallenge) {
@@ -1534,8 +1535,11 @@ window.currentTab = "dimensions";
 
                 // 共通コントローラー処理
                 document.body.setAttribute('data-active-tab', currentTab);
+                document.body.setAttribute('data-number-notation', notation);
                 this.updateModeContext();
                 document.querySelectorAll('.notation-btn').forEach(btn => { btn.classList.toggle('active', btn.getAttribute('data-notation') === notation); });
+                const precisionSelect = document.getElementById('number-precision-select');
+                if (precisionSelect) precisionSelect.value = [6, 9].includes(state.numberPrecision) ? String(state.numberPrecision) : '0';
 
                 if (currentTab === 'automation-tab') this.updateAutobuyerUI();
                 if (currentTab === 'achievements') this.updateAchievementUI();
@@ -1597,14 +1601,8 @@ window.currentTab = "dimensions";
             const eternityGain = gameLogic.getEternalGainLog();
 
             // 1. 各階層の効率 (Per Sec)
-            const rps = (window.Calc && typeof Calc.getEffectiveRustPerSecLog === 'function')
-                ? Calc.getEffectiveRustPerSecLog()
-                : new Decimal(-Infinity);
-            const autoClickRate = (window.debugSpeed === 0) ? 0 : ((window.Calc && typeof Calc.getAutoClickRate === 'function') ? Calc.getAutoClickRate() : 0);
-            let autoClickRpsLog = (autoClickRate > 0 && window.Calc && typeof Calc.getAutoClickRPSLog === 'function') ? Calc.getAutoClickRPSLog() : new Decimal(-Infinity);
-            if (state.activeCrystalTrial && decGt(autoClickRpsLog, -Infinity) && window.Calc && typeof Calc.getTrialCompressedRateLog === 'function') {
-                autoClickRpsLog = Calc.getTrialCompressedRateLog(autoClickRpsLog, state.activeCrystalTrial);
-            }
+            const rustRates = window.Calc?.getEffectiveRustRates?.();
+            const rps = rustRates?.total ?? new Decimal(-Infinity);
             const ips = (window.debugSpeed === 0) ? new Decimal(-Infinity) : (gameLogic.getIPPerSecLog ? gameLogic.getIPPerSecLog() : new Decimal(-Infinity));
             const eps = (window.debugSpeed === 0) ? new Decimal(-Infinity) : (gameLogic.getEPPerSecLog ? gameLogic.getEPPerSecLog() : new Decimal(-Infinity));
 
@@ -1641,7 +1639,7 @@ window.currentTab = "dimensions";
                     <div class="mode-context-card" style="padding: 8px 12px; margin-bottom: 8px; border-left: 3px solid var(--color-primary);">
                         <span class="mode-context-label" style="font-size: 0.65rem;">Rust Output</span>
                         <strong style="font-size: 0.9rem;">${formatLog(rps, notation)}/s</strong>
-                        ${autoClickRate > 0 ? `<div style="font-size: 0.72rem; color: var(--color-primary); opacity: 0.85;">クリック: +${formatLog(autoClickRpsLog, notation)}/s</div>` : ''}
+                        ${rustRates && decGt(rustRates.autoClick, -Infinity) ? `<div style="font-size: 0.72rem; color: var(--color-primary); opacity: 0.85;">うち自動クリック: ${formatLog(rustRates.autoClick, notation)}/s</div>` : ''}
                     </div>
 
                     ${hasPreSidebar ? `
@@ -3452,8 +3450,17 @@ window.currentTab = "dimensions";
                     state.notation = btn.getAttribute('data-notation');
                     if (window.SoundManager) SoundManager.play('click');
                     this.update(true);
+                    if (typeof saveGame === 'function') saveGame(false, { force: true });
                 };
             });
+            const precisionSelect = document.getElementById('number-precision-select');
+            if (precisionSelect) {
+                precisionSelect.onchange = () => {
+                    state.numberPrecision = Number(precisionSelect.value);
+                    this.update(true);
+                    if (typeof saveGame === 'function') saveGame(false, { force: true });
+                };
+            }
             document.querySelectorAll('.ui-mode-btn').forEach(btn => {
                 btn.onclick = () => {
                     this.switchUIMode(btn.getAttribute('data-ui-mode'));

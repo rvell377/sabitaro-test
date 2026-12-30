@@ -107,6 +107,7 @@ loadScript('logic/game_logic.js');
 loadScript('logic/crystallization_logic.js');
 loadScript('logic/challenge_logic.js');
 loadScript('logic/autobuyer_logic.js');
+loadScript('ui/ui_formatter.js');
 loadScript('ui/ui_templates.js');
 loadScript('ui/ui_manager.js');
 
@@ -290,13 +291,80 @@ test('uiManager.updateChallengeUI removes .precision-panel / 精密クランチ�
         'IC6 card must keep Lv adjustment buttons (ch-down-6 / ch-up-6)');
 });
 
-test('UI source files use Calc.getEffectiveRustPerSecLog() with no raw T1 RPS calculation left', () => {
+test('RPS includes steam boost and self-clicks and stops at the pre-BI cap', () => {
+    resetState();
+    state.dimensions[0].countLog = new Decimal(2);
+    state.reactorSteamBoostTimer = 5;
+    const steamRps = Calc.getEffectiveRustPerSecLog();
+    const initial = state.pointsLog;
+    for (let i = 0; i < 20; i++) gameLogic.produce(0.05);
+    assert.ok(Math.abs(steamRps.toNumber() - Math.log10(150)) < 1e-10);
+    assert.ok(Math.abs(steamRps.toNumber() - subLog(state.pointsLog, initial).toNumber()) < 1e-10);
+
+    resetState();
+    state.crystallizationCount = 1;
+    state.exhibitionSlots = ['sc_scraper'];
+    state.reactorSteamBoostTimer = 5;
+    const before = state.pointsLog;
+    const displayed = Calc.getEffectiveRustRates();
+    for (let i = 0; i < 20; i++) gameLogic.produce(0.05);
+    const actual = subLog(state.pointsLog, before);
+    assert.ok(Math.abs(displayed.total.toNumber() - actual.toNumber()) < 1e-10);
+    assert.ok(Math.abs(displayed.autoClick.toNumber() - Math.log10(15)) < 1e-10);
+
+    state.pointsLog = new Decimal(308.25);
+    const capped = Calc.getEffectiveRustRates();
+    assert.strictEqual(capped.total.toNumber(), -Infinity);
+    assert.strictEqual(capped.autoClick.toNumber(), -Infinity);
+    const statusLine = createMockElement();
+    const previousElements = uiManager.elements;
+    uiManager.elements = { dynamicStatusLine: statusLine, pointDisplay: createMockElement() };
+    try {
+        uiManager.updateUIHeader('Scientific');
+        assert.ok(statusLine.textContent.includes('RPS): 0.00'));
+        assert.ok(!statusLine.textContent.includes('自動クリック'));
+    } finally {
+        uiManager.elements = previousElements;
+    }
+});
+
+test('Japanese notation uses regular units through Muryotaisu and Kegon thereafter', () => {
+    resetState();
+    const format = (log) => formatLog(new Decimal(log), 'JapaneseKegon');
+    assert.strictEqual(format(12), '1.00兆');
+    assert.strictEqual(format(68), '1.00無量大数');
+    assert.strictEqual(format(80), '1.00兆 無量大数');
+    assert.strictEqual(format(111), '1000.00正 無量大数');
+    assert.strictEqual(format(108 + Math.log10(9999.999)), '1.00矜羯羅');
+    assert.strictEqual(format(112), '1.00矜羯羅');
+    assert.strictEqual(format(124), '1.00兆 矜羯羅');
+    assert.strictEqual(format(224), '1.00阿伽羅');
+    for (const log of [-40, 308.25, 4000, 500000, '1e40']) {
+        assert.doesNotMatch(format(log), /[eE][+-]?\d|ERR|Infinity/);
+    }
+});
+
+test('Display precision is independent of notation and keeps the legacy Standard default', () => {
+    resetState();
+    assert.strictEqual(state.numberPrecision, 0);
+    const log = new Decimal(12 + Math.log10(1.23456789));
+    assert.strictEqual(formatLog(log, 'Standard'), '1.23T');
+    assert.strictEqual(formatLog(new Decimal(4000), 'Standard'), '1.00e4,000');
+    state.numberPrecision = 6;
+    assert.strictEqual(formatLog(log, 'Standard'), '1.23457T');
+    assert.strictEqual(formatLog(log, 'JapaneseKegon'), '1.23457兆');
+    state.numberPrecision = 9;
+    assert.strictEqual(formatLog(log, 'Scientific'), '1.23456789e12');
+    assert.strictEqual(formatLog(log, 'JapaneseKegon'), '1.23456789兆');
+});
+
+test('UI source files use the shared effective Rust rates with no raw T1 RPS calculation left', () => {
     const templatesSrc = fs.readFileSync(path.join(ROOT, 'ui/ui_templates.js'), 'utf8');
     const managerSrc = fs.readFileSync(path.join(ROOT, 'ui/ui_manager.js'), 'utf8');
 
     const templatesMatches = templatesSrc.match(/Calc\.getEffectiveRustPerSecLog/g) || [];
     const managerMatches = managerSrc.match(/Calc\.getEffectiveRustPerSecLog/g) || [];
-    assert.ok(templatesMatches.length >= 2, `ui_templates.js should call Calc.getEffectiveRustPerSecLog at least twice, found ${templatesMatches.length}`);
+    assert.ok(templatesMatches.length >= 1 && templatesSrc.includes('getEffectiveRustRates'), 'Header and dimension tab use the shared rate calculation');
     assert.ok(managerMatches.length >= 1, `ui_manager.js should call Calc.getEffectiveRustPerSecLog at least once, found ${managerMatches.length}`);
 
     assert.ok(!/baseProduction\)\.add\(gameLogic\.getDimMultLog\(0\)\)/.test(templatesSrc),

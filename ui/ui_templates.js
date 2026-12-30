@@ -454,6 +454,7 @@
             let unit = "錆";
             let perSecLog = new Decimal(-Infinity);
             let perSecLabel = "毎秒(RPS): ";
+            let rustRates;
             let nextGainLabel = "";
 
             const isSelectedIn = (el) => {
@@ -493,9 +494,8 @@
             } else { // Rust (Default)
                 displayLog = state.pointsLog;
                 unit = "錆";
-                perSecLog = (window.Calc && typeof Calc.getEffectiveRustPerSecLog === 'function')
-                    ? Calc.getEffectiveRustPerSecLog()
-                    : new Decimal(-Infinity);
+                rustRates = window.Calc?.getEffectiveRustRates?.();
+                perSecLog = rustRates?.total ?? new Decimal(-Infinity);
                 perSecLabel = "毎秒(RPS): ";
                 const pGL = gameLogic.getPrestigeGainLog();
                 if (decGt(pGL, -Infinity)) nextGainLabel = ` | 次回: +${formatLog(pGL, notation)} 記憶`;
@@ -515,17 +515,9 @@
                 if (state.uiFocusLayer === 2) {
                     safeSetText(this.elements.dynamicStatusLine, `${perSecLabel}${(state.rawCrystallon || 0).toLocaleString()}${nextGainLabel}`);
                 } else {
-                    let autoClickSuffix = "";
-                    if (state.uiFocusLayer !== 1 && window.debugSpeed !== 0 && window.Calc && typeof Calc.getAutoClickRate === 'function') {
-                        const autoClickRate = Calc.getAutoClickRate();
-                        if (autoClickRate > 0 && typeof Calc.getAutoClickRPSLog === 'function') {
-                            let autoClickRpsLog = Calc.getAutoClickRPSLog();
-                            if (state.activeCrystalTrial && typeof Calc.getTrialCompressedRateLog === 'function') {
-                                autoClickRpsLog = Calc.getTrialCompressedRateLog(autoClickRpsLog, state.activeCrystalTrial);
-                            }
-                            autoClickSuffix = ` (+クリック: ${formatLog(autoClickRpsLog, notation)}/s)`;
-                        }
-                    }
+                    const autoClickSuffix = rustRates && decGt(rustRates.autoClick, -Infinity)
+                        ? ` (うち自動クリック: ${formatLog(rustRates.autoClick, notation)}/s)`
+                        : "";
                     safeSetText(this.elements.dynamicStatusLine, `${perSecLabel}${formatLog(perSecLog, notation)}${autoClickSuffix}${nextGainLabel}`);
                 }
             }

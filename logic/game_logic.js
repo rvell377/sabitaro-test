@@ -325,52 +325,7 @@
                 while (state.exhibitionSlots.length > maxSlots) state.exhibitionSlots.pop();
             }
 
-            // Magnetite game speed multiplier
-            const mM = (state.crystalMass && state.crystalMass.magnetite) || 0;
-            if (mM > 0) {
-                let magnetiteMult = Math.log10(1 + mM) * 0.05;
-                if (state.unlockedStudies && state.unlockedStudies.includes(53)) {
-                    magnetiteMult *= 1.5;
-                }
-                if (state.unlockedStudies && state.unlockedStudies.includes(106)) {
-                    magnetiteMult *= 1.1;
-                }
-                // CT3 クリア恒久報酬: 磁鉄鉱速度効果 +15%
-                if (state.trialLevels && state.trialLevels[3] >= 1) {
-                    magnetiteMult *= 1.15;
-                }
-                dt *= (1 + magnetiteMult);
-            }
-
-            // sc_chronos_dial: Game speed +40%
-            if (state.exhibitionSlots && state.exhibitionSlots.includes('sc_chronos_dial')) {
-                const pMult = (typeof Calc !== 'undefined' && typeof Calc.getSculpturePolishMultiplier === 'function') ? Calc.getSculpturePolishMultiplier('sc_chronos_dial') : 1.0;
-                dt *= (1 + 0.40 * pMult);
-            }
-
-            // perpetual_chrono synergy: Game speed x1.25
-            if (typeof Calc !== 'undefined' && typeof Calc.hasExhibitionSynergy === 'function' && Calc.hasExhibitionSynergy('perpetual_chrono')) {
-                dt *= 1.25;
-            }
-
-            // Steam pressure game speed boost: 1 + Math.log10(1 + steam) * 0.05
-            if (state.topotaxySteam && state.topotaxySteam > 0) {
-                dt *= (1 + Math.log10(1 + state.topotaxySteam) * 0.05);
-            }
-
-            if (state.eternalUpgrades.includes('time_dil')) dt *= 1.2;
-            if (state.achievements.includes('time_master')) dt *= 1.1;
-            if (state.achievements.includes('tick_1k')) dt *= 1.1;
-            if (state.achievements.includes('ach_78')) dt *= 1.05;
-            if (state.achievements.includes('ach_96')) dt *= 2.7;
-            
-            const currentVirtualTime = state.isProcessingOfflineTime ? (state.startTime + state.totalGameTime * 1000) : Date.now();
-            if (state.achievements.includes('ach_87') && state.ach87BoostEndTime && currentVirtualTime < state.ach87BoostEndTime) {
-                dt *= 1.1;
-            }
-            if (state.reactorSteamBoostTimer && state.reactorSteamBoostTimer > 0) {
-                dt *= 1.5;
-            }
+            dt *= Calc.getProductionTimeMultiplier();
             const dtLog = Math.log10(dt);
             
             // 自動クリック生産 (Eternity Upgrade / Scraper Sculpture / Precision Chisel)

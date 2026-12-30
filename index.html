@@ -6,7 +6,7 @@
     <title>超次元・錆び落とし職人・錆太郎 v0.1.7</title>
     <link rel="icon" href="data:image/x-icon;base64,=">
     <link rel="shortcut icon" href="data:image/x-icon;base64,=">
-    <link rel="stylesheet" href="style.css?v=20261230b">
+    <link rel="stylesheet" href="style.css?v=20261230c">
 </head>
 <body>
     <div id="crunch-overlay"></div>
@@ -921,11 +921,20 @@
                         <button class="ui-mode-btn" data-ui-mode="mobile">Mobile</button>
                     </div>
                     <h4 style="margin-top: 0; color: var(--color-secondary);">🔢 数値表記設定</h4>
-                    <div style="display: flex; gap: 10px; justify-content: center;">
+                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                         <button class="notation-btn" data-notation="Scientific">Scientific</button>
                         <button class="notation-btn" data-notation="Engineering">Engineering</button>
                         <button class="notation-btn" data-notation="Standard" title="K, M, B, T, Qa, Qi...">Standard</button>
+                        <button class="notation-btn" data-notation="JapaneseKegon" title="万・億・兆から無量大数まで。以降は華厳経の単位">和数・華厳経</button>
                     </div>
+                    <label for="number-precision-select" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+                        表示精度
+                        <select id="number-precision-select" style="min-height: 44px;">
+                            <option value="0">従来</option>
+                            <option value="6">有効6桁</option>
+                            <option value="9">有効9桁</option>
+                        </select>
+                    </label>
                 </div>
 
                 <!-- システム設定 -->
@@ -1408,27 +1417,27 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-    <script src="break_eternity.js?v=20261230b"></script>
-    <script src="data/database.js?v=20261230b"></script>
-    <script src="core/math_utils.js?v=20261230b"></script>
-    <script src="core/security_utils.js?v=20261230b"></script>
-    <script src="core/state_migrations.js?v=20261230b"></script>
-    <script src="core/state_manager.js?v=20261230b"></script>
-    <script src="core/netlify_migration_bridge.js?v=20261230b"></script>
-    <script src="core/report_manager.js?v=20261230b"></script>
-    <script src="core/debug_manager.js?v=20261230b"></script>
-    <script src="core/sound_manager.js?v=20261230b"></script>
-    <script src="logic/calc_logic.js?v=20261230b"></script>
-    <script src="logic/game_logic.js?v=20261230b"></script>
-    <script src="logic/crystallization_logic.js?v=20261230b"></script>
-    <script src="logic/challenge_logic.js?v=20261230b"></script>
-    <script src="logic/autobuyer_logic.js?v=20261230b"></script>
-    <script src="ui/ui_formatter.js?v=20261230b"></script>
-    <script src="ui/ui_templates.js?v=20261230b"></script>
-    <script src="ui/ui_mobile.js?v=20261230b"></script>
-    <script src="ui/ui_crystallization.js?v=20261230b"></script>
-    <script src="ui/ui_manager.js?v=20261230b"></script>
-    <script src="main.js?v=20261230b"></script>
+    <script src="break_eternity.js?v=20261230c"></script>
+    <script src="data/database.js?v=20261230c"></script>
+    <script src="core/math_utils.js?v=20261230c"></script>
+    <script src="core/security_utils.js?v=20261230c"></script>
+    <script src="core/state_migrations.js?v=20261230c"></script>
+    <script src="core/state_manager.js?v=20261230c"></script>
+    <script src="core/netlify_migration_bridge.js?v=20261230c"></script>
+    <script src="core/report_manager.js?v=20261230c"></script>
+    <script src="core/debug_manager.js?v=20261230c"></script>
+    <script src="core/sound_manager.js?v=20261230c"></script>
+    <script src="logic/calc_logic.js?v=20261230c"></script>
+    <script src="logic/game_logic.js?v=20261230c"></script>
+    <script src="logic/crystallization_logic.js?v=20261230c"></script>
+    <script src="logic/challenge_logic.js?v=20261230c"></script>
+    <script src="logic/autobuyer_logic.js?v=20261230c"></script>
+    <script src="ui/ui_formatter.js?v=20261230c"></script>
+    <script src="ui/ui_templates.js?v=20261230c"></script>
+    <script src="ui/ui_mobile.js?v=20261230c"></script>
+    <script src="ui/ui_crystallization.js?v=20261230c"></script>
+    <script src="ui/ui_manager.js?v=20261230c"></script>
+    <script src="main.js?v=20261230c"></script>
     <!-- Debug Floating Window -->
     <div id="debug-floating-window" class="dev-only hidden">
         <div class="debug-header" id="debug-drag-handle">

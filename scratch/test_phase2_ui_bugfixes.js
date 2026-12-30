@@ -223,15 +223,15 @@ test('Bug C: updateUIHeader and updatePermanentSidebar show click RPS when auto-
     state.exhibitionSlots = [null, null];
     state.uiFocusLayer = 0;
     uiManager.updateUIHeader('Scientific');
-    assert(!statusEl.textContent.includes('+クリック:'), 'Should not show +クリック when auto-click is OFF');
+    assert(!statusEl.textContent.includes('うち自動クリック:'), 'Should not show +クリック when auto-click is OFF');
     uiManager.updatePermanentSidebar();
-    assert(!sidebarEl.innerHTML.includes('クリック: +'), 'Sidebar should not show クリック when auto-click is OFF');
+    assert(!sidebarEl.innerHTML.includes('うち自動クリック:'), 'Sidebar should not show クリック when auto-click is OFF');
 
     state.eternalUpgrades = ['et_auto_p'];
     uiManager.updateUIHeader('Scientific');
-    assert(statusEl.textContent.includes('(+クリック: '), 'Should show (+クリック: ...) in header when auto-click is ON');
+    assert(statusEl.textContent.includes('(うち自動クリック: '), 'Should show (うち自動クリック: ...) in header when auto-click is ON');
     uiManager.updatePermanentSidebar();
-    assert(sidebarEl.innerHTML.includes('クリック: +'), 'Sidebar should show クリック: +.../s when auto-click is ON');
+    assert(sidebarEl.innerHTML.includes('うち自動クリック:'), 'Sidebar should show うち自動クリック:.../s when auto-click is ON');
 });
 
 // --- Bug D ---

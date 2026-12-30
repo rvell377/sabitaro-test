@@ -4,7 +4,7 @@
  */
 
 (function(window) {
-    const CURRENT_VERSION = "0.1.7.00";
+    const CURRENT_VERSION = "0.1.7.01";
     const SAVE_KEY = 'sabitaro-save-v010'; // 互換性のため一旦既存のキーを使用
 
     // セーブデータ署名用 Salt
@@ -95,6 +95,7 @@
             dimBuyModes: {} // 各次元個別の購入モード設定 (任意)
         },
         notation: "Scientific",
+        numberPrecision: 0, // 0: 従来の表示、6・9: 有効桁数
         debugMode: false,
         debugWindowVisible: false,
         uiMode: "modern",
@@ -330,9 +331,9 @@
             return obj;
         },
 
-        saveGame: (isManual = false) => {
+        saveGame: (isManual = false, { force = false } = {}) => {
             const now = Date.now();
-            if (!isManual && now - lastSaveTime < 30000) return;
+            if (!isManual && !force && now - lastSaveTime < 30000) return;
 
             // Sync achievement dates before saving
             if (window.state && state.achievements) {

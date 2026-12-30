@@ -1531,30 +1531,60 @@
             return (effRateLog instanceof Decimal) ? effRateLog : new Decimal(effRateLog);
         },
 
-        // UI表示用の実効RPS (対数・Decimal):
-        // debugSpeed === 0、未限界突破キャップ、結晶化試練の対数圧縮(1秒間の実増加量)まで反映
+        getProductionTimeMultiplier: function() {
+            let multiplier = 1;
+            const magnetite = state.crystalMass?.magnetite || 0;
+            if (magnetite > 0) {
+                let boost = Math.log10(1 + magnetite) * 0.05;
+                if (state.unlockedStudies?.includes(53)) boost *= 1.5;
+                if (state.unlockedStudies?.includes(106)) boost *= 1.1;
+                if (state.trialLevels?.[3] >= 1) boost *= 1.15;
+                multiplier *= 1 + boost;
+            }
+            if (state.exhibitionSlots?.includes('sc_chronos_dial')) {
+                multiplier *= 1 + 0.40 * this.getSculpturePolishMultiplier('sc_chronos_dial');
+            }
+            if (this.hasExhibitionSynergy('perpetual_chrono')) multiplier *= 1.25;
+            if (state.topotaxySteam > 0) multiplier *= 1 + Math.log10(1 + state.topotaxySteam) * 0.05;
+
+            if (state.eternalUpgrades.includes('time_dil')) multiplier *= 1.2;
+            if (state.achievements.includes('time_master')) multiplier *= 1.1;
+            if (state.achievements.includes('tick_1k')) multiplier *= 1.1;
+            if (state.achievements.includes('ach_78')) multiplier *= 1.05;
+            if (state.achievements.includes('ach_96')) multiplier *= 2.7;
+            if (state.achievements.includes('ach_87') && state.ach87BoostEndTime) {
+                const now = state.isProcessingOfflineTime ? state.startTime + state.totalGameTime * 1000 : Date.now();
+                if (now < state.ach87BoostEndTime) multiplier *= 1.1;
+            }
+            if (state.reactorSteamBoostTimer > 0) multiplier *= 1.5;
+            return multiplier;
+        },
+
+        getEffectiveRustRates: function() {
+            const zero = DecimalCache.negInfinity;
+            const debugSpeed = window.debugSpeed ?? 1;
+            if (typeof state === 'undefined' || !state || debugSpeed <= 0 ||
+                (!state.isInfinityBroken && decGte(state.pointsLog, NUMBER_LIMIT_LOG))) {
+                return { total: zero, autoClick: zero };
+            }
+
+            const autoClick = this.getAutoClickRPSLog();
+            const rawTotal = addLog(this.getEffectiveRawRustRateLog(), autoClick);
+            if (!decGt(rawTotal, zero)) return { total: zero, autoClick: zero };
+
+            let total = rawTotal.add(Math.log10(this.getProductionTimeMultiplier() * debugSpeed));
+            if (state.activeCrystalTrial) total = this.getTrialCompressedRateLog(total, state.activeCrystalTrial);
+            if (!state.isInfinityBroken) {
+                total = Decimal.min(total, subLog(DecimalCache.limitLog, state.pointsLog));
+            }
+
+            // 自動クリックの内訳は、圧縮と上限を適用した合計に対する配分。
+            const autoClickShare = decGt(autoClick, zero) ? total.add(autoClick.sub(rawTotal)) : zero;
+            return { total, autoClick: autoClickShare };
+        },
+
         getEffectiveRustPerSecLog: function() {
-            if (typeof window !== 'undefined' && window.debugSpeed === 0) {
-                return DecimalCache.negInfinity;
-            }
-            if (typeof state === 'undefined' || !state) {
-                return DecimalCache.negInfinity;
-            }
-            if (!state.isInfinityBroken && decGte(state.pointsLog, NUMBER_LIMIT_LOG)) {
-                return DecimalCache.negInfinity;
-            }
-
-            const effRateLog = this.getEffectiveRawRustRateLog();
-            if (!decGt(effRateLog, DecimalCache.negInfinity)) {
-                return DecimalCache.negInfinity;
-            }
-
-            const trialId = state.activeCrystalTrial || null;
-            if (trialId && typeof this.getTrialCompressedRateLog === 'function') {
-                return this.getTrialCompressedRateLog(effRateLog, trialId);
-            }
-
-            return effRateLog;
+            return this.getEffectiveRustRates().total;
         },
 
         calculateOfflineProgress: function(offlineSeconds) {
