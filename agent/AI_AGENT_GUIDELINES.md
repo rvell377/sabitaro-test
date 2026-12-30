@@ -1,168 +1,91 @@
-# 🤖 AIエージェント開発・運用ガイドライン (AI Agent Guidelines)
+# AI エージェント詳細運用ガイドライン (`agent/AI_AGENT_GUIDELINES.md`)
 
-本ドキュメントは、本プロジェクト（超次元・錆び落とし職人・錆太郎）に参加するすべてのAIエージェントおよびサブエージェントが遵守すべき開発方針、安全基準、およびコードベース構造について記載したものです。
-
-新しいセッションや別の会話で起動したAIは、開発に着手する前に必ず本ファイルを読み込んで指示に従ってください。
-
----
-
-## 1. 🛡️ 絶対遵守の安全ルール (Safety Rules)
-
-すべてのコード書き込みを行うAIエージェントは、以下の安全ルールを徹底してください。
-
-### ① 共通安全ルール (Common Safety Rules)
-1. **ファイル変更時のバックアップ取得（フォルダ単位での管理）**:
-   - `core/`、`logic/`、`index.html` などの既存ファイルを変更する前には、必ず変更対象となる全ファイルを、目的別に分けた新規フォルダ内にまとめて `back_ups/` ディレクトリ配下に退避（コピー保存）してください。
-   - バックアップ用フォルダの命名規則: `back_ups/YYYYMMDD_[目的]/` (例: `back_ups/20260611_automation_spec/`)
-   - 例: `ui/ui_manager.js` を編集する場合、`back_ups/20260611_automation_spec/ui/ui_manager.js` （または同フォルダ内の `ui_manager.js`）としてコピー退避。
-2. **バックアップファイルおよびフォルダの改ざん禁止**:
-   - `back_ups/` 内の既存ファイルやフォルダを上書き・移動・削除しないでください。
-3. **ワークスペース境界の遵守**:
-   - カレントワークスペース（`sabitaro_v011`）以外の親ディレクトリや無関係なフォルダへの読み書きを一切行わないでください。
-
-### ② メインエージェント (Antigravity) 向けルール
-1. **全体方針の整合性維持**:
-   - ゲームバランスや状態遷移に影響する変更を行う前に、`docs/README.md` および `docs/PROGRESS.md` を確認し、設計方針に乖離がないか検証すること。
-2. **サブエージェントの安全な統制と処理時間評価**:
-   - サブエージェントを起動する前に、指示するタスク量が適切であるか、一定時間（AIエージェントの実行リミット時間）内で処理が十分に完了しそうかを評価すること。
-   - タスク量が肥大化しそうな場合は、サブエージェントへの指示を細分化し、段階的に仕事を投げるように調整すること。
-   - サブエージェントを起動する際は、競合を防ぐためタスクと編集対象ファイルを明確に分離して指示すること。
-   - 開発用サブエージェント（dev）に開発を担当させているときは、進捗を追跡・制御するため、60〜180秒に1回程度の間隔で定期的な進捗確認を行うこと。
-   - サブエージェントの成果物を取り込む際は、必ず事前に構文検証（`node -c`）やテストが通ることを確認すること。
-3. **ユーザーとの合意形成**:
-   - 大規模なリファクタリングや仕様変更を行う場合は、事前にユーザーに設計方針を提示し、承認を得ること。
-
-### ③ サブエージェント (Subagents) 向けルール
-1. **作業範囲 (Scope) の厳守**:
-   - メインエージェントから指示されたスコープ（特定のファイル・機能）以外のコードを変更しないこと。
-2. **競合回避と独立性**:
-   - 他のサブエージェントが編集中のファイルを同時に書き換えないよう、指示された担当ファイルを厳守すること。
-   - 変更箇所のバックアップ（`back_ups/` への退避）は、編集を行う直前に、指示された命名規則に基づくフォルダを作成した上で、そのフォルダ内にまとめて取得すること。
-3. **検証と報告義務**:
-   - 作業完了時は、変更内容、作成したバックアップフォルダ名、構文チェック結果（JSファイルの場合は `node -c` の結果）をメインエージェントに正確に報告すること。
+本書は、ルート [AGENTS.md](../AGENTS.md) を補完する **オンデマンド運用リファレンス（Layer 1）** です。
+大規模実装、サブエージェント委譲、定期監査、モバイル UI 改修、バージョン更新・公開作業を行う際に参照してください。
 
 ---
 
-## 2. 📂 コードベースの全体構造 (Codebase Architecture)
+## 1. 大規模作業・サブエージェント運用と定期監査（agy 運用ルール）
 
-本ゲームは純粋な JavaScript/CSS/HTML5 で構成されており、状態管理とビジネスロジック、描画層が分離されています。
+### ① EOF エラー・コンテキスト肥大化対策
+- 親エージェントで完結する軽い作業を超える大規模タスク（多ファイル改修、独立監査、大規模シミュレーション等）は、積極的にサブエージェントへ委譲する。
+- サブエージェントへ渡すタスク量が実行時間内に収まるか事前に見積もり、肥大化しそうな場合はフェーズ分割して段階的に委譲する。
+- 複数サブエージェントを並行稼働させる場合は、編集対象ファイルと責務（実装 / QA 検証 / 調査）を明確に分離し、競合を防ぐ。
+
+### ② 定期監査の頻度
+- **サブエージェント稼働中**: **5 分おき**程度を目安に進捗・エラー有無を確認する（`schedule` タイマー等を活用）。
+- **バックグラウンドコマンド等の長時間実行中**: タイポ停止や無応答の再発防止のため、**20 分おき**程度を目安にログ・チェックポイント・実行状態を点検する。
+
+### ③ サブエージェントの検証・報告義務
+- 編集直前に `back_ups/YYYYMMDD_[目的]/` へ対象ファイルを退避する。
+- 指示されたスコープ外のファイルは変更しない。
+- 完了報告には「変更内容」「作成したバックアップフォルダ名」「`node -c` および関連テストの実行結果」を必ず含める。
+- 親エージェントは成果物を取り込む前に、構文検証・統合テストが通ることを確認する。
+
+### ④ 記録の徹底（リポジトリ + Supermemory 二重記録）
+- 作業完了後は `docs/past_logs/reports/SESSION_UPDATE_YYYYMMDD.md` に追記型で記録する。
+- 重要な設計判断・監査結果・実験方針・公開ステータスは、`docs/` に加えて Supermemory の該当プロジェクトスペース（`personal` / `repo_sabitaro_test__5f0b69a5077fa48c` 等）にも記録する。
+
+---
+
+## 2. コードベース構成とモジュール責務
 
 | ディレクトリ / ファイル | 役割・概要 |
 | :--- | :--- |
-| **`index.html`** | ゲームのメイン構造、各コンテンツ（タブ）コンテナ、モバイル用UIコンテナの定義。 |
-| **`style.css`** | PCおよびモバイル向けスタイルシート。モダンモード、モバイルモードのレイアウト切り替えを担当。 |
-| **`data/database.js`** | 次元データ、通常強化、無限強化、永久強化、実績などの静的マスタデータ。 |
-| **`core/state_manager.js`** | ゲームの状態管理。初期状態の作成、3層難読化付きセーブデータのロード・インポート/エクスポート。 |
-| **`core/state_migrations.js`** | 旧バージョンからのセーブデータ移行・互換性正規化ロジック。 |
-| **`core/sound_manager.js`** | Web Audio API を用いた効果音（SE）シンセサイザーおよびBGM再生リストの管理。 |
-| **`ui/ui_manager.js`** | DOM操作、タブ切り替え、描画コントローラー、画面更新のスロットリング管理。 |
-| **`ui/ui_formatter.js`** | テキスト・巨大数（Log10）・時間表記のフォーマット補助。 |
-| **`ui/ui_templates.js`** | Milestone、Achievement、Changelog などのHTML生成テンプレート。 |
-| **`ui/ui_mobile.js`** | モバイルモード専用ナビゲーション、サブナビ、長押し（Hold-to-Confirm）制御。 |
-| **`ui/ui_crystallization.js`** | 結晶化（Crystallization）システム専用のUI描画・モーダル・操作制御。 |
-| **`logic/game_logic.js`** | 次元の生産計算、オートバイヤー稼働、実績チェック、各種リセット（転生、BC、Eternity）ロジック。 |
-| **`main.js`** | ゲームループ（requestAnimationFrame）の制御、オフライン・タイムの集計・処理の起点。 |
+| `index.html` / `style.css` | UI 骨格、タブ・モーダル定義、PC（Classic/Horizontal/Modern）およびモバイル用スタイル。 |
+| `main.js` | メインループ（ロジック 20Hz / 50ms、UI 描画 10Hz / 100ms スロットリング）、起動・オフライン追いつき起点。 |
+| `break_eternity.js` | 巨大数演算ライブラリ（`Decimal` / Log10 演算）。 |
+| `data/database.js` | 次元、強化、IC、結晶化（彫刻・研究・試練・マイルストーン）、実績、ニュース、ヘルプ、更新履歴の静的マスタ。 |
+| `core/state_manager.js` | 初期状態作成、`CURRENT_VERSION` 定義、3層難読化付きセーブ/ロード、`#import=` 自動引継ぎ。 |
+| `core/state_migrations.js` | 旧バージョンからのセーブデータ移行・整合性正規化。 |
+| `core/security_utils.js` | エクスポート用暗号化・復号、完全性チェック（オートセーブ時は軽量化バイパスあり）。 |
+| `core/math_utils.js` | 対数演算補助関数（`addLog`, `subLog` 等）。 |
+| `core/sound_manager.js` | Web Audio API 効果音（SE）および BGM 再生管理（グローバル名は `window.SoundManager`）。 |
+| `core/report_manager.js` | エラー検知、バグ報告生成（本番環境では `localhost:3000` 送信をガード）。 |
+| `core/debug_manager.js` | 開発者ツール、`window.debug`（`speed`, `timeWarp` 等）。 |
+| `core/netlify_migration_bridge.js` | 旧 Netlify ホスト（`mmm2025.netlify.app`）限定の 1 クリック `#import=` 引継ぎ／`?legacy=1` 旧版直起動ブリッジ。 |
+| `logic/game_logic.js` | 生産・クリック・供犠・実績解除・通常購入ロジック。 |
+| `logic/calc_logic.js` | RPS、IP/s、クリック威力、滑らかソフトキャップ、CT 対数圧縮・逆変換、次目標エンジン。 |
+| `logic/challenge_logic.js` | 無限挑戦（IC 1〜10）・リセット処理・制約/報酬ロジック。 |
+| `logic/crystallization_logic.js` | 結晶化リセット、培養リアクター、過飽和サージ・自動サージ、彫刻・研磨、格子ツリー、試練（CT 1〜4）、CM。 |
+| `logic/autobuyer_logic.js` | 次元・Tick・転生・BC・供犠の自動購入ロジック。 |
+| `ui/ui_manager.js` | DOM 制御、タブ切替、差分描画コントローラー、トースト、新聞モーダル、リセット変身演出。 |
+| `ui/ui_formatter.js` | 巨大数表記（Scientific / Engineering / Standard / 和数・華厳経）および表示精度（従来・6桁・9桁）、時間フォーマット。 |
+| `ui/ui_templates.js` | ヘッダー、次元カード、強化、実績、マイルストーン、挑戦、ヘルプ、更新履歴の描画テンプレート。 |
+| `ui/ui_mobile.js` | モバイルボトムナビ、浮遊サブナビ、長押しリセット（Hold-to-Confirm）制御。 |
+| `ui/ui_crystallization.js` | 結晶化タブ専用 UI（リアクター、ギャラリー D&D・入替、格子ツリー SVG 接続線、試練、解説モーダル）。 |
 
 ---
 
-## 3. 📱 モバイルUI (Mobile UI) 設計・実装ルール
+## 3. モバイル UI 設計・実装ルール
 
-モバイルモード (`state.uiMode === 'mobile'`) に関連する機能を編集する際は、以下の設計ルールに準拠してください。
+`state.uiMode === 'mobile'` に関連する変更時は以下を維持する。
 
-### ① タッチターゲットのサイズ保証
-- インタラクティブなボタン、タブ、入力欄は、タッチの誤反応を防ぐため **最小 `44px` の高さ/幅** を確保してください。
-- 密接する要素間には適度な隙間（`margin` または `gap`）を設けてください。
-
-### ② ボトムナビ ＆ 浮遊サブナビの連動
-- **ボトムナビ (`#mobile-bottom-nav`)**:
-  - `data-group` 属性（`operations`, `enhancements`, `automation`, `records`, `system`）を使用して、現在のアクティブなタブグループをハイライトします。
-- **浮遊サブナビ (`#mobile-sub-nav-container`)**:
-  - ボトムナビのすぐ上に表示される横方向のサブタブバーです。
-  - デスクトップ側の上部サブタブの表示状態（`style.display !== 'none'`）を監視して、アンロックされているものだけを動的・自動的に描画します。
-  - すでにアクティブなボトムカテゴリをもう一度タップすると、サブタブを折りたためる（表示トグル）ようにしてください。
-
-### ③ リセット操作の保護 (Hold-to-Confirm)
-- モバイルモード時、`Prestige`、`Big Crunch`、`Eternity` の各リセットは、誤タップ防止のために **1秒間の長押し（Hold-to-Confirm）** で実行されるように設計されています。
-- 長押し中はボタンの背景グラデーションがプログレスバーとして塗られます。ホールドを途中で外したり、ボタン外にスライドした場合はリセット処理を即時中断させてください。
-
-### ④ 手動UI選択の尊重
-- `state.hasExplicitlySetUiMode`（ブーリアン値）によって、ユーザー自身がUI設定を選んだかを記録します。
-- これが `true` の場合、画面幅リサイズや起動時の自動判定によるUIモードの自動上書きを禁止します。
+1. **タッチターゲット最小 44px**: ボタン・タブ・`<select>`・難易度調整ボタン等は高さ/幅 `44px` 以上を確保し、隣接要素に余白を設ける。
+2. **ボトムナビ ＆ 浮遊サブナビ連動**: `#mobile-bottom-nav` の `data-group` とデスクトップ側サブタブの可視状態を同期し、再タップでサブナビを折りたためるようにする。
+3. **リセット誤操作保護と設定尊重**: モバイル時の Prestige / Big Crunch / Crystallization / Eternity リセットは長押し（Hold-to-Confirm）で保護する。ただし `state.settings.holdToConfirmReset === false` の場合は即時ワンタップ実行を尊重する。
+4. **手動 UI 選択の尊重**: `state.hasExplicitlySetUiMode === true` の場合、画面リサイズや起動時の自動判定による UI モード上書きを行わない。
 
 ---
 
-## 4. 🧪 検証・ビルドプロセス (Validation & Testing)
+## 4. バージョン管理・公開構成
 
-実装を行った後は、必ず以下の検証を行ってください。
+### ① 2 系統バージョン表記
+- **公開バージョン（UI・ドキュメント向け）**: `vX.Y.Z`（例: `v0.1.7`）
+- **内部バージョン（`state.version`・セーブ保存向け）**: `X.Y.Z.AA`（例: `0.1.7.01`、末尾 2 桁がパッチ/ビルド番号）
+- ロード時に `stateManager.toInternalVersion()` で正規化し、UI 描画時に `stateManager.toPublicVersion()` で公開表記へ変換する。
+- バージョン更新時は `core/state_manager.js`、`index.html` のキャッシュバスト（`?v=YYYYMMDDx`）、`scratch/test_version_integrity.js`、および関連ドキュメントを同期する。
 
-1. **構文検証 (Syntax Check)**:
-   - JavaScriptコードを編集した後は、必ず `node -c [file_path]` を実行し、構文エラーがないことを確認してください。
-2. **統合回帰テスト実行 (Regression Test Runner)**:
-   - 変更後は `node scratch/run_all_tests.js` を実行し、コア回帰テストスイートおよびバージョン整合性テストがすべて PASS することを確認してください。
-3. **オフライン進行 / バランス影響チェック**:
-   - `game_logic.js` や計算式をいじる場合は、`scratch/progression_audit.js` を用いたシミュレーションを行い、オフライン進行時に NaN や進行停止（スタック）が発生しないことを検証してください。
-
----
-
-## 5. 🤖 サブエージェントの役割と協調例 (Subagent Delegation Examples)
-
-大規模な実装や並行開発、検証作業を行う場合、メインエージェントは専門の役割を持つ「サブエージェント」を定義・起動（`invoke_subagent`）し、仕事を分担させることができます。以下は本プロジェクトで使用される標準的なサブエージェント構成例です。
-
-### ① 開発担当: `developer_subagent` (Core Developer)
-- **主な役割**: UIの実装、CSS調整、ゲームロジック（`game_logic.js`）の機能追加・バグ修正など、実コードの執筆と構文チェックを担当。
-- **デリゲーションプロンプトの例**:
-  ```text
-  You are developer_subagent. Please implement the automatic sound effect toggles in Sabitaro.
-  Tasks:
-  1. Back up `ui/ui_manager.js` and `core/state_manager.js` to the `back_ups/` folder.
-  2. Add `settings.autoSoundEnabled = false` to createInitialState.
-  3. Bind a toggle button in the options tab.
-  4. Run `node -c` on modified JS files to ensure no syntax errors.
-  ```
-
-### ② 検証担当: `qa_subagent` (QA Auditor)
-- **主な役割**: バランス監査、動作検証、オフライン進行のヘッドレスシミュレーションによるバグ検知を担当（書き込み権限なし、またはサンドボックス実行）。
-- **デリゲーションプロンプトの例**:
-  ```text
-  You are qa_subagent. Run a headless simulation of the current game progression to audit balance.
-  Tasks:
-  1. Read the state and database parameters.
-  2. Mock the window/document DOM environment.
-  3. Load and evaluate `logic/game_logic.js` in Node.
-  4. Simulate 100,000 game ticks to verify there are no NaN values or progression blocks.
-  5. Return a summary of average time taken to reach the first Big Crunch.
-  ```
-
-### ③ 調査担当: `research` (Codebase Researcher)
-- **主な役割**: コードベースの横断検索、外部APIやドキュメントのWeb検索、ログの確認などを担当（読み取り専用）。
-- **デリゲーションプロンプトの例**:
-  ```text
-  You are research subagent. Find all occurrences of the variable `prestigePointsLog` in the `logic/` directory to analyze where prestige point multiplier values are computed.
-  ```
-
-AIエージェント同士が連携して開発を行う際は、互いのタスクが衝突しないよう「担当ファイルを分けて指示する」「QAはテストスクリプトでシミュレーションする」などの役割分担を徹底してください。
+### ② 公開・デプロイ環境
+- **本番 GitHub Pages**: `rvell377/rvell377-sabitaro`（`https://rvell377.github.io/rvell377-sabitaro/`）
+- **テスト GitHub Pages**: `rvell377/sabitaro-test`（`https://rvell377.github.io/sabitaro-test/`）
+- **旧 Netlify サイト**: `https://mmm2025.netlify.app/`（`core/netlify_migration_bridge.js` により GitHub Pages へ 1 クリック自動引継ぎ、`?legacy=1` で旧版直起動を維持）
 
 ---
 
-## 6. 🏷️ バージョン表記ルールと自動変換 (Versioning & Auto-Conversion Rules)
+## 5. 検証チェックリスト
 
-本プロジェクトでは、セーブデータ/ステート管理およびUI表示におけるバージョンの表記・変換ルールを以下のように定めます。これらは `v0.1.7` 結晶化アップデートに向けた事前準備およびリファクタリングのガイドラインとなります。
-
-### ① バージョンの2系統フォーマット
-- **公開バージョン（パブリック表記）**:
-  - UIやドキュメント等でユーザー向けに表示するバージョン表記です。
-  - フォーマット例: `v0.1.6`（プレフィックス `v` を伴うセマンティックバージョニング形式）
-- **内部バージョン（システム/ステート表記）**:
-  - `state` オブジェクトやセーブデータ（Save State）の保存・管理に使用するバージョン表記です。
-  - フォーマット例: `0.1.7.00`（プレフィックス `v` なし、末尾にマイナーアップデートやパッチ/ビルド番号を表す `09` などの2桁数値を追加した形式）
-
-### ② 自動相互変換・翻訳の義務化
-- 全てのデベロッパー（AIエージェントおよびサブエージェントを含む）は、ステート管理、セーブデータのロード/セーブ処理、およびUIレンダリング時において、これらのフォーマットを自動的に相互変換・翻訳するロジックを実装・維持しなければなりません。
-  - **ロード時**: 外部から読み込まれた、または古いバージョンのセーブデータに含まれるバージョン表記を、内部用の標準フォーマット（例: `0.1.7.00`）へ自動変換してステートに展開する。
-  - **保存時**: `state` 内の内部バージョン表記をそのまま、あるいはシリアライズ用の正しい規則に従って保存データに埋め込む。
-  - **UI描画時**: 内部バージョン表記（例: `0.1.7.00`）を公開用のフォーマット（例: `v0.1.6`）へ変換し、画面上にレンダリングする。
-
-### ③ v0.1.7 アップデートに向けた準備
-- 本ルールおよび関連するリファクタリングは、次期メジャー/マイナーアップデートである `v0.1.7` への移行をスムーズかつ安全に行うための結晶化の予備段階（事前準備）として位置づけられます。
-- 状態管理 (`core/state_manager.js`) や UI管理 (`ui/ui_manager.js`) などを編集する際は、これらの変換ルールが崩れないよう十分に配慮し、実装を行ってください。
-
+1. **構文チェック**: 変更した全 JS ファイルに対して `node -c <file>` を実行し 0 エラーを確認。
+2. **一括回帰テスト**: `node scratch/run_all_tests.js` を実行し、全 22 スイート PASS を確認。
+3. **バランス影響確認**: `logic/calc_logic.js` や `logic/game_logic.js` を変更した場合は、関連シミュレーション（`scratch/progression_audit.js`, `scratch/test_step3_pacing_validation.js`, `scratch/test_step4_scale_audit.js` 等）で NaN・スタック・聖域崩れがないことを確認。
+4. **実機動作確認**: UI や表示ロジックを変更した場合は、ゲーム起動・主要タブ操作・セーブ再読込・コンソールエラー 0 を確認する（回帰テスト PASS だけでは取りこぼす表示乖離やレイアウト崩れを検知するため）。

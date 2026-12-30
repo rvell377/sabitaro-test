@@ -1,6 +1,8 @@
 # 💎 結晶化マイルストーン・チュートリアル・リセット包括仕様書
 (Crystallization Tutorial, Milestones & Reset Specification)
 
+> **現行実装との差分注記 (2026/12/30):** 本書は 2026/09/05 策定の設計仕様書です。その後の `v0.1.7` 正式公開までに実施された変更点（CM 1〜10 の条件・効果再編成および CM5 常時 BI 維持、クリック威力・D1/研磨粉末のソフトキャップ保護、滑らかソフトキャップ、3 相並行育成・自動サージ・粉末研磨ボタン等）については、最新の [PROGRESSION_PACING_SPEC.md](./PROGRESSION_PACING_SPEC.md) 第 9 章および [SESSION_UPDATE_20261228.md](./past_logs/reports/SESSION_UPDATE_20261228.md) と現行コード（`logic/crystallization_logic.js`, `data/database.js`）を優先参照してください。
+
 本書は、「超次元・錆び落とし職人・錆太郎」における新レイヤー**「錆の結晶化 (Crystallization)」**に関し、入り組んだシステムのチュートリアル体制、過去周回の自動化を担う「結晶化マイルストーン (CM)」、および結晶化リセット時のデータ保持・クリック上限解放・オフライン進行計算の完全仕様をまとめた公式設計仕様書です。
 
 ---
