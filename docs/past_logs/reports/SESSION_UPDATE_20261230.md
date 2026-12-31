@@ -72,3 +72,21 @@
 - **現役維持（25 ファイル）**: `scratch/run_all_tests.js`、全 22 回帰テストスイート、`scratch/progression_audit.js`、`scratch/sim_step3_pacing.js`（`test_step3_pacing_validation.js` の依存先）。
 - **ZIP アーカイブ化**: 旧フェーズ別スクリプト・旧 `scratch/archive/` 計 101 ファイルを `scratch/archive/scratch_legacy_pre_v01701.zip`（`369.3 KB`・エントリ数一致検証済み）へ集約し、元ファイルを整理。
 - **検証**: `node scratch/run_all_tests.js` 実行（21/22 PASS、1 件は既知の Run 3 RNG 揺らぎのため `test_step3_pacing_validation.js` を再実行して確認）。
+
+
+---
+
+## 5. ヘルプ最新化・FAQ 追加・BI後〜結晶化前ガイド改善・報告用ステータスコピー実装
+
+プレイヤーからの「e800 に届かない」問い合わせを受け、フォーム導線およびゲーム内ガイドの課題を解消しました（バックアップ: `back_ups/20261230_help_goal_feedback/`、キャッシュバスト `?v=20261230d`）。
+
+- **公式ヘルプ最新化 (`data/database.js`)**:
+  - ヘルプ #4（限界突破）: 初回結晶化前の錆上限が所持 ∞錆（IP）に連動する仕様（`1e20 IP`→`e790〜e800`、`1e24.5 IP`→`e924.75`）と、`passive_crunch` 購入後は自動 BC OFF で高錆維持放置が最速である旨を明記。
+  - ヘルプ #8・#11〜#13: 和数・華厳経表記＆表示精度設定、Study 83 可動域拡張、4 種環境プリセット・熱トポタキシ ON/OFF・部分還元、自動結晶サージ（100/145/195%）、自動安全排気（88%）を反映（`GAME_DATA.help.length === 16` を維持し `help_all` 実績互換性を保持）。
+- **FAQ セクション追加 (`index.html`)**:
+  - ヘルプタブ内に `#help-faq-section`（`<details>` 折りたたみ Q1〜Q4、`min-height: 44px` モバイル準拠）を新設。
+- **最優先目標ガイド改善 (`logic/calc_logic.js` `getNextGoalInfo`)**:
+  - BI 達成後・初回結晶化前は `e700` 以上（および全 IC 完了時）で初回結晶化目標（`e924.75 錆 / 目安 1e24.5 IP`）と自動 BC OFF ヒントを表示するよう改善。
+- **報告用ステータス 1 クリックコピー (`core/report_manager.js`, `ui/ui_manager.js`, `index.html`)**:
+  - `reportManager.buildDiagnosticSnapshot()` / `copyDiagnosticSnapshot()` を新設し、ヘルプ・設定タブのフォームボタン横に `📋 報告用ステータスをコピー` ボタンを配置。
+- **検証結果**: JS 構文チェック 4/4 PASS、新機能ユニット検証 ALL PASS、Headless Edge 実機起動・タブ遷移・FAQ/コピーボタン・セーブ読込・コンソールエラー 0 確認、一括回帰テスト **22/22 スイート PASS（0 failed）**。

@@ -55,6 +55,59 @@
             console.log("Bug Reported:", reportData);
         },
 
+        /**
+         * フォーム報告用の軽量診断スナップショット文字列を生成します。
+         */
+        buildDiagnosticSnapshot: () => {
+            const s = window.state || {};
+            const fmtNum = (v) => {
+                if (v && typeof v.toNumber === 'function') {
+                    const n = v.toNumber();
+                    return Number.isFinite(n) ? Number(n.toFixed(2)) : v.toString();
+                }
+                if (typeof v === 'number') return Number.isFinite(v) ? Number(v.toFixed(2)) : String(v);
+                return v !== undefined && v !== null ? String(v) : 'N/A';
+            };
+            const snap = {
+                ver: s.version || 'Unknown',
+                ptsLog: fmtNum(s.pointsLog),
+                ipLog: fmtNum(s.infinityPointsLog),
+                epLog: fmtNum(s.eternityPointsLog),
+                bi: !!s.isInfinityBroken,
+                cryst: s.crystallizationCount || 0,
+                ic: s.activeChallenge || null,
+                ct: s.activeCrystalTrial || null,
+                autoCrunch: !!(s.autobuyers && s.autobuyers.crunch),
+                passiveIP: !!(s.infinityUpgrades && s.infinityUpgrades.includes('passive_crunch')),
+                ach: Array.isArray(s.achievements) ? s.achievements.length : 0,
+                ui: s.uiMode || 'classic'
+            };
+            return JSON.stringify(snap);
+        },
+
+        /**
+         * 診断スナップショットをクリップボードへコピーし、日本語トーストで通知します。
+         */
+        copyDiagnosticSnapshot: () => {
+            const text = reportManager.buildDiagnosticSnapshot();
+            const notifyOk = () => {
+                if (window.uiManager && typeof window.uiManager.showToast === 'function') {
+                    window.uiManager.showToast('📋 報告用ステータスをコピーしました！フォームに貼り付けてご利用ください。', 'info');
+                }
+            };
+            const fallback = () => {
+                if (typeof window.prompt === 'function') {
+                    window.prompt('自動コピーに失敗しました。以下を手動でコピーしてください:', text);
+                }
+            };
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text).then(notifyOk).catch(fallback);
+            } else {
+                fallback();
+            }
+            return text;
+        },
+
         showStatus: (msg) => {
             const el = document.getElementById('report-status');
             if (el) {

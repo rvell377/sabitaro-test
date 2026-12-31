@@ -212,8 +212,8 @@
                 : Number(s.pointsLog || 0);
             const isCrystReached = (s.crystallizationCount > 0) || ((s.rawCrystallon || 0) > 0) || (s.crystalMilestones && s.crystalMilestones.length > 0);
 
-            if (isCrystReached || pLogNum >= 800) {
-                // 1. 初回結晶化の解放待ち (e800 〜 e924.75)
+            if (isCrystReached || (s.isInfinityBroken && pLogNum >= 700) || pLogNum >= 800) {
+                // 1. 初回結晶化の解放待ち (BI後 e700 〜 e924.75)
                 if ((s.crystallizationCount || 0) === 0 && !isCrystReached) {
                     if (pLogNum >= 924.75) {
                         return {
@@ -226,15 +226,19 @@
                             desc: "e924.75 錆に到達！結晶化を実行して新たな境地へ。"
                         };
                     } else {
-                        const progress = Math.min(100, Math.max(0, ((pLogNum - 800) / (924.75 - 800)) * 100));
+                        const progress = Math.min(100, Math.max(0, ((pLogNum - 308.25) / (924.75 - 308.25)) * 100));
+                        const hasPassive = s.infinityUpgrades && s.infinityUpgrades.includes('passive_crunch');
+                        const tip = hasPassive
+                            ? "所持 ∞錆（目安 1e24.5 IP）が増えるほど錆の上限が開放されます。自動BCは OFF にして高錆維持放置が最速です。"
+                            : "所持 ∞錆（目安 1e24.5 IP）が増えるほど錆の上限が開放されます。まず 1e12 IP のパッシブ無限獲得を目指しましょう。";
                         return {
-                            name: "🔮 錆の結晶化解放へ到達せよ（目標: e924.75 錆）",
+                            name: "🔮 錆の結晶化解放へ到達せよ（目標: e924.75 錆 / 目安: 1e24.5 IP）",
                             targetName: "錆の結晶化解放へ到達せよ",
                             progress: progress,
-                            remainingText: "e924.75 錆",
+                            remainingText: "e924.75 錆 (目安 1e24.5 IP)",
                             themeColor: "#a26bfd",
                             rewardPreview: "新リセット階層「錆の結晶化」解禁",
-                            desc: "強大な錆の圧力を集束させ、結晶化の扉を開く。"
+                            desc: tip
                         };
                     }
                 }
@@ -376,6 +380,22 @@
                     const progress = Decimal.fromValue_noAlloc(s.pointsLog).div(goalLog).mul(100).min(100).max(0).toNumber();
                     return { name: `${nextCh.name} (Lv.${targetLvl})`, targetName: nextCh.name, nextLevel: targetLvl, progress, remainingText: "e" + goalLog.toFixed(0) + " 錆", themeColor: "var(--color-secondary)", rewardPreview: "自動化のさらなる強化", desc: nextCh.desc };
                 }
+            }
+            if (s.isInfinityBroken && (s.crystallizationCount || 0) === 0 && !isCrystReached) {
+                const progress = Math.min(100, Math.max(0, ((pLogNum - 308.25) / (924.75 - 308.25)) * 100));
+                const hasPassive = s.infinityUpgrades && s.infinityUpgrades.includes('passive_crunch');
+                const tip = hasPassive
+                    ? "所持 ∞錆（目安 1e24.5 IP）が増えるほど錆の上限が開放されます。自動BCは OFF にして高錆維持放置が最速です。"
+                    : "所持 ∞錆（目安 1e24.5 IP）が増えるほど錆の上限が開放されます。まず 1e12 IP のパッシブ無限獲得を目指しましょう。";
+                return {
+                    name: "🔮 錆の結晶化解放へ到達せよ（目標: e924.75 錆 / 目安: 1e24.5 IP）",
+                    targetName: "錆の結晶化解放へ到達せよ",
+                    progress: progress,
+                    remainingText: "e924.75 錆 (目安 1e24.5 IP)",
+                    themeColor: "#a26bfd",
+                    rewardPreview: "新リセット階層「錆の結晶化」解禁",
+                    desc: tip
+                };
             }
             if ((s.eternalCount || 0) === 0 && decLt(s.infinityPointsLog, 100)) {
                 const progress = Decimal.fromValue_noAlloc(s.infinityPointsLog).div(100).mul(100).min(100).max(0).toNumber();

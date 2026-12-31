@@ -222,6 +222,7 @@
                     <div class="tab-sub-nav">
                         <button class="tab-btn" data-tab="options-tab">システム設定</button>
                         <button class="tab-btn" data-tab="help-tab">ガイド</button>
+                        <button class="tab-btn" data-tab="patch-notes-tab">修正ログ</button>
                     </div>
                 </div>
             </nav>
@@ -895,14 +896,45 @@
                 <div id="help-content-inner">
                     <!-- JSで詳細なヘルプが生成されます -->
                 </div>
+                <div id="help-faq-section" style="margin-top: 1.5rem; background: rgba(162, 107, 253, 0.08); border: 1px solid rgba(162, 107, 253, 0.35); border-radius: 8px; padding: 14px;">
+                    <div style="font-weight: bold; color: #c9a7ff; font-size: 0.98rem; margin-bottom: 10px;">❓ よくある詰まりポイント（FAQ）</div>
+                    <details style="margin-bottom: 8px; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 8px 12px;">
+                        <summary style="cursor: pointer; font-weight: bold; font-size: 0.85rem; min-height: 44px; display: flex; align-items: center;">Q1. 限界突破後、e790〜e800 付近で止まって e924.75（結晶化）に届かない</summary>
+                        <div style="font-size: 0.8rem; color: #ddd; line-height: 1.5; margin-top: 6px;">
+                            初回結晶化前は<b>「現在の所持 ∞錆（IP）」に応じて錆の上限天井が段階的に解放</b>されます（目安: 1e20 IP で e790〜e800、1e24.5 IP で e924.75 到達）。<br>
+                            1e12 IP の「パッシブ無限獲得」購入後は、<b>自動ビッグクランチを OFF にして最大錆を維持したまま放置（オフライン有効）</b>するのが最速です（限界突破から通常約9日、実績ありで約5.6日想定）。
+                        </div>
+                    </details>
+                    <details style="margin-bottom: 8px; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 8px 12px;">
+                        <summary style="cursor: pointer; font-weight: bold; font-size: 0.85rem; min-height: 44px; display: flex; align-items: center;">Q2. 結晶を複数種類同時に育てたい・彫刻素材が足りない</summary>
+                        <div style="font-size: 0.8rem; color: #ddd; line-height: 1.5; margin-top: 6px;">
+                            リアクターの<b>「相別上限配分（50% / 34%）」</b>と<b>「3相均等プリセット」</b>を活用すると1種による上限独占を防げます。針鉄鉱を残したい場合は<b>熱トポタキシ変換を OFF</b> にしてください。
+                        </div>
+                    </details>
+                    <details style="margin-bottom: 8px; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 8px 12px;">
+                        <summary style="cursor: pointer; font-weight: bold; font-size: 0.85rem; min-height: 44px; display: flex; align-items: center;">Q3. オートバイヤーが止まっている・思った通りに動かない</summary>
+                        <div style="font-size: 0.8rem; color: #ddd; line-height: 1.5; margin-top: 6px;">
+                            無限挑戦（IC9）や結晶化の試練（CT）中は仕様により一部オートバイヤーが停止します。通常時は自動化タブで個別の ON/OFF・購入モード（1個/Max）・自動BCの条件設定を確認してください。
+                        </div>
+                    </details>
+                    <details style="background: rgba(0,0,0,0.25); border-radius: 6px; padding: 8px 12px;">
+                        <summary style="cursor: pointer; font-weight: bold; font-size: 0.85rem; min-height: 44px; display: flex; align-items: center;">Q4. 旧サイト（Netlify）からセーブデータを引き継ぎたい</summary>
+                        <div style="font-size: 0.8rem; color: #ddd; line-height: 1.5; margin-top: 6px;">
+                            旧サイトを開くと1クリック引継ぎ画面が表示されます。手動で移行する場合は、旧サイトの設定タブ「セーブ書き出し」でコピーし、こちらの「セーブ読み込み」へ貼り付けてください。
+                        </div>
+                    </details>
+                </div>
                 <div style="margin-top: 1.5rem; background: rgba(46, 204, 113, 0.08); border: 1px solid rgba(46, 204, 113, 0.3); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                     <div style="flex: 1; min-width: 220px;">
                         <div style="font-weight: bold; color: #2ecc71; font-size: 0.95rem;">💡 ご意見・改善案・不具合報告</div>
-                        <div style="font-size: 0.75rem; color: #aaa; margin-top: 2px;">プレイ中の違和感やご要望、バグ報告をGoogleフォームにて常時受け付けています。</div>
+                        <div style="font-size: 0.75rem; color: #aaa; margin-top: 2px;">プレイ中の違和感やご要望、バグ報告をGoogleフォームにて常時受け付けています。進行状況のコピーを添えると調査がスムーズです。</div>
                     </div>
-                    <a href="https://forms.gle/bXgWwMnuK3eFLrjA9" target="_blank" rel="noopener noreferrer" class="feedback-btn" style="padding: 8px 14px;">
-                        フィードバックを送る ↗
-                    </a>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        <button id="copy-report-status-help-btn" type="button" class="shop-btn" style="padding: 8px 12px; min-height: 44px; font-size: 0.82rem;">📋 報告用ステータスをコピー</button>
+                        <a href="https://forms.gle/bXgWwMnuK3eFLrjA9" target="_blank" rel="noopener noreferrer" class="feedback-btn" style="padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center;">
+                            フィードバックを送る ↗
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -1042,12 +1074,15 @@
                                 <span>📝 修正案・バグ報告</span>
                             </div>
                             <div style="font-size: 0.78rem; color: #bbb; margin-top: 4px; line-height: 1.4;">
-                                ゲームの改善提案や不具合・バランス調整のフィードバックはこちらから送信できます。
+                                ゲームの改善提案や不具合・バランス調整のフィードバックはこちらから送信できます。下のボタンで進行ステータスをコピーして添えると調査がスムーズです。
                             </div>
                         </div>
-                        <a href="https://forms.gle/bXgWwMnuK3eFLrjA9" target="_blank" rel="noopener noreferrer" class="feedback-btn">
-                            フォームを開く ↗
-                        </a>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <button id="copy-report-status-options-btn" type="button" class="shop-btn" style="padding: 8px 12px; min-height: 44px; font-size: 0.82rem;">📋 報告用ステータスをコピー</button>
+                            <a href="https://forms.gle/bXgWwMnuK3eFLrjA9" target="_blank" rel="noopener noreferrer" class="feedback-btn" style="min-height: 44px; display: inline-flex; align-items: center;">
+                                フォームを開く ↗
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -1091,6 +1126,20 @@
                     <button id="export-save-btn" class="shop-btn" style="margin-right: 10px;">セーブ書き出し</button>
                     <button id="import-save-btn" class="shop-btn" style="margin-right: 10px;">セーブ読み込み</button>
                     <button id="hard-reset-btn" class="shop-btn" style="background: #c0392b; color: white; border-color: #e74c3c;">完全リセット</button>
+                </div>
+            </div>
+
+            <!-- 微バグ修正・小アップデートログ -->
+            <div id="patch-notes-tab" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 1rem;">
+                    <div>
+                        <h3 style="color: var(--color-primary); margin: 0;">🛠️ 修正ログ・小アップデート</h3>
+                        <p style="font-size: 0.78rem; color: var(--text-dim); margin: 4px 0 0;">微バグ修正・表示調整・ガイド改善などの細かな変更を随時掲載しています。</p>
+                    </div>
+                    <button id="patch-notes-open-changelog-btn" type="button" class="shop-btn" style="min-height: 44px; padding: 8px 14px; font-size: 0.82rem;">📜 大型更新履歴を開く</button>
+                </div>
+                <div id="patch-notes-list" style="display: flex; flex-direction: column; gap: 12px;">
+                    <!-- JSで修正ログカードが生成されます -->
                 </div>
             </div>
 
@@ -1418,16 +1467,16 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <script src="break_eternity.js?v=20261230c"></script>
-    <script src="data/database.js?v=20261230c"></script>
+    <script src="data/database.js?v=20261231a"></script>
     <script src="core/math_utils.js?v=20261230c"></script>
     <script src="core/security_utils.js?v=20261230c"></script>
     <script src="core/state_migrations.js?v=20261230c"></script>
     <script src="core/state_manager.js?v=20261230c"></script>
     <script src="core/netlify_migration_bridge.js?v=20261230c"></script>
-    <script src="core/report_manager.js?v=20261230c"></script>
+    <script src="core/report_manager.js?v=20261230d"></script>
     <script src="core/debug_manager.js?v=20261230c"></script>
     <script src="core/sound_manager.js?v=20261230c"></script>
-    <script src="logic/calc_logic.js?v=20261230c"></script>
+    <script src="logic/calc_logic.js?v=20261230d"></script>
     <script src="logic/game_logic.js?v=20261230c"></script>
     <script src="logic/crystallization_logic.js?v=20261230c"></script>
     <script src="logic/challenge_logic.js?v=20261230c"></script>
@@ -1436,7 +1485,7 @@
     <script src="ui/ui_templates.js?v=20261230c"></script>
     <script src="ui/ui_mobile.js?v=20261230c"></script>
     <script src="ui/ui_crystallization.js?v=20261230c"></script>
-    <script src="ui/ui_manager.js?v=20261230c"></script>
+    <script src="ui/ui_manager.js?v=20261231a"></script>
     <script src="main.js?v=20261230c"></script>
     <!-- Debug Floating Window -->
     <div id="debug-floating-window" class="dev-only hidden">
