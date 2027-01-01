@@ -10,7 +10,7 @@
 ## 1. 現行バージョンと公開先
 
 - **公開バージョン**: `v0.1.7`（Crystallization）
-- **内部バージョン**: `0.1.7.01`（`core/state_manager.js` の `CURRENT_VERSION`）
+- **内部バージョン**: `0.1.7.02`（`core/state_manager.js` の `CURRENT_VERSION`）
 - **本番 GitHub Pages**: `https://rvell377.github.io/rvell377-sabitaro/`（`rvell377/rvell377-sabitaro`）
 - **テスト GitHub Pages**: `https://rvell377.github.io/sabitaro-test/`（`rvell377/sabitaro-test`）
 - **旧 Netlify サイト**: `https://mmm2025.netlify.app/`（`core/netlify_migration_bridge.js` により 1 クリック `#import=` 引継ぎ＋`?legacy=1` 旧版直起動）

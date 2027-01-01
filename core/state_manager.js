@@ -4,7 +4,7 @@
  */
 
 (function(window) {
-    const CURRENT_VERSION = "0.1.7.01";
+    const CURRENT_VERSION = "0.1.7.02";
     const SAVE_KEY = 'sabitaro-save-v010'; // 互換性のため一旦既存のキーを使用
 
     // セーブデータ署名用 Salt

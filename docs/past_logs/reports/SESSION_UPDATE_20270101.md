@@ -15,3 +15,11 @@
   - `node -c`（`main.js`, `logic/autobuyer_logic.js`, `data/database.js`）: PASS
   - 再現単体テスト（CM4 解放＋自動 BC ON＋IC1 Lv.3＋`e416.99`）: ALL PASS
   - 一括回帰テスト (`node scratch/run_all_tests.js`): **22 / 22 スイート PASS（0 failed / 129.9s）**
+
+
+## 2. 内部バージョン `0.1.7.02` 昇格 ＆ テスト・本番反映
+
+- `core/state_manager.js` の `CURRENT_VERSION` を `"0.1.7.02"` へ昇格（公開表記 `v0.1.7` 維持）。
+- `data/database.js` の `patchNotes` 表記を `v0.1.7.02` へ統合・整理、`index.html` キャッシュバスト `?v=20270101b` 更新。
+- `scratch/test_version_integrity.js`（6/6 PASS）・`scratch/test_phaseC_new_features.js`（12/12 PASS）および各ドキュメント（`AGENTS.md`, `docs/README.md`, `docs/PROGRESS.md`, `docs/ROADMAP_v0.2.0.md`, `BUG_REPORTS.md`, `.github/copilot-instructions.md`）を `0.1.7.02` へ同期。
+- バックアップ: `back_ups/20270101_bump_v01702/`

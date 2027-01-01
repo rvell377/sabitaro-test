@@ -300,11 +300,11 @@ const { sandbox, elements, advanceTime, flushRAF } = env;
 // ---------------------------------------------------------------------------
 // 1. Version & Migration Tests
 // ---------------------------------------------------------------------------
-test('Version is 0.1.7.01 (internal) -> v0.1.7 (public) with Phase C initial defaults', () => {
+test('Version is 0.1.7.02 (internal) -> v0.1.7 (public) with Phase C initial defaults', () => {
     const init = sandbox.createInitialState();
-    assert.strictEqual(init.version, '0.1.7.01');
-    assert.strictEqual(sandbox.stateManager.toInternalVersion(), '0.1.7.01');
-    assert.strictEqual(sandbox.stateManager.toPublicVersion('0.1.7.01'), 'v0.1.7');
+    assert.strictEqual(init.version, '0.1.7.02');
+    assert.strictEqual(sandbox.stateManager.toInternalVersion(), '0.1.7.02');
+    assert.strictEqual(sandbox.stateManager.toPublicVersion('0.1.7.02'), 'v0.1.7');
     assert(Array.isArray(init.seenNewsIds) && init.seenNewsIds.length === 0, 'seenNewsIds defaults to []');
     assert.strictEqual(init.settings.resetTransformEffect, true, 'resetTransformEffect defaults to true');
     assert.strictEqual(init.settings.holdToConfirmReset, true, 'holdToConfirmReset defaults to true');

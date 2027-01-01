@@ -5,7 +5,7 @@
 
 ## 現在の基準状態
 - **公開バージョン**: `v0.1.7`（Crystallization）
-- **内部バージョン**: `0.1.7.01`（`core/state_manager.js` の `CURRENT_VERSION`）
+- **内部バージョン**: `0.1.7.02`（`core/state_manager.js` の `CURRENT_VERSION`）
 - **技術スタック**: Vanilla JavaScript / HTML5 / CSS3 + `break_eternity.js`（Log10 / `Decimal` 演算）
 - **実行ループ**: `main.js` ロジック 20Hz（50ms） / `ui/ui_manager.js` DOM 更新 10Hz（100ms スロットリング）
 
@@ -24,7 +24,7 @@ UI や基幹ロジックを変更した場合は、回帰テスト通過に加�
 2. **ワークスペース境界**: `sabitaro_v011` 外の親ディレクトリや無関係なフォルダは、明示的な指示がない限り変更しない。
 3. **聖域保護（クリーン・セパレーション）**: 初回 Big Crunch（`1.79e308`）までのバランスを保護する。BC 後の強力なバフは `isPostBC()` 等で分離し、初回 BC ペーシングを崩さない。
 4. **ステート移行**: `core/state_manager.js` の `createInitialState()` に項目を追加・変更した場合は、`core/state_migrations.js` に旧セーブからのマイグレーションを必ず追加する。
-5. **バージョン 2 系統の整合**: 内部は `X.Y.Z.AA`（例: `0.1.7.01`）、UI 表示は `vX.Y.Z`（例: `v0.1.7`）。相互変換ロジックを壊さず、キャッシュバスト（`index.html` の `?v=...`）と `scratch/test_version_integrity.js` の整合を保つ。
+5. **バージョン 2 系統の整合**: 内部は `X.Y.Z.AA`（例: `0.1.7.02`）、UI 表示は `vX.Y.Z`（例: `v0.1.7`）。相互変換ロジックを壊さず、キャッシュバスト（`index.html` の `?v=...`）と `scratch/test_version_integrity.js` の整合を保つ。
 6. **大規模作業の委譲と監査**: 親エージェントで完結する軽い作業を超える大規模タスクはサブエージェントへ委譲し（EOF・コンテキスト肥大化対策）、定期監査と二重記録を行う（詳細は `agent/AI_AGENT_GUIDELINES.md`）。
 
 ## タスク別の参照先（必要なときだけ読む）

@@ -1,7 +1,7 @@
 # 超次元・錆太郎 製作経過ログ
 
 ## 1. プロジェクト状況
-- **Current Version:** `v0.1.7`（内部バージョン: `0.1.7.01`）— 錆の結晶化（Crystallization）一般公開済み
+- **Current Version:** `v0.1.7`（内部バージョン: `0.1.7.02`）— 錆の結晶化（Crystallization）一般公開済み
 - **主要エンジン:** Vanilla JS, Log10 / `Decimal` Arithmetic (`break_eternity.js`), 20Hz ロジック / 10Hz UI スロットリング
 - **進行ベンチマーク:** [BENCHMARKS.md](./BENCHMARKS.md)
 - **時間設計・ペーシング仕様:** [PROGRESSION_PACING_SPEC.md](./PROGRESSION_PACING_SPEC.md)
