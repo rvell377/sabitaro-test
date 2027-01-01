@@ -155,8 +155,8 @@
                 });
             }
             
-            // Crunch Autobuyer (結晶化の試練中は e308 で自動リセットされて目標達成を阻害しないよう一時停止)
-            if (!state.activeCrystalTrial && state.autobuyers.crunch && ((state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'))) {
+            // Crunch Autobuyer (無限挑戦・結晶化の試練中は e308 で自動リセットされて目標達成やクリア判定を阻害しないよう一時停止)
+            if (!state.activeCrystalTrial && !state.activeChallenge && state.autobuyers.crunch && ((state.challengeLevels && state.challengeLevels[6] >= 1) || state.eternalUpgrades.includes('et_auto_inf'))) {
                 const reward = Calc.getChallengeReward(6);
                 const settings = state.autobuyers.crunchSettings || { mode: "fixed", value: "308", peakThreshold: 0.8, minTimeLimit: 5, peakEffLog: new Decimal(-Infinity) };
                 const gain = Calc.getInfGainLog();

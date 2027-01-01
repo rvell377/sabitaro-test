@@ -151,40 +151,37 @@ document.addEventListener('DOMContentLoaded', () => {
         if (crunchSpeedStatus === 0) {
             const currentGain = window.gameLogic.getPrestigeGainLog();
             if (decGt(currentGain, state.maxPrestigeGainLog)) state.maxPrestigeGainLog = currentGain;
+        }
 
-            if (state.activeChallenge) {
-                const ch = GAME_DATA.challenges.find(c => c.id === state.activeChallenge);
-                if (ch) {
-                    const goalLog = window.gameLogic.getChallengeGoalLog(ch.id);
-                    const currentLvl = (state.challengeLevels && state.challengeLevels[ch.id]) || 0;
-                    const maxAllowedLvl = (window.Calc && typeof Calc.getChallengeMaxLevel === 'function')
-                        ? Calc.getChallengeMaxLevel(ch)
-                        : (ch.maxLevel || ch.goalLogs.length);
-                    const elapsed = Date.now() - (state.challengeStartTime || state.startTime || Date.now());
-                    if (elapsed >= 200 && decGte(state.pointsLog, goalLog - 1e-12)) {
-                        if (!state.challengeLevels) state.challengeLevels = {};
-                        const nextLvl = Math.min(maxAllowedLvl, currentLvl + 1);
-                        state.challengeLevels[ch.id] = nextLvl;
-                        if (!state.challengeMaxLevels) state.challengeMaxLevels = {};
-                        const maxLvl = state.challengeMaxLevels[ch.id] || 0;
-                        if (state.challengeLevels[ch.id] > maxLvl) { state.challengeMaxLevels[ch.id] = state.challengeLevels[ch.id]; }
-                        state.hasUnlockedAutomation = true;
-                        if (window.uiManager) {
-                            if (uiManager.showToast) uiManager.showToast({ name: `${ch.name} クリア！`, icon: '🏆', desc: `Lv.${currentLvl} -> Lv.${nextLvl}`, effect: '自動化性能が向上しました' });
-                            if (uiManager.flashScreen) uiManager.flashScreen();
-                        }
-                        state.activeChallenge = null;
-                        window.gameLogic.applyReset('infinity', true);
-                        window.uiManager.updateAutobuyerUI(true); 
-                        window.uiManager.updateChallengeUI(true);
-                        window.uiManager.update(true);
+        // 無限挑戦クリア判定 (高速BC中 crunchSpeedStatus === 1 でも絶対にスキップしない)
+        if (state.activeChallenge) {
+            const ch = GAME_DATA.challenges.find(c => c.id === state.activeChallenge);
+            if (ch) {
+                const goalLog = window.gameLogic.getChallengeGoalLog(ch.id);
+                const currentLvl = (state.challengeLevels && state.challengeLevels[ch.id]) || 0;
+                const maxAllowedLvl = (window.Calc && typeof Calc.getChallengeMaxLevel === 'function')
+                    ? Calc.getChallengeMaxLevel(ch)
+                    : (ch.maxLevel || ch.goalLogs.length);
+                const elapsed = Date.now() - (state.challengeStartTime || state.startTime || Date.now());
+                if (elapsed >= 200 && decGte(state.pointsLog, goalLog - 1e-12)) {
+                    if (!state.challengeLevels) state.challengeLevels = {};
+                    const nextLvl = Math.min(maxAllowedLvl, currentLvl + 1);
+                    state.challengeLevels[ch.id] = nextLvl;
+                    if (!state.challengeMaxLevels) state.challengeMaxLevels = {};
+                    const maxLvl = state.challengeMaxLevels[ch.id] || 0;
+                    if (state.challengeLevels[ch.id] > maxLvl) { state.challengeMaxLevels[ch.id] = state.challengeLevels[ch.id]; }
+                    state.hasUnlockedAutomation = true;
+                    if (window.uiManager) {
+                        if (uiManager.showToast) uiManager.showToast({ name: `${ch.name} クリア！`, icon: '🏆', desc: `Lv.${currentLvl} -> Lv.${nextLvl}`, effect: '自動化性能が向上しました' });
+                        if (uiManager.flashScreen) uiManager.flashScreen();
                     }
+                    state.activeChallenge = null;
+                    window.gameLogic.applyReset('infinity', true);
+                    window.uiManager.updateAutobuyerUI(true); 
+                    window.uiManager.updateChallengeUI(true);
+                    window.uiManager.update(true);
                 }
             }
-
-
-
-            // (旧1e25到達時ブロッキングalertは削除済み)
         }
     };
 
